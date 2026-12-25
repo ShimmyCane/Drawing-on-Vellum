@@ -118,3 +118,14 @@
 
 ## 2026-12-25 (Build a Wall, inspection)
 - **A script's part ids are not identities.** `stud_wall.js` numbers parts in order, so moving a window gives old ids new roles. Anything that remembers a part (a lesson, a check, a note) needs ids from the part's role.
+
+## Graduation to its own repo (2026-12-25)
+- The 1.7.0 archive and the 0.12.0 copy stayed in the Index history, but the docs still pointed at them. A first search of the plain folder name missed the `../v1.7.0/` links and a command path in `AI_BUILD.md`; the second search also covered the URL-encoded and relative forms.
+- The Pages address is case-sensitive. The repo was created in lowercase, GitHub's name is `Drawing-on-Vellum`, and `https://shimmycane.github.io/Drawing-on-Vellum/` answers 200 while the lowercase one answers 404. Every link and registry row uses the GitHub casing.
+- The 15 `app_table_registry` rows for this app now name `ShimmyCane/Drawing-on-Vellum`; `app_table_unregistered` shows no `vl` table left.
+- The settings group "Other versions and ideas" is now "Ideas", with the ideas link only.
+- The lifted-stack test failed once in a full run: a 100 ms wait after a drag let the tap land before the layers settled. It now waits 600 ms, and the full suite (40 browser tests) passes.
+
+## 2026-12-25 (lessons built)
+- **Proposals are not the student's work.** `app.model()` lays AI proposals on top; anything that grades must replay accepted entries only.
+- **A tap target is the drawn size.** A 1.5" stud is 2 to 4 px on screen; snap generously or draw larger.
