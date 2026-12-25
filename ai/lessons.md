@@ -115,3 +115,10 @@
 - **Two devices and a deletion:** send the deletion of a container (sheet, project) after what was in it. Whoever sees it gone then knows that anything left is new work, and can bring it back.
 - **Fixed ids on example data mix two people's projects** once both sign in. Give each look at an example its own id.
 - **A test that fails now and then is telling the truth about something.** One passed only because it landed in the middle of another save.
+
+## Graduation to its own repo (2026-12-25)
+- The 1.7.0 archive and the 0.12.0 copy stayed in the Index history, but the docs still pointed at them. A first search of the plain folder name missed the `../v1.7.0/` links and a command path in `AI_BUILD.md`; the second search also covered the URL-encoded and relative forms.
+- The Pages address is case-sensitive. The repo was created in lowercase, GitHub's name is `Drawing-on-Vellum`, and `https://shimmycane.github.io/Drawing-on-Vellum/` answers 200 while the lowercase one answers 404. Every link and registry row uses the GitHub casing.
+- The 15 `app_table_registry` rows for this app now name `ShimmyCane/Drawing-on-Vellum`; `app_table_unregistered` shows no `vl` table left.
+- The settings group "Other versions and ideas" is now "Ideas", with the ideas link only.
+- The lifted-stack test failed once in a full run: a 100 ms wait after a drag let the tap land before the layers settled. It now waits 600 ms, and the full suite (40 browser tests) passes.
