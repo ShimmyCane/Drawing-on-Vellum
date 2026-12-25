@@ -9,6 +9,9 @@
 - **Made by** four builders with strict file ownership in one folder, a lead and a checker. Contract: `rewrite/contract.md`.
 - **1.7.0 and 2.1.0 do not share new work.** Everything below this section describes 1.7.0 or earlier, unless it is a decision of his.
 
+## Proposed: Build a Wall (2026-12-25)
+A construction-learning mission inside Vellum: `ideas/build_a_wall.md`. Inspected and proposed only; nothing is built. Waiting on the four questions at its end. It would change the decision "small inventions, not architecture".
+
 ## What it is
 A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `schematic.md`.
 

@@ -115,3 +115,6 @@
 - **Two devices and a deletion:** send the deletion of a container (sheet, project) after what was in it. Whoever sees it gone then knows that anything left is new work, and can bring it back.
 - **Fixed ids on example data mix two people's projects** once both sign in. Give each look at an example its own id.
 - **A test that fails now and then is telling the truth about something.** One passed only because it landed in the middle of another save.
+
+## 2026-12-25 (Build a Wall, inspection)
+- **A script's part ids are not identities.** `stud_wall.js` numbers parts in order, so moving a window gives old ids new roles. Anything that remembers a part (a lesson, a check, a note) needs ids from the part's role.
