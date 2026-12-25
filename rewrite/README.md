@@ -12,6 +12,6 @@
 | `schematics.md` | How the code is built now, and how it would be |
 | `plan.md` | The order of work, the rules, who builds what, how it is checked |
 
-- The archive is `../v1.7.0/`. It is the reference: if the new page and a `@1.7.0` scenario disagree, the archive decides.
+- The archive is 1.7.0, in the ShimmyCane/Index history (not in this repo). It is the reference: if the new page and a `@1.7.0` scenario disagree, the archive decides.
 - The live page stays at 1.7.0 until the owner says to switch.
 - The questions, as text, are in `../convo/convo v1.1.md`; the answers in `../convo/convo v1.2.md`.

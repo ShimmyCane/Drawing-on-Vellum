@@ -2,7 +2,7 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A table for inventing and detailing: you draw and talk on numbered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** 2.1.0, written from a blank page (2026-12-24). Before it: `v1.7.0/`, a complete copy with its own schematic.
+**Status:** 2.1.0, written from a blank page (2026-12-24). Before it: 1.7.0, a complete copy kept in the ShimmyCane/Index history (not in this repo).
 **Brief:** `vision.md` (your words). **Latest round:** `convo/convo v1.2.md`. **History:** `version log.md`.
 
 ## Try it
@@ -55,7 +55,7 @@ Architecture project. Nine `vl2_` tables (`database.json`, `supabase/003_vl2.sql
 
 ## Tests and limits
 
-`tools/test_all.sh` runs everything; `--logic` the quick ones. `node tools/check_architecture.js` checks sizes, layers and links. The archive has its own: `v1.7.0/tools/test_all.sh`.
+`tools/test_all.sh` runs everything; `--logic` the quick ones. `node tools/check_architecture.js` checks sizes, layers and links. The 1.7.0 archive, with its own tests, is in the ShimmyCane/Index history.
 
 - Not tried: a real iPad and Pencil, a real phone, the live microphone, and DXF in AutoCAD, Rhino or SketchUp.
 - **Dropbox, Google Drive, Box:** need public ids in `js/data/services.js`; the page says how. Box also needs a small server function. The iPad file picker reaches all three today.

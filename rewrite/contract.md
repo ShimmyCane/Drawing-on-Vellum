@@ -1,6 +1,6 @@
 # 2.1.0: the contract
 
-For everyone building it. Read this, then `js/core/*.js` and `js/state/*.js` in full (about 1,300 lines): they are the foundation and belong to the lead. The archive in `v1.7.0/` is the reference for how a thing should feel. Never edit it.
+For everyone building it. Read this, then `js/core/*.js` and `js/state/*.js` in full (about 1,300 lines): they are the foundation and belong to the lead. The archive (1.7.0, in the ShimmyCane/Index history) is the reference for how a thing should feel. It is not in this repo.
 
 ## Rules
 1. **Write new code.** Read 1.7.0 for behaviour and for maths that is hard to get right; do not carry over its structure (hooks passed around, shared variables, one long wire-up).

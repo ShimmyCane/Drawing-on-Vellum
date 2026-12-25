@@ -37,7 +37,7 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 
 ## Steps (database)
 
-`select id, name from public.vl2_projects where not deleted order by updated_at desc;` lists the projects. (A project still in 1.7.0 is in the `vl_` tables; its steps are in `v1.7.0/AI_BUILD.md`.)
+`select id, name from public.vl2_projects where not deleted order by updated_at desc;` lists the projects. (A project still in 1.7.0 is in the `vl_` tables; its steps are in the 1.7.0 history in ShimmyCane/Index.)
 
 1. Sheets waiting :
    ```sql
@@ -51,7 +51,7 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 3. Write `reply.json` outside the repo: `{"reply": "plain words", "operations": [...]}`, with `"sheet": "A"` on each operation.
 4. Check it and get the SQL, naming the sheets you read:
    ```sh
-   node "03 Projects/Drawing on Vellum/tools/check_ops.js" ops.json reply.json <project_id> A,B
+   node tools/check_ops.js ops.json reply.json <project_id> A,B
    # numbers as they are now, e.g. A1,A1.1
    ```
    Fix anything `REFUSED`. Look at each `WARNING` (a part with nothing holding it up). Then run the printed SQL.

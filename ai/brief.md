@@ -10,7 +10,7 @@
 - **1.7.0 and 2.1.0 do not share new work.** Everything below this section describes 1.7.0 or earlier, unless it is a decision of his.
 
 ## What it is
-A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
+A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `schematic.md`.
 
 ## Decisions (owner, 2026-12-22)
 - Objects in the database, free drawing on top; a stroke stays a sketch until recognised.
@@ -33,7 +33,7 @@ Also in 0.10.0: 🔒 on the view's bar stops turning, zooming and moving; button
 
 ## Pictures, V0.12 and the ideas page (1.1.0)
 - **Insert** (🖼️): photos and snips, sketch details, splat stills. In `rect.pics`; no schema change. Built by three Haiku agents to one written contract, reviewed and joined by the main session.
-- **V0.12** (`v0.12/`) shares the saved data. Only add fields to a sheet.
+- **V0.12** (in the Index history, not this repo) shares the saved data. Only add fields to a sheet.
 - **Ideas page** (`ideas/index.html`): twelve working sketches. Nothing is in the app until he picks. Suggested order: table, sheets, toolchest; then the back of the sheet and rain; wind and earthquake later.
 - **Tests as overlays:** shade the back to say what a part is made of, lay a Rain, Wind, Shake or Load sheet over it, results in red.
 - The splat repos hold viewers but no splat files; the sample is made up. Real captures of rooms or people never go in this public repo.
@@ -54,7 +54,7 @@ Convo v0.9: which CAD tools first; where a paste lands; whether "no limit on lay
 - **Future, logged only:** a viewport into another project: pick a sheet, then bind it (a copy) or keep it linked (X-ref). With it, detail projects with many iterations (CMU parapet), a development sheet of loose details, block underlays.
 
 ## When asked to build
-Read `03 Projects/Drawing on Vellum/AI_BUILD.md`. A pasted Copy for AI block needs only a JSON reply.
+Read `AI_BUILD.md`. A pasted Copy for AI block needs only a JSON reply.
 
 ## Sources read
 - Quick Detail at `9322299` and Make 3D at `20008e2`, read only. Vellum has its own small model (parts) and views; `js/detail.js` paints Quick Detail's sketches after its renderer. three.js r160 vendored.
@@ -115,5 +115,5 @@ The owner asked for a section detail to be traced from a picture underlay with t
 - Added in the same version: PDFs over 10 pages split into stacks of 10; ✂ Snip lifts single details; three picture sizes keep a full table quick. Untried: a real 100 MB set on an iPad.
 
 ## 2.1.0 rewrite, planned (2026-12-24)
-- 1.7.0 is archived complete in `v1.7.0/`. The next build is **2.1.0** (the owner's number).
+- 1.7.0 is archived complete in the ShimmyCane/Index history. The next build is **2.1.0** (the owner's number).
 - Documents in `rewrite/`: options page, user report, Gherkin, schematics, plan. **Waiting for pasted answers from `rewrite/review.html`**; then agents build. The live page stays 1.7.0 until the owner says to switch.

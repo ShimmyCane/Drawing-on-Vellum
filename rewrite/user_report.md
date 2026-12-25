@@ -39,7 +39,7 @@
 | 5 | On a phone the title is cut, and the first message covers the save light | Phone screenshot |
 | 6 | Emoji icons look different on each device | iPad against PC |
 | 7 | The list of sheets has no search | 71 sheets |
-| 8 | No rectangle, circle, arc or polyline; text is one line, capitals only; hatches have no angle or scale control; no loose-fill or masonry section hatch | The tracing test, 2026-12-24 (`04 AI/…/brief.md`) |
+| 8 | No rectangle, circle, arc or polyline; text is one line, capitals only; hatches have no angle or scale control; no loose-fill or masonry section hatch | The tracing test, 2026-12-24 (1.7.0 brief, in the ShimmyCane/Index history) |
 | 9 | A section is placed by typing a number, not by drawing the cut on the plan | 1.6.0 |
 | 10 | No way to print sheets, or to save a whole project as a file | Searched the code |
 
