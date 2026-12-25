@@ -70,3 +70,11 @@ test('the king and jack the wrong way round is not accepted', () => {
 test('the standing wall has plates and studs only', () => {
   assert.deepStrictEqual(Object.keys(roles(W.standing(A))).sort(), ['bottom-plate', 'cap-plate', 'stud', 'top-plate']);
 });
+test('no two parts of a wall share any space, at any length', () => {
+  for (let length = 80; length <= 200; length += 0.5) {
+    const o = { id: 'w', length, height: 97.125 }, s = W.layout(o).map((p) => W.span(o, p));
+    for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) {
+      assert.ok(!(s[i].u0 < s[j].u1 - 0.01 && s[i].u1 > s[j].u0 + 0.01 && s[i].z0 < s[j].z1 - 0.01 && s[i].z1 > s[j].z0 + 0.01), `length ${length}`);
+    }
+  }
+});

@@ -38,7 +38,7 @@
   // The left faces of the common studs: one at each end, the rest with centres at oc, 2 oc ...
   function marks(o) {
     const q = whole(o), out = [0];
-    for (let c = q.oc; c - T / 2 < q.length - T; c += q.oc) out.push(c - T / 2);
+    for (let c = q.oc; c - T / 2 <= q.length - 2 * T; c += q.oc) out.push(c - T / 2);      // never into the end stud
     out.push(q.length - T);
     return out;
   }
