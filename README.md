@@ -1,0 +1,34 @@
+# Drawing on Vellum
+
+A table for inventing and detailing. You draw and talk on numbered sheets, an AI proposes the 3-D model, and you accept what is right. Built for iPad and Apple Pencil first, paper and ink style.
+
+**Live:** https://shimmycane.github.io/Drawing-on-Vellum/
+
+## How to run it
+
+It is plain HTML, CSS and JavaScript with no build step. Serve the folder over http and open it in a browser:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+With no account, your work stays on the device. Signed in (⚙️), it also goes to the Supabase project.
+
+## Checks
+
+- `node tools/check_architecture.js` checks sizes, layers and links.
+- `tools/test_all.sh` runs everything; `tools/test_all.sh --logic` runs the quick ones.
+
+## Where things are
+
+- `schematic.md`: what it does, the folders, the limits
+- `vision.md`: the owner's brief, in the owner's words
+- `convo/`: the question and answer rounds
+- `version log.md`: what changed in each version
+- `ai/`: working notes (`brief.md` and `lessons.md`)
+
+---
+
+Graduated from ShimmyCane/Index, 03 Projects/Drawing on Vellum, on 2026-12-25. The old versions (V0.12 and V1.7.0) stay in the Index history and are not part of this repo.
