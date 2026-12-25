@@ -45,7 +45,7 @@
         over.found, over.ok),
       rule('cripples-bottom', 'Cripples under the sill', 'Short studs under the sill hold it up and keep the stud spacing.', under.found, under.ok),
       { id: 'clear', title: 'The opening is clear', why: 'Nothing may stand in the rough opening: the window goes there.', ok: !inHole.length, parts: inHole.map((q) => q.id) },
-    ];
+    ].filter((r) => p.sill > 0 || !['sill', 'cripples-bottom'].includes(r.id));      // a doorway has no sill
     const wanted = new Set(rules.filter((r) => r.id !== 'clear').flatMap((r) => r.parts));
     const extra = parts.filter((q) => W.PIECES.includes(q.role) && !wanted.has(q.id)).map((q) => q.id);
     return { rules, extra, done: rules.every((r) => r.ok) && !extra.length };

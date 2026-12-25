@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frame it: a wood stud wall game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<header class="top">
+  <a class="btn" id="home-link" href="#">Levels</a>
+  <h1 id="title">Frame it</h1>
+  <p id="stars" class="stars" aria-live="polite"></p>
+</header>
+<main id="home" hidden></main>
+<main id="play" hidden>
+  <p id="task" class="task" aria-live="polite"></p>
+  <div id="stage" class="stage">
+    <figure class="pane">
+      <figcaption>3-D wall <span class="soft">drag to turn</span></figcaption>
+      <div id="solid" class="view"></div>
+      <button class="btn small" id="front" type="button">Face the front</button>
+    </figure>
+    <figure class="pane">
+      <figcaption>Elevation <span class="soft">the wall from the front</span></figcaption>
+      <div id="flat" class="view"></div>
+      <button class="btn small" id="closeup" type="button" aria-pressed="false">Close up</button>
+    </figure>
+  </div>
+  <div id="dock" class="dock"></div>
+  <aside id="list" class="list"></aside>
+</main>
+<div id="result" class="result" role="dialog" aria-label="Result" hidden></div>
+
+<!-- The engine is the app's own. three.js says once that a later release is modules only; that one line is left out. -->
+<script>window.vlWarn = console.warn; console.warn = function (a) { if (!/build\/three/.test(String(a))) window.vlWarn.apply(console, arguments); };</script>
+<script src="../vendor/three/three.min.js"></script>
+<script>console.warn = window.vlWarn;</script>
+<script src="../js/core/model.js"></script>
+<script src="../js/core/units.js"></script>
+<script src="../js/core/sheets.js"></script>
+<script src="../js/core/views.js"></script>
+<script src="../js/core/wall.js"></script>
+<script src="../js/core/wallcheck.js"></script>
+<script src="../js/core/lessons.js"></script>
+<script src="../js/board/orbit.js"></script>
+<script src="../js/board/solid.js"></script>
+<script src="levels.js"></script>
+<script src="flat.js"></script>
+<script src="solid3d.js"></script>
+<script src="build.js"></script>
+<script src="hunt.js"></script>
+<script src="play.js"></script>
+<script src="walls.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

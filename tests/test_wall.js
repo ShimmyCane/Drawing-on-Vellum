@@ -78,3 +78,9 @@ test('no two parts of a wall share any space, at any length', () => {
     }
   }
 });
+test('a doorway is framed with no sill, and is checked without one', () => {
+  const door = Object.assign({}, A, { openings: [{ from: 30, width: 38, sill: 0, head: 82.5 }] });
+  const r = C.check(door, W.layout(door));
+  assert.deepStrictEqual(r.rules.map((q) => q.id), ['kings', 'jacks', 'header', 'cripples-top', 'clear']);
+  assert.strictEqual(r.done, true);
+});
