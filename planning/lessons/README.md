@@ -1,7 +1,7 @@
 # Planning: the first wood lessons
 
 A lesson is played inside Drawing on Vellum, on the same model and drawings as everything else.
-Schematic and build contract: `schematic.md`. Scenarios: `../../rewrite/features/14_lessons.feature`.
+Schematic and build contract: `schematic.md`. What comes next: `strategy.md`. Scenarios: `../../rewrite/features/14_lessons.feature`.
 Research behind the words: `../../research/09_wood_framing/`, `../../research/07_wood_construction/`.
 
 The wall in every lesson: 8'-0" long, 8'-1 1/8" high, 2x4 studs at 16" on centre, one window with a rough opening
@@ -16,6 +16,8 @@ The wall in every lesson: 8'-0" long, 8'-1 1/8" high, 2x4 studs at 16" on centre
 | 3 | Find the mistake | sees a framed wall with one thing wrong and taps it | reading a drawing critically | 4 walls, 4 finds |
 
 ## Later, not built
+
+The fuller plan, with order and a recommendation, is `strategy.md`.
 
 | # | Lesson | Needs first |
 |---|---|---|
