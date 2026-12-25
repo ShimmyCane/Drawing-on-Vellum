@@ -26,6 +26,10 @@
       refuse(app, 'The plates and studs stay. Only pieces you put in come out.');
       return false;
     }
+    if (app.model().added.has(id)) {                 // a proposal (pasted from an AI, or an accept taken back)
+      refuse(app, 'This piece is only a proposal. Accept it or turn it down under AI.');
+      return false;
+    }
     const name = L.nameOf(part.role);
     write(app, `Take out the ${name}`, [{ op: 'delete', id }]);
     app.session.set({ part: null, said: { text: `The ${name} is out. Undo brings it back.` } });

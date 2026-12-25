@@ -8,10 +8,16 @@
 
   const sheetOf = (app) => app.doc.sheets().find((s) => s.lesson) || null;
   const state = (app) => { const s = sheetOf(app); return s ? s.lesson : null; };
-  const parts = (app) => app.model().model.parts;
+  // Only what has been accepted counts: a proposal from an AI never ticks a rule for the student.
+  const parts = (app) => app.model(V.revision(app.doc.all('ops'))).model.parts;
   const kept = (app) => Object.assign({ done: {}, at: {} }, app.data && app.data.prefs ? app.data.prefs.get('lessons') : null);
   const keep = (app, what) => app.data.prefs.set('lessons', Object.assign(kept(app), what));
-  const going = (app, id) => { const p = kept(app).at[id]; return p && app.data.exists(p) && !app.data.wasDeleted(p) ? p : null; };
+  // The project to go on with: the lesson on the table (it may have come from another device), else the last one here.
+  const going = (app, id) => {
+    if ((state(app) || {}).id === id) return app.doc.project().id;
+    const p = kept(app).at[id];
+    return p && app.data.exists(p) && !app.data.wasDeleted(p) ? p : null;
+  };
   const say = (app, text, good) => app.session.set({ said: text ? { text, good: !!good } : null });
   const patch = (app, fields) => {
     const s = sheetOf(app);
@@ -35,6 +41,7 @@
     };
     const front = make(0, { number: 'A', name: 'The wall', kind: 'front', model: true, placed: true, window: { u0: -62, v0: -110, w: 124, h: 124 } });
     const view = make(1, { name: '3-D view', kind: 'view' });
+    if (view.w < view.h * 0.7) view.camera = { radius: 280 };     // a tall view stands back, or the wall's ends are cut off
     const section = make(2, { number: 'B', name: 'Through the window', kind: 'section', model: true, placed: true,
       cut: { line: { a: [-6, -12], b: [-6, 12] } } });
     section.window = V.views.windowFor(model, section);
@@ -58,24 +65,22 @@
       const had = !again && going(app, id);
       listing = false;
       if (!had) await begin(app, id);
-      else if (app.doc.project().id !== had) await app.data.openProject(had);
-      else enter(app);
+      else {
+        if (app.doc.project().id !== had) await app.data.openProject(had);
+        else enter(app);
+        if (!state(app)) await begin(app, id);       // its wall drawing was deleted: a new one, and the old project is kept
+      }
     } finally {
       starting = false;
     }
   }
   // The sheets in what the panel leaves free, and under the card that names a picked part. A phone shows the elevation
-  // alone. The panel is measured here: on a narrow board ui.room() takes a panel on the right for one on the left.
+  // alone, over the panel.
   function fit(app) {
     app.ui.refreshNow();
     const board = app.board.el.getBoundingClientRect(), size = { w: app.board.el.clientWidth, h: app.board.el.clientHeight };
-    const room = Object.assign(app.ui.room(), { left: 0, right: 0, top: 72 }), panel = root.document.querySelector('#panel');
-    if (!panel.hidden) {
-      const r = panel.getBoundingClientRect();
-      if (app.ui.phone()) room.bottom = Math.max(0, board.bottom - r.top);
-      else if (r.left + r.width / 2 > board.left + board.width / 2) room.right = Math.max(0, board.right - r.left);
-      else room.left = Math.max(0, r.right - board.left);
-    }
+    const room = Object.assign(app.ui.room(), { top: 72 }), panel = root.document.querySelector('#panel');
+    if (app.ui.phone() && !panel.hidden) room.bottom = Math.max(0, board.bottom - panel.getBoundingClientRect().top);
     const list = app.ui.phone() ? [sheetOf(app)] : app.doc.shown();
     app.board.look(V.camera.fitSheets(list, size, room), { ease: true });
   }
@@ -87,6 +92,18 @@
     else {
       app.session.set({ piece: null, said: null, part: null });
       if (app.session.get().tool === 'frame') app.session.set({ tool: 'pencil' });
+    }
+  }
+
+  // Where the person is in a lesson is not a step of Undo, but it is on a sheet record that a move or a fold of the
+  // sheet puts back whole: the place reached is kept.
+  function stays(app, e) {
+    if (e.source !== 'undo' && e.source !== 'redo') return;
+    for (const c of e.changes) {
+      const had = c.table === 'sheets' && c.before && c.before.lesson, now = c.after;
+      if (had && now && !now.deleted && JSON.stringify(now.lesson) !== JSON.stringify(had)) {
+        app.doc.change('Lesson step', (tx) => tx.patch('sheets', c.id, { lesson: had }), { undo: false });
+      }
     }
   }
 
@@ -104,7 +121,8 @@
   function answerFind(app, s, part) {
     const m = L.mistakes()[s.round];
     if (!m || s.found) return;
-    if (part.id !== m.wrong) say(app, `The ${L.nameOf(part.role)} you tapped is not the mistake. Look again.`);
+    if (m.key === 'header-low' && part.role === 'cripple-top') say(app, 'That cripple has a gap under it, but it has not moved. What should it stand on?');
+    else if (part.id !== m.wrong) say(app, `The ${L.nameOf(part.role)} you tapped is not the mistake. Look again.`);
     else {
       say(app, null);
       patch(app, { found: true });
@@ -135,17 +153,19 @@
       help: 'Makes a new project for this lesson. The one you had is kept.', run: (app) => start(app, l.id, true) });
   }
   const framing = (app) => (state(app) || {}).id === 'frame';
+  // What the hand holds, or null when another tool is up: then no piece shows as chosen.
+  const held = (app) => (app.session.get().tool === 'frame' ? app.session.get().piece : null);
   const choose = (app, piece) => {
-    const same = app.session.get().piece === piece;
+    const same = held(app) === piece;
     app.session.set({ tool: 'frame', piece: same ? null : piece, part: null, said: null });
   };
   for (const role of V.wall.PIECES) {
     const name = L.nameOf(role), Name = name.charAt(0).toUpperCase() + name.slice(1);
     C({ id: `lesson.piece.${role}`, name: Name, icon: role, help: `Chooses the ${name}. Then tap the wall where it goes.`, when: framing,
-      active: (app) => app.session.get().piece === role, run: (app) => choose(app, role) });
+      active: (app) => held(app) === role, run: (app) => choose(app, role) });
   }
   C({ id: 'lesson.takeout', name: 'Take out', icon: 'delete', help: 'Then tap a piece you put in, to take it out.', when: framing,
-    active: (app) => app.session.get().piece === 'out', run: (app) => choose(app, 'out') });
+    active: (app) => held(app) === 'out', run: (app) => choose(app, 'out') });
   const mine = (app) => framing(app) && L.isPiece(parts(app).find((p) => p.id === app.session.get().part));
   C({ id: 'lesson.remove', name: 'Take out this piece', short: 'Take out', icon: 'delete', on: ['sheet', 'view'], rank: 1, when: mine,
     help: 'Takes out the piece you picked. Undo brings it back.', run: (app) => V.frameWork.takeOut(app, app.session.get().part) });
@@ -194,11 +214,12 @@
     })));
   }
   function frameView(app) {
-    const h = app.ui.el, r = V.wallcheck.check(A, parts(app)), piece = app.session.get().piece;
+    const h = app.ui.el, r = V.wallcheck.check(A, parts(app)), piece = held(app);
     const how = piece === 'out' ? 'Tap a piece you put in.' : piece ? `Tap drawing A where the ${L.nameOf(piece)} goes.` : 'Choose a piece, then tap drawing A.';
     return [r.done ? h('p', { class: 'lesson-ask' }, 'Done. Your window is framed.') : h('p', { class: 'lesson-ask' }, how),
       h('div', { class: 'lesson-tray', role: 'group', 'aria-label': 'Pieces' },
         V.wall.PIECES.map((p) => app.ui.press(`lesson.piece.${p}`)), app.ui.press('lesson.takeout'), app.ui.press('app.undo')),
+      piece && piece !== 'out' && !r.done ? h('p', { class: 'soft' }, 'The places are narrow. Zoom in on drawing A if a tap misses.') : null,
       said(app),
       r.done ? app.ui.press('lesson.find', { cls: 'main', name: 'Go on to lesson 3' }) : null,
       h('h3', null, `Checklist: ${r.rules.filter((q) => q.ok).length} of ${r.rules.length}`),
@@ -225,7 +246,7 @@
   function panel(app, el) {
     const key = () => {
       const now = app.session.get();
-      return [app.doc.project() && app.doc.project().id, app.doc.version(), now.part, now.piece, now.said, listing, kept(app), app.doc.canUndo(), app.ui.phone()];
+      return [app.doc.project() && app.doc.project().id, app.doc.version(), now.part, now.piece, now.tool, now.said, listing, kept(app), app.doc.canUndo(), app.ui.phone()];
     };
     return app.ui.live(el, key, () => view(app));
   }
@@ -256,7 +277,8 @@
     start(app) {
       app.doc.on('open', () => enter(app));
       app.session.on('change', ({ now, was }) => { if (now.part !== was.part) picked(app, now.part); });
-      app.doc.on('change', () => {
+      app.doc.on('change', (e) => {
+        stays(app, e);
         if (framing(app) && V.wallcheck.check(A, parts(app)).done) markDone(app, 'frame');
       });
     },

@@ -61,7 +61,7 @@
       if (!bar.hidden && bar.dataset.at !== 'top') out.bottom = Math.max(0, board.bottom - bar.getBoundingClientRect().top);
       if (!panel.hidden && !ui.phone()) {
         const r = panel.getBoundingClientRect();
-        if (r.left > board.left + board.width / 2) out.right = Math.max(0, board.right - r.left);
+        if (r.left + r.width / 2 > board.left + board.width / 2) out.right = Math.max(0, board.right - r.left);
         else out.left = Math.max(0, r.right - board.left);
       }
       return out;
