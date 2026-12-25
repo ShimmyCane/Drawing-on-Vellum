@@ -12,6 +12,7 @@
 ## 2.2.0 (2026-12-25): wood framing lessons
 - He asked for the research, lesson plans, a schematic, scenarios, agents to build it, and a separate page for the game if wanted; then said to merge. The engine is expected to improve over time.
 - **Built:** `core/wall.js` (parts with roles), `core/wallcheck.js` (framing rules), Lessons panel, 3-D part picking, and `game/`. Plan: `planning/lessons/`. Research: `research/09_wood_framing/`.
+- **Next (same day):** players are students; go deeper in wood; no teacher yet. Plan: `planning/lessons/wood_deep.md`. Not built.
 - **Defaults taken, not confirmed:** one mission inside a general app; beginners on iPad or desktop; 2x4 wall, header stated.
 - **Open:** small tap targets in the app's lessons; progress is per device; students cannot sign in; no page was opened for the research, so its figures are unverified; load-path words unchecked; hand placement and rules handle one opening; no real iPad tried.
 

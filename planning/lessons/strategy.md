@@ -76,8 +76,10 @@ G numbers are rules in `../../research/09_wood_framing/engine.md`.
 
 Header sizing, nail schedules, bracing lengths, notch limits in bearing walls. These depend on code tables and loads. A card says who decides them; the game gives no number.
 
-## To decide
+## Decided (2026-12-25)
 
-1. Who are the students: beginners with no building background, or architecture students?
-2. Go deeper in wood first, or show a second material (CMU) early?
-3. Does a lesson need to report to a teacher? That means student accounts, which is a separate piece of work.
+- The players are students.
+- Go deeper in wood before another material, so CMU waits.
+- No teacher features yet: no accounts, no reports.
+
+The wood lessons in detail, with the build order: `wood_deep.md`.
