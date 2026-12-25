@@ -11,7 +11,7 @@
    A feature may paint: under(ctx, sheet, how) and over(ctx, sheet, how), below and above a sheet's lines, and
    table(ctx, how), last, over all the sheets. how: { box, win, px, dpr, level: 'card' | 'preview' | 'live' }.
    stamp(sheet) gives a value that changes when a sheet it paints on must be painted again. redraw() then looks.
-   It may also take part in gestures: grab, onto and twice (pointers.js). */
+   It may also take part in gestures: grab, onto, twice and pick (pointers.js). partAt(view sheet, [x, y]) -> part id. */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
@@ -171,7 +171,8 @@
       failed: app.fail,
     });
     const snips = (s) => doc.shown().filter((t) => t.snip && t.snip.from === s.id);
-    const body = V.createBody({ app, images, solid, red: () => (pref('proposals', false) ? 'fill' : session.get().panel === 'ai' ? 'edge' : ''), snips }),
+    const picks = () => ({ picked: session.get().part || null, hidden: session.get().hiddenParts || [] });
+    const body = V.createBody({ app, images, solid, picks, red: () => (pref('proposals', false) ? 'fill' : session.get().panel === 'ai' ? 'edge' : ''), snips }),
       sizes = V.createSizes(body, images);
     const helpers = { app, toScreen, px, frame, camera: () => camera, size: () => size };
     const upper = V.createUpper({
@@ -284,7 +285,8 @@
         }
       }
       el.dataset.mode = now.mode || '';
-      if (now.sheet !== was.sheet || now.full !== was.full || (now.panel === 'ai') !== (was.panel === 'ai')) stale();
+      const parted = now.part !== was.part || now.hiddenParts !== was.hiddenParts;
+      if (parted || now.sheet !== was.sheet || now.full !== was.full || (now.panel === 'ai') !== (was.panel === 'ai')) stale();
       else upper.again();
     });
 
@@ -299,6 +301,11 @@
       toScreen,
       px,
       hit,
+      // The part of the model seen at [x, y] on a 3-D view: its id, null for none, undefined while 3-D is not ready.
+      partAt: (s, at) => {
+        const f = frame(s).body;
+        return solid.pick(body.spec(s, f.w), (at[0] - f.x) / f.w, (at[1] - f.y) / f.h);
+      },
       images,
       raise: hands.raise,
       choose: hands.choose,
