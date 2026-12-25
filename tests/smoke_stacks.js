@@ -19,7 +19,7 @@ run('stacks', async ({ open, shot }) => {
   const p = await mid('three'), q = await mid('two'); await d.page.mouse.move(...p); await d.page.mouse.down(); await d.page.mouse.move(q[0], q[1] + 25, { steps: 6 }); await d.page.mouse.up();
   assert.deepStrictEqual(await d.app(() => VL.lifted.showing()), [a, 'three', 'two'], 'dragged down one');
   assert.ok((await get('two')).z > (await get('three')).z);
-  await d.page.mouse.click(...(await mid('three'))); await d.page.waitForTimeout(100);
+  await d.page.waitForTimeout(600); await d.page.mouse.click(...(await mid('three'))); await d.page.waitForTimeout(100);
   assert.strictEqual(await d.app(() => window.vellum.sheet().id), 'three', 'a tap goes to it'); assert.strictEqual(await d.app(() => VL.lifted.showing()), null);
   await go('three', 'stack.lift'); assert.ok(!(await get('three')).liesOn);
   // by number, as talk asks for it
