@@ -183,6 +183,8 @@
         id = h ? h.sheet.id : null,
         again = id !== null && last.id === id && t - last.t < TWICE;
       last = { t: again ? 0 : t, id };
+      // a tap on a 3-D view (not a drag that turned it): V.feature({ pick(app, sheet, at) })
+      if (h && h.part === 'body' && h.sheet.kind === 'view') for (const feature of V.commands.features()) if (feature.pick) feature.pick(app, h.sheet, g.from);
       if (tool && h && h.part === 'body' && !again) {
         const on = ground(tool, h, g.from, false);
         if (on) {

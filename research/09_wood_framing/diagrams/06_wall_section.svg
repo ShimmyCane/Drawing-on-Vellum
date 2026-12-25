@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="760" viewBox="0 0 800 760" font-family="sans-serif">
+<title>A wall section, footing to roof</title>
+<rect width="800" height="760" fill="#fbf9f4"/>
+<text x="20" y="30" font-size="20" text-anchor="start" fill="#222" font-weight="bold">A wall section, footing to roof</text>
+<rect x="150" y="650" width="190" height="50" fill="#c9c9c4" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="540" width="70" height="110" fill="#c9c9c4" stroke="#222" stroke-width="1.2" />
+<line x1="40" y1="580" x2="210" y2="580" stroke="#6b4f2a" stroke-width="3" />
+<text x="40" y="600" font-size="14" text-anchor="start" fill="#222" >grade</text>
+<rect x="210" y="536" width="70" height="4" fill="#444" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="524" width="70" height="12" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<line x1="245" y1="512" x2="245" y2="575" stroke="#222" stroke-width="3" />
+<rect x="210" y="450" width="12" height="74" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="222" y="450" width="188" height="74" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="438" width="200" height="12" fill="#d8b877" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="426" width="70" height="12" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="168" width="70" height="258" fill="#f3e3c0" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="144" width="70" height="12" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="156" width="70" height="12" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="222" y="170" width="46" height="254" fill="#f6d9e6" stroke="none" stroke-width="1.2" />
+<line x1="210" y1="168" x2="210" y2="426" stroke="#222" stroke-width="1" />
+<line x1="280" y1="168" x2="280" y2="426" stroke="#222" stroke-width="1" />
+<rect x="200" y="144" width="10" height="380" fill="#d8b877" stroke="#222" stroke-width="1.2" />
+<rect x="194" y="144" width="3" height="385" fill="#3b6ea8" stroke="none" stroke-width="1.2" />
+<rect x="178" y="144" width="8" height="385" fill="#b9c3cc" stroke="#222" stroke-width="1.2" />
+<rect x="280" y="156" width="8" height="282" fill="#e4e4e4" stroke="#222" stroke-width="1.2" />
+<rect x="210" y="122" width="200" height="22" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<polygon points="160,139 410,34 410,58 210,142 184,142 165,151" fill="#e8c992" stroke="#222" stroke-width="1.2"/>
+<line x1="156" y1="128" x2="410" y2="21" stroke="#444" stroke-width="7" />
+<rect x="280" y="144" width="130" height="8" fill="#e4e4e4" stroke="#222" stroke-width="1.2" />
+<line x1="455" y1="45" x2="370" y2="38" stroke="#555" stroke-width="1" /><circle cx="370" cy="38" r="2.5" fill="#555"/>
+<text x="463" y="50" font-size="15" text-anchor="start" fill="#222" >roofing on roof sheathing</text>
+<line x1="455" y1="81" x2="330" y2="80" stroke="#555" stroke-width="1" /><circle cx="330" cy="80" r="2.5" fill="#555"/>
+<text x="463" y="86" font-size="15" text-anchor="start" fill="#222" >rafter, resting on the top plate</text>
+<line x1="455" y1="117" x2="380" y2="132" stroke="#555" stroke-width="1" /><circle cx="380" cy="132" r="2.5" fill="#555"/>
+<text x="463" y="122" font-size="15" text-anchor="start" fill="#222" >ceiling joist</text>
+<line x1="455" y1="153" x2="270" y2="156" stroke="#555" stroke-width="1" /><circle cx="270" cy="156" r="2.5" fill="#555"/>
+<text x="463" y="158" font-size="15" text-anchor="start" fill="#222" >double top plate</text>
+<line x1="455" y1="191" x2="284" y2="200" stroke="#555" stroke-width="1" /><circle cx="284" cy="200" r="2.5" fill="#555"/>
+<text x="463" y="196" font-size="15" text-anchor="start" fill="#222" >gypsum board</text>
+<line x1="455" y1="229" x2="250" y2="240" stroke="#555" stroke-width="1" /><circle cx="250" cy="240" r="2.5" fill="#555"/>
+<text x="463" y="234" font-size="15" text-anchor="start" fill="#222" >stud with insulation between</text>
+<line x1="455" y1="267" x2="205" y2="290" stroke="#555" stroke-width="1" /><circle cx="205" cy="290" r="2.5" fill="#555"/>
+<text x="463" y="272" font-size="15" text-anchor="start" fill="#222" >sheathing</text>
+<line x1="455" y1="305" x2="196" y2="330" stroke="#555" stroke-width="1" /><circle cx="196" cy="330" r="2.5" fill="#555"/>
+<text x="463" y="310" font-size="15" text-anchor="start" fill="#222" >water-resistive barrier</text>
+<line x1="455" y1="343" x2="182" y2="370" stroke="#555" stroke-width="1" /><circle cx="182" cy="370" r="2.5" fill="#555"/>
+<text x="463" y="348" font-size="15" text-anchor="start" fill="#222" >cladding, with a drainage gap</text>
+<line x1="455" y1="427" x2="270" y2="432" stroke="#555" stroke-width="1" /><circle cx="270" cy="432" r="2.5" fill="#555"/>
+<text x="463" y="432" font-size="15" text-anchor="start" fill="#222" >bottom plate</text>
+<line x1="455" y1="455" x2="390" y2="444" stroke="#555" stroke-width="1" /><circle cx="390" cy="444" r="2.5" fill="#555"/>
+<text x="463" y="460" font-size="15" text-anchor="start" fill="#222" >subfloor</text>
+<line x1="455" y1="491" x2="340" y2="490" stroke="#555" stroke-width="1" /><circle cx="340" cy="490" r="2.5" fill="#555"/>
+<text x="463" y="496" font-size="15" text-anchor="start" fill="#222" >floor joist and rim joist</text>
+<line x1="455" y1="529" x2="270" y2="531" stroke="#555" stroke-width="1" /><circle cx="270" cy="531" r="2.5" fill="#555"/>
+<text x="463" y="534" font-size="15" text-anchor="start" fill="#222" >treated sill plate and sill seal</text>
+<line x1="455" y1="565" x2="245" y2="567" stroke="#555" stroke-width="1" /><circle cx="245" cy="567" r="2.5" fill="#555"/>
+<text x="463" y="570" font-size="15" text-anchor="start" fill="#222" >anchor bolt</text>
+<line x1="455" y1="605" x2="270" y2="610" stroke="#555" stroke-width="1" /><circle cx="270" cy="610" r="2.5" fill="#555"/>
+<text x="463" y="610" font-size="15" text-anchor="start" fill="#222" >foundation wall</text>
+<line x1="455" y1="673" x2="320" y2="678" stroke="#555" stroke-width="1" /><circle cx="320" cy="678" r="2.5" fill="#555"/>
+<text x="463" y="678" font-size="15" text-anchor="start" fill="#222" >footing</text>
+<text x="20" y="728" font-size="13" text-anchor="start" fill="#555" >One exterior wall, cut vertically. Schematic: no flashing, vapour retarder or connectors shown; sizes,</text>
+<text x="20" y="746" font-size="13" text-anchor="start" fill="#555" >clearances to grade and layer choices depend on the climate and the local code.</text>
+</svg>

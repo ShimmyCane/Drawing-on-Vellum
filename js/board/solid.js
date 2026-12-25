@@ -14,6 +14,8 @@
     yellow: 0xf0cd66,
     white: 0xf6f1e6,
     glass: 0x9acbea,
+    picked: 0x6db8e8,
+    pickedEdge: 0x14557d,
     proposed: 0xd9552b,
     ink: 0x2d2a26,
     paper: 0xfdfbf4,
@@ -123,7 +125,16 @@
     scene.add(new T.HemisphereLight(0xffffff, 0xa79c88, 2.2), sun, floor, holder);
     return { scene, floor, holder };
   }
-  // spec: { parts, marked: the ids that are proposals, with red edges, red: fill them red too, cut: height or undefined }
+  // The lines round a part. The picked one's show through what is in front of it.
+  function edges(T, shape, marked, picked, cut) {
+    const colour = picked ? COLOR.pickedEdge : marked ? COLOR.proposed : COLOR.ink,
+      material = new T.LineBasicMaterial({ color: colour, transparent: true, opacity: marked || picked ? 1 : 0.5, depthTest: !picked, clippingPlanes: cut }),
+      lines = new T.LineSegments(new T.EdgesGeometry(shape, 35), material);
+    if (picked) lines.renderOrder = 2;
+    return lines;
+  }
+  // spec: { parts, marked: the ids that are proposals, with red edges, red: fill them red too, cut: height or undefined,
+  //         picked: a part id, hidden: ids not to show }
   function build(T, holder, spec) {
     for (const m of holder.children.slice()) {
       holder.remove(m);
@@ -137,12 +148,15 @@
       q.quaternion.copy(like.quaternion);
       holder.add(q);
     };
+    const hidden = new Set(spec.hidden);
     for (const part of spec.parts) {
-      const marked = spec.marked.has(part.id),
+      if (hidden.has(part.id)) continue;
+      const picked = part.id === spec.picked,
+        marked = spec.marked.has(part.id),
         red = marked && spec.red,
         glass = part.color === 'glass',
         m = mesh(part),
-        colour = red ? COLOR.proposed : COLOR[part.color] || COLOR.wood;
+        colour = picked ? COLOR.picked : red ? COLOR.proposed : COLOR[part.color] || COLOR.wood;
       m.material = new T.MeshLambertMaterial({
         color: colour,
         transparent: glass || red,
@@ -153,6 +167,7 @@
         polygonOffsetFactor: 1,
         polygonOffsetUnits: 1,
       });
+      m.userData.id = part.id; // what a tap can find (pick)
       holder.add(m);
       // The inside, seen through the cut, flat and dark: the solid looks filled.
       if (cut && !glass)
@@ -161,13 +176,28 @@
           new T.MeshBasicMaterial({ color: new T.Color(colour).multiplyScalar(0.45), side: T.BackSide, clippingPlanes: cut }),
           m,
         );
-      if (part.shape !== 'ball' && part.shape !== 'ring')
-        add(
-          (k) => new T.LineSegments(new T.EdgesGeometry(m.geometry, 35), k),
-          new T.LineBasicMaterial({ color: marked ? COLOR.proposed : COLOR.ink, transparent: true, opacity: marked ? 1 : 0.5, clippingPlanes: cut }),
-          m,
-        );
+      if (part.shape !== 'ball' && part.shape !== 'ring') {
+        const lines = edges(T, m.geometry, marked, picked, cut);
+        lines.position.copy(m.position);
+        lines.quaternion.copy(m.quaternion);
+        holder.add(lines);
+      }
     }
+  }
+  // The id of the part seen at x, y (-1 to 1, y up), or null. Above the cut there is nothing; at it, the inside is met.
+  function hitAt(T, holder, camera, x, y, cut) {
+    const ray = new T.Raycaster(),
+      meshes = holder.children.filter((q) => q.userData.id),
+      sides = meshes.map((q) => q.material.side);
+    holder.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    ray.setFromCamera(new T.Vector2(x, y), camera);
+    if (Number.isFinite(cut)) for (const m of meshes) m.material.side = T.DoubleSide;
+    const got = ray.intersectObjects(meshes, false).find((q) => !Number.isFinite(cut) || q.point.y <= cut + 1e-3);
+    meshes.forEach((m, i) => {
+      m.material.side = sides[i];
+    });
+    return got ? got.object.userData.id : null;
   }
 
   // render({ parts, marked, cut, key, camera, w, h, through }) -> a canvas, good until the next call. The same key means
@@ -211,11 +241,8 @@
           o.changed();
         });
     }
-    function render(spec) {
-      if (state !== 'ready') {
-        wake();
-        return null;
-      }
+    // Builds what is asked for and puts the camera where it is looked at from.
+    function aim(spec) {
       const T = root.THREE;
       if (made !== spec.key || !spec.key) {
         build(T, w3.holder, spec);
@@ -225,7 +252,6 @@
       const cam = V.orbit.whole(spec.camera, at.span),
         w = Math.max(1, Math.round(spec.w)),
         h = Math.max(1, Math.round(spec.h));
-      if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w, h, false);
       w3.scene.background = spec.through ? null : new T.Color(COLOR.paper);
       w3.floor.visible = !spec.through;
       camera.aspect = w / h;
@@ -234,10 +260,27 @@
       camera.updateProjectionMatrix();
       camera.position.set(...V.orbit.eye(cam, at.at));
       camera.lookAt(at.at[0] + cam.pan[0], at.at[1] + cam.pan[1], at.at[2] + cam.pan[2]);
+    }
+    function render(spec) {
+      if (state !== 'ready') {
+        wake();
+        return null;
+      }
+      const T = root.THREE,
+        w = Math.max(1, Math.round(spec.w)),
+        h = Math.max(1, Math.round(spec.h));
+      if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w, h, false);
+      aim(spec);
       renderer.render(w3.scene, camera);
       return renderer.domElement;
     }
-    return { render, state: () => state };
+    // The part seen at fx, fy of the picture, each from 0 to 1 from the upper left: its id, null for none. undefined: not ready.
+    function pick(spec, fx, fy) {
+      if (state !== 'ready') return undefined;
+      aim(spec);
+      return hitAt(root.THREE, w3.holder, camera, fx * 2 - 1, 1 - fy * 2, spec.cut);
+    }
+    return { render, pick, state: () => state };
   };
   V.solid = { COLOR, read, mesh, triangles };
 })(window);

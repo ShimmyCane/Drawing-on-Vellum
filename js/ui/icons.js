@@ -147,6 +147,15 @@
     dxf: SHEET + 'M9 17l3-6 3 6M9 17h6',
     backup: 'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6',
     idea: 'M9 17h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.5.5-.5 1.5-.5 2.5H9c0-1 0-2-.5-2.5z',
+    // the lessons
+    lesson: 'M2 9l10-5 10 5-10 5zM6 11.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6',
+    frame: 'M3 4h18M3 20h18M6 4v16M12 4v16M18 4v16',
+    king: 'M3 4h18M3 20h18M9 4v16M15 4v16',
+    jack: 'M3 20h18M5 8h14M9 8v12M15 8v12',
+    header: 'M4 6h16v6H4zM7 12v8M17 12v8',
+    sill: 'M3 12h18v3H3zM8 15v5M16 15v5M4 5v7M20 5v7',
+    'cripple-top': 'M3 4h18M3 13h18M9 4v9M15 4v9M6 20h12',
+    'cripple-bottom': 'M3 11h18M3 20h18M9 11v9M15 11v9M6 4h12',
   };
   const ALIAS = {
     eraser: 'erase',

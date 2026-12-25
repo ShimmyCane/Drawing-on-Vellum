@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="510" viewBox="0 0 800 510" font-family="sans-serif">
+<title>Parts of a stud wall</title>
+<rect width="800" height="510" fill="#fbf9f4"/>
+<text x="20" y="30" font-size="20" text-anchor="start" fill="#222" font-weight="bold">Parts of a stud wall</text>
+<rect x="60" y="100" width="500" height="14" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="60" y="114" width="500" height="14" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="60" y="440" width="500" height="14" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="60" y="128" width="14" height="312" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="120" y="128" width="14" height="312" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="180" y="128" width="14" height="312" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="486" y="128" width="14" height="312" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="546" y="128" width="14" height="312" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="240" y="128" width="14" height="312" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="442" y="128" width="14" height="312" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="254" y="210" width="14" height="230" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="428" y="210" width="14" height="230" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="254" y="160" width="188" height="50" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="268" y="330" width="160" height="14" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="300" y="128" width="14" height="32" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="300" y="344" width="14" height="96" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="360" y="128" width="14" height="32" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="360" y="344" width="14" height="96" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<line x1="590" y1="85" x2="530" y2="107" stroke="#555" stroke-width="1" /><circle cx="530" cy="107" r="2.5" fill="#555"/>
+<text x="596" y="90" font-size="15" text-anchor="start" fill="#222" >second top plate</text>
+<line x1="590" y1="117" x2="540" y2="121" stroke="#555" stroke-width="1" /><circle cx="540" cy="121" r="2.5" fill="#555"/>
+<text x="596" y="122" font-size="15" text-anchor="start" fill="#222" >top plate</text>
+<line x1="590" y1="149" x2="367" y2="146" stroke="#555" stroke-width="1" /><circle cx="367" cy="146" r="2.5" fill="#555"/>
+<text x="596" y="154" font-size="15" text-anchor="start" fill="#222" >cripple over</text>
+<line x1="590" y1="185" x2="420" y2="185" stroke="#555" stroke-width="1" /><circle cx="420" cy="185" r="2.5" fill="#555"/>
+<text x="596" y="190" font-size="15" text-anchor="start" fill="#222" >header</text>
+<line x1="590" y1="227" x2="449" y2="240" stroke="#555" stroke-width="1" /><circle cx="449" cy="240" r="2.5" fill="#555"/>
+<text x="596" y="232" font-size="15" text-anchor="start" fill="#222" >king stud</text>
+<line x1="590" y1="267" x2="435" y2="272" stroke="#555" stroke-width="1" /><circle cx="435" cy="272" r="2.5" fill="#555"/>
+<text x="596" y="272" font-size="15" text-anchor="start" fill="#222" >jack (trimmer) stud</text>
+<line x1="590" y1="311" x2="553" y2="316" stroke="#555" stroke-width="1" /><circle cx="553" cy="316" r="2.5" fill="#555"/>
+<text x="596" y="316" font-size="15" text-anchor="start" fill="#222" >stud</text>
+<line x1="590" y1="347" x2="400" y2="337" stroke="#555" stroke-width="1" /><circle cx="400" cy="337" r="2.5" fill="#555"/>
+<text x="596" y="352" font-size="15" text-anchor="start" fill="#222" >rough sill</text>
+<line x1="590" y1="391" x2="367" y2="396" stroke="#555" stroke-width="1" /><circle cx="367" cy="396" r="2.5" fill="#555"/>
+<text x="596" y="396" font-size="15" text-anchor="start" fill="#222" >cripple under</text>
+<line x1="590" y1="443" x2="540" y2="447" stroke="#555" stroke-width="1" /><circle cx="540" cy="447" r="2.5" fill="#555"/>
+<text x="596" y="448" font-size="15" text-anchor="start" fill="#222" >bottom (sole) plate</text>
+<text x="348" y="268" font-size="14" text-anchor="middle" fill="#555" >window rough opening</text>
+<text x="20" y="490" font-size="13" text-anchor="start" fill="#555" >Elevation from inside. Not to scale: stud spacing and header depth are only for showing the parts.</text>
+</svg>

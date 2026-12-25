@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="615" viewBox="0 0 800 615" font-family="sans-serif">
+<title>Grain: which way the wood is strong</title>
+<rect width="800" height="615" fill="#fbf9f4"/>
+<text x="20" y="30" font-size="20" text-anchor="start" fill="#222" font-weight="bold">Grain: which way the wood is strong</text>
+<text x="190" y="70" font-size="17" text-anchor="middle" fill="#2e7d4f" font-weight="bold">Along the grain: strong</text>
+<line x1="190" y1="82" x2="190" y2="109.2" stroke="#c0392b" stroke-width="4" /><polygon points="190,118 185.21537912477646,108.09508187412055 194.78462087522354,108.09508187412055" fill="#c0392b"/>
+<rect x="150" y="120" width="80" height="170" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<line x1="162" y1="124" x2="162" y2="286" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="175" y1="124" x2="175" y2="286" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="188" y1="124" x2="188" y2="286" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="201" y1="124" x2="201" y2="286" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="214" y1="124" x2="214" y2="286" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="227" y1="124" x2="227" y2="286" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="190" y1="328" x2="190" y2="300.8" stroke="#c0392b" stroke-width="4" /><polygon points="190,292 194.78462087522354,301.9049181258794 185.21537912477646,301.9049181258794" fill="#c0392b"/>
+<text x="190" y="352" font-size="14" text-anchor="middle" fill="#222" >A stud: fibres run the way the load goes.</text>
+<text x="590" y="70" font-size="17" text-anchor="middle" fill="#c0392b" font-weight="bold">Across the grain: soft</text>
+<rect x="570" y="110" width="40" height="114" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<line x1="578" y1="114" x2="578" y2="220" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="588" y1="114" x2="588" y2="220" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="598" y1="114" x2="598" y2="220" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="608" y1="114" x2="608" y2="220" stroke="#9a6b2f" stroke-width="1.2" />
+<line x1="590" y1="82" x2="590" y2="99.2" stroke="#c0392b" stroke-width="4" /><polygon points="590,108 585.2153791247765,98.09508187412055 594.7846208752235,98.09508187412055" fill="#c0392b"/>
+<path d="M460 214 L570 214 L570 224 L610 224 L610 214 L720 214 L720 290 L460 290 Z" fill="#c99a5b" stroke="#222" stroke-width="1.2"/>
+<line x1="464" y1="234" x2="716" y2="234" stroke="#7a5220" stroke-width="1.2" />
+<line x1="464" y1="247" x2="716" y2="247" stroke="#7a5220" stroke-width="1.2" />
+<line x1="464" y1="260" x2="716" y2="260" stroke="#7a5220" stroke-width="1.2" />
+<line x1="464" y1="273" x2="716" y2="273" stroke="#7a5220" stroke-width="1.2" />
+<line x1="464" y1="286" x2="716" y2="286" stroke="#7a5220" stroke-width="1.2" />
+<text x="590" y="318" font-size="14" text-anchor="middle" fill="#222" >A plate under a stud: fibres can crush.</text>
+<text x="590" y="338" font-size="12" text-anchor="middle" fill="#555" >(dent drawn much too large)</text>
+<line x1="20" y1="375" x2="780" y2="375" stroke="#bbb" stroke-width="1" />
+<text x="20" y="405" font-size="17" text-anchor="start" fill="#222" font-weight="bold">Drying shrinks wood across the grain, hardly at all along it</text>
+<rect x="60" y="430" width="44" height="140" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<line x1="70" y1="434" x2="70" y2="566" stroke="#9a6b2f" stroke-width="1" />
+<line x1="81" y1="434" x2="81" y2="566" stroke="#9a6b2f" stroke-width="1" />
+<line x1="92" y1="434" x2="92" y2="566" stroke="#9a6b2f" stroke-width="1" />
+<line x1="103" y1="434" x2="103" y2="566" stroke="#9a6b2f" stroke-width="1" />
+<text x="130" y="480" font-size="14" text-anchor="start" fill="#222" >Stud length: 0.1 to 0.2%</text>
+<text x="130" y="500" font-size="14" text-anchor="start" fill="#222" >from green to oven dry.</text>
+<text x="130" y="520" font-size="14" text-anchor="start" fill="#555" >Ignore it for drawing.</text>
+<rect x="420" y="440" width="150" height="30" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<line x1="424" y1="448" x2="566" y2="448" stroke="#7a5220" stroke-width="1" />
+<line x1="424" y1="456" x2="566" y2="456" stroke="#7a5220" stroke-width="1" />
+<line x1="424" y1="464" x2="566" y2="464" stroke="#7a5220" stroke-width="1" />
+<rect x="420" y="470" width="150" height="30" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<line x1="424" y1="478" x2="566" y2="478" stroke="#7a5220" stroke-width="1" />
+<line x1="424" y1="486" x2="566" y2="486" stroke="#7a5220" stroke-width="1" />
+<line x1="424" y1="494" x2="566" y2="494" stroke="#7a5220" stroke-width="1" />
+<rect x="420" y="500" width="150" height="30" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<line x1="424" y1="508" x2="566" y2="508" stroke="#7a5220" stroke-width="1" />
+<line x1="424" y1="516" x2="566" y2="516" stroke="#7a5220" stroke-width="1" />
+<line x1="424" y1="524" x2="566" y2="524" stroke="#7a5220" stroke-width="1" />
+<line x1="595" y1="425" x2="595" y2="429.2" stroke="#2860a8" stroke-width="3" /><polygon points="595,438 590.2153791247765,428.0950818741206 599.7846208752235,428.0950818741206" fill="#2860a8"/>
+<line x1="595" y1="546" x2="595" y2="540.8" stroke="#2860a8" stroke-width="3" /><polygon points="595,532 599.7846208752235,541.9049181258795 590.2153791247765,541.9049181258795" fill="#2860a8"/>
+<line x1="578" y1="440" x2="612" y2="440" stroke="#2860a8" stroke-width="1" />
+<line x1="578" y1="530" x2="612" y2="530" stroke="#2860a8" stroke-width="1" />
+<text x="625" y="470" font-size="14" text-anchor="start" fill="#222" >Three plates, 4.5 in,</text>
+<text x="625" y="490" font-size="14" text-anchor="start" fill="#222" >drying 19% to 12%:</text>
+<text x="625" y="510" font-size="14" text-anchor="start" fill="#222" >about 0.08 in (estimate).</text>
+<text x="20" y="598" font-size="13" text-anchor="start" fill="#555" >Estimate: change = 0.0025 x cross-grain thickness x change in moisture %.</text>
+</svg>

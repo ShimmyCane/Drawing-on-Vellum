@@ -9,6 +9,12 @@
 - **Made by** four builders with strict file ownership in one folder, a lead and a checker. Contract: `rewrite/contract.md`.
 - **1.7.0 and 2.1.0 do not share new work.** Everything below this section describes 1.7.0 or earlier, unless it is a decision of his.
 
+## 2.2.0 (2026-12-25): wood framing lessons
+- He asked for the research, lesson plans, a schematic, scenarios, agents to build it, and a separate page for the game if wanted; then said to merge. The engine is expected to improve over time.
+- **Built:** `core/wall.js` (parts with roles), `core/wallcheck.js` (framing rules), Lessons panel, 3-D part picking, and `game/`. Plan: `planning/lessons/`. Research: `research/09_wood_framing/`.
+- **Defaults taken, not confirmed:** one mission inside a general app; beginners on iPad or desktop; 2x4 wall, header stated.
+- **Open:** small tap targets in the app's lessons; progress is per device; students cannot sign in; no page was opened for the research, so its figures are unverified; load-path words unchecked; hand placement and rules handle one opening; no real iPad tried.
+
 ## What it is
 A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `schematic.md`.
 

@@ -5,7 +5,7 @@
   const V = root.VL || (root.VL = {});
   const NONE = new Set();
 
-  // parts: { app, images, solid, red: () => proposals in red, snips: (sheet) => the sheets lifted off it }
+  // parts: { app, images, solid, picks: () => { picked: a part id, hidden: ids }, red: () => proposals in red, snips: (sheet) => the sheets lifted off it }
   V.createBody = function (parts) {
     const { app, images, solid } = parts,
       stills = new Map();
@@ -19,15 +19,22 @@
       if (!ids.has(model)) ids.set(model, ++count);
       return ids.get(model);
     };
+    const picksKey = () => {
+      const { picked, hidden } = parts.picks();
+      return picked || hidden.length ? JSON.stringify([picked, hidden]) : '';
+    };
     function spec(s, width, camera) {
       const now = modelOf(s),
         cut = s.cut && Number.isFinite(s.cut.at) ? s.cut.at : undefined;
+      const { picked, hidden } = parts.picks();
       return {
+        picked,
+        hidden,
         parts: now.model.parts,
         marked: markedIn(now),
         red: parts.red() === 'fill',
         cut,
-        key: `${nameOf(now.model)}|${parts.red()}|${cut}`,
+        key: `${nameOf(now.model)}|${parts.red()}|${cut}|${picksKey()}`,
         camera: camera || s.camera,
         w: width,
         h: (width * s.h) / s.w,
@@ -108,7 +115,7 @@
         empty = s.kind === 'blank';
       if (!trace && (s.grid || empty || V.sheets.kindOf(s).view)) V.flat.grid(c, s, o);
       if (!V.sheets.kindOf(s).view) return;
-      if (now) V.flat.model(c, s, now, parts.red(), o);
+      if (now) V.flat.model(c, s, now, parts.red(), Object.assign({}, o, parts.picks()));
       if (trace || o.level === 'card') return;
       V.flat.label(c, s, o);
       if (V.sheets.kindOf(s).view === 'top') V.flat.origin(c, o);
@@ -172,7 +179,8 @@
     }
     function depends(s) {
       const from = sourceOf(s);
-      return [look(s), s.model ? modelOf(s) : 0, s.model ? parts.red() : 0, from ? app.doc.items(from.id) : 0, s.lenses || s.link ? app.doc.version() : 0].concat(
+      const model = s.model ? [modelOf(s), parts.red(), picksKey()] : [0, 0, 0];
+      return [look(s), ...model, from ? app.doc.items(from.id) : 0, s.lenses || s.link ? app.doc.version() : 0].concat(
         hooks('stamp').map((stamp) => stamp(s)),
       );
     }

@@ -113,6 +113,10 @@
   V.feature({
     id: 'welcome',
     start(app) {
+      // Someone who has gone into a lesson is past the four steps: the card would cover the wall and the checklist.
+      app.doc.on('open', () => {
+        if (card && app.doc.sheets().some((s) => s.lesson)) finish(app);
+      });
       app.data.on('ready', async () => {
         const fresh = await isNew(app);
         if (fresh && !card) show(app);

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="550" viewBox="0 0 800 550" font-family="sans-serif">
+<title>Two common mistakes, next to the fix</title>
+<rect width="800" height="550" fill="#fbf9f4"/>
+<text x="20" y="30" font-size="20" text-anchor="start" fill="#222" font-weight="bold">Two common mistakes, next to the fix</text>
+<text x="200" y="68" font-size="17" text-anchor="middle" fill="#c0392b" font-weight="bold">Mistake</text>
+<text x="600" y="68" font-size="17" text-anchor="middle" fill="#2e7d4f" font-weight="bold">Fix</text>
+<line x1="400" y1="55" x2="400" y2="545" stroke="#bbb" stroke-width="1" />
+<rect x="50" y="90" width="300" height="14" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="50" y="300" width="300" height="14" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="80" y="104" width="14" height="196" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="306" y="104" width="14" height="196" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="94" y="120" width="212" height="40" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="450" y="90" width="300" height="14" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="450" y="300" width="300" height="14" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="480" y="104" width="14" height="196" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="706" y="104" width="14" height="196" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="494" y="160" width="14" height="140" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="692" y="160" width="14" height="140" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="494" y="120" width="212" height="40" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<line x1="200" y1="170" x2="200" y2="196.2" stroke="#c0392b" stroke-width="4" /><polygon points="200,205 195.21537912477646,195.09508187412055 204.78462087522354,195.09508187412055" fill="#c0392b"/>
+<circle cx="100" cy="152" r="18" fill="none" stroke="#c0392b" stroke-width="3"/>
+<circle cx="300" cy="152" r="18" fill="none" stroke="#c0392b" stroke-width="3"/>
+<text x="200" y="338" font-size="14" text-anchor="middle" fill="#222" >No jacks: the header hangs on nails.</text>
+<text x="600" y="338" font-size="14" text-anchor="middle" fill="#222" >A jack under each end carries it.</text>
+<rect x="50" y="390" width="150" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="200" y="390" width="150" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="50" y="412" width="150" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="200" y="412" width="150" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="50" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="143" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="236" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="336" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="450" y="390" width="210" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="660" y="390" width="90" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="450" y="412" width="90" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="540" y="412" width="210" height="22" fill="#c99a5b" stroke="#222" stroke-width="1.2" />
+<rect x="450" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="543" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="636" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<rect x="736" y="434" width="14" height="60" fill="#e8c992" stroke="#222" stroke-width="1.2" />
+<circle cx="200" cy="412" r="30" fill="none" stroke="#c0392b" stroke-width="3"/>
+<line x1="490" y1="375" x2="610" y2="375" stroke="#2860a8" stroke-width="1.4" />
+<line x1="490" y1="368" x2="490" y2="390" stroke="#2860a8" stroke-width="1.4" />
+<line x1="610" y1="368" x2="610" y2="390" stroke="#2860a8" stroke-width="1.4" />
+<text x="550" y="368" font-size="14" text-anchor="middle" fill="#2860a8" >24 in or more</text>
+<text x="200" y="522" font-size="14" text-anchor="middle" fill="#222" >Both top plate joints in one place.</text>
+<text x="600" y="522" font-size="14" text-anchor="middle" fill="#222" >Joints staggered: the plates tie the wall.</text>
+</svg>

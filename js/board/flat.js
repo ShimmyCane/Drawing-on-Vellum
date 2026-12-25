@@ -18,6 +18,7 @@
     white: '#f8f5ec',
     glass: 'rgba(140, 192, 225, .38)',
   };
+  const PICKED = (w) => ({ fill: 'rgba(77, 166, 224, .6)', ink: '#14557d', w: Math.max(2.5, w * 1.4) });
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
   const gridStep = (w) => (w <= 24 ? 1 : w <= 60 ? 2 : w <= 150 ? 6 : [12, 24, 60, 120, 240, 600].find((n) => w <= n * 25) || 1200);
   // The outlines a sheet shows, kept while the model and the cut stay the same.
@@ -155,7 +156,9 @@
       c.lineTo(b[0], b[1]);
       c.stroke();
     }
-    const { list, ends } = shapesOf(now.model, sheet),
+    const { list: all, ends } = shapesOf(now.model, sheet),
+      gone = new Set(o.hidden), // hidden by hand: the overall sizes stay
+      list = gone.size ? all.filter((s) => !gone.has(s.id)) : all,
       marked = (s) => !!red && (now.added.has(s.id) || now.changed.has(s.id)),
       plain = (s) => FILL[s.color] || FILL.wood;
     for (const s of list)
@@ -171,6 +174,7 @@
       if (s.face)
         part(c, s, s.face, null, P, { fill: red === 'fill' && marked(s) ? 'rgba(222, 90, 50, .7)' : plain(s), dark: true, ink: marked(s) ? RED : INK, w: heavy });
     if (red && now.removed.length) for (const s of V.views.shapes({ parts: now.removed }, sheet)) part(c, s, s.pts, null, P, { ink: GREY, w: thin, dash: [4, 4] });
+    for (const s of list) if (s.id === o.picked) part(c, s, s.face || s.pts, s.face ? null : s.hole, P, PICKED(heavy));
     if (far || !ends) return;
     const a = P(ends[0], ends[1]),
       b = P(ends[2], ends[3]),
