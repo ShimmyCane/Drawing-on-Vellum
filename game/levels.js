@@ -26,6 +26,7 @@
     { id: 'find', kind: 'find', wall: 'window', title: 'Find the mistake', learns: 'Four walls, each with one thing wrong. Tap it.' },
     { id: 'fix', kind: 'fix', wall: 'window', title: 'Fix the wall', learns: 'Take out the piece that is wrong and put it in properly.',
       rounds: ['short-jack', 'header-low', 'cripple-off'] },
+    { id: 'check', kind: 'check', wall: 'window', title: 'Check the AI\'s wall', learns: 'A proposed wall with planted faults. Find them before you accept it.' },
   ];
 
   const LIMIT = 'These walls show how the pieces are arranged. Header and stud sizes are stated for the game, not designed or checked. ' +

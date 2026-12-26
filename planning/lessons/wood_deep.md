@@ -1,6 +1,6 @@
 # Wood, deeper: the lessons in detail
 
-2026-12-25. A plan; nothing here is built. Order and reasons: `strategy.md`.
+2026-12-25. A plan. Built so far: 1.1, as level 7 of `game/` (`game/check.js`). Order and reasons: `strategy.md`.
 Decided: the players are students; go deeper in wood before another material; no teacher features yet.
 Assumed: they are new to construction. Say if they are architecture students.
 
