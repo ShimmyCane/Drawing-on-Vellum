@@ -126,9 +126,19 @@
       ui.group({ id: 's.note', name: 'Note', now: s.note || '', kids: [note(app, s)] }),
       ui.group({
         id: 's.do',
-        name: 'This sheet',
+        name: 'More',
         open: true,
         kids: [
+          drawing
+            ? ui.control({
+                kind: 'choice',
+                id: 'overlay',
+                name: 'Lies over',
+                value: s.liesOn || 'none',
+                choices: V.overlay.choices(app, s),
+                set: (v) => V.overlay.set(app, s, v),
+              })
+            : null,
           h(
             'div',
             { class: 'acts' },

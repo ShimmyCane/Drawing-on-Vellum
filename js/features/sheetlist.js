@@ -24,7 +24,7 @@
     const n = app.doc.items(s.id).length,
       what = s.set ? `${s.set.pages.length} pages` : n ? `${n} on it` : V.sheets.kindOf(s).view ? 'No lines yet' : 'Empty',
       kind = V.sheets.kindOf(s).name;
-    return [s.name === kind ? null : kind, s.kind === 'view' ? null : what, s.folded ? 'folded' : null].filter(Boolean).join(' · ') || kind;
+    return [s.name === kind ? null : kind, s.kind === 'view' ? null : what, s.folded ? 'folded' : null, s.hidden ? 'contents hidden' : null].filter(Boolean).join(' · ') || kind;
   }
 
   // Pictures are made only for the rows in sight.
@@ -52,7 +52,10 @@
     const drop = { class: 'small', 'aria-label': `Delete ${title}`, click: () => app.run('sheet.delete', s.id) };
     eye.observe(pic);
     const words = h('span', null, h('b', null, title), h('small', null, away ? 'Tap to bring it back' : said(app, s)));
-    return h('div', { class: 'line', style: { '--in': Math.min(depth, 4) } }, h('button', attrs, pic, words), away ? h('button', drop, ui.icon('delete')) : null);
+    const seen = h('button', { class: 'small eye', 'aria-label': `${s.hidden ? 'Show' : 'Hide'} the contents of ${title}`, 'aria-pressed': String(!!s.hidden),
+      'data-help': 'Hides or shows what is drawn on this sheet. The sheet keeps its place.',
+      click: () => app.run(s.hidden ? 'sheet.show' : 'sheet.hide', s.id) }, ui.icon(s.hidden ? 'eye-off' : 'eye'));
+    return h('div', { class: 'line', style: { '--in': Math.min(depth, 4) } }, h('button', attrs, pic, words), away ? h('button', drop, ui.icon('delete')) : seen);
   }
   function rows(app, eye) {
     const shown = V.sheetWork.inOrder(app),
