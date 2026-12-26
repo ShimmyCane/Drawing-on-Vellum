@@ -25,6 +25,23 @@
     else app.ui.menu(middle(app), [{ head: `Lay ${S.title(s)} over` }].concat(all.map((q) => ({ name: S.title(q), icon: 'sheet', run: () => layOn(app, s, q) }))));
   }
   function lift(app) { const s = app.sheet(); write(app, 'Lift off', S.lift(list(app), s)); app.board.fit([app.doc.sheet(s.id)], { ease: true }); }
+  // What This sheet offers as its overlay: Nothing, or a sheet it could lie on (the one it lies on now included).
+  V.overlay = {
+    choices(app, s) {
+      const cands = app.doc.shown().filter((q) => !q.liesOn && q.kind !== 'view' && !q.folded && q.id !== s.id && (q.id === s.liesOn || S.canLay(list(app), s, q)));
+      cands.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y));
+      return [{ id: 'none', name: 'Nothing' }].concat(cands.map((q) => ({ id: q.id, name: S.title(q) })));
+    },
+    set(app, s, id) {
+      const now = app.doc.sheet(s.id);
+      if (!now) return;
+      if (id === 'none') { if (now.liesOn) write(app, 'Lift off', S.lift(list(app), now)); return; }
+      const onto = app.doc.sheet(id);
+      if (onto && id !== now.liesOn) layOn(app, now, onto);
+    },
+  };
+  // The eye in a lifted stack: hides or shows one of its sheets.
+  const eye = (app) => (id, on) => app.run(on ? 'sheet.hide' : 'sheet.show', id);
 
   // ---------- lifted apart ---------------------------------------------------------------------------------------
   const go = (app, near) => (id) => {
@@ -36,7 +53,7 @@
   };
   function apart(app) {
     const all = stackOf(app), f = app.board.frame(all[0]).body;
-    V.lifted.open(app, { ids: all.map((s) => s.id), name: S.title(all[0]), box: { x: f.x, y: f.y, w: f.w, h: f.h }, go: go(app, true),
+    V.lifted.open(app, { ids: all.map((s) => s.id), name: S.title(all[0]), box: { x: f.x, y: f.y, w: f.w, h: f.h }, go: go(app, true), hide: eye(app),
       reorder: (ids) => write(app, 'Change the order', S.reorder(list(app), ids)) });
   }
   // Every sheet under a number: "A1" takes A1, A1.1, A1.2 and what lies on them.
@@ -46,7 +63,7 @@
     if (all.length === 1) { go(app)(all[0].id); return; }
     const first = all[0], w = Math.min(el.clientWidth * 0.62, el.clientHeight * 0.62 * first.w / first.h), h = w * first.h / first.w,
       box = { x: (el.clientWidth - w) / 2, y: (el.clientHeight - h) / 2, w, h };
-    V.lifted.open(app, { ids: all.map((s) => s.id), name: key === 'all' ? 'All sheets' : `${key} stack`, box, go: go(app),
+    V.lifted.open(app, { ids: all.map((s) => s.id), name: key === 'all' ? 'All sheets' : `${key} stack`, box, go: go(app), hide: eye(app),
       reorder: (ids) => write(app, 'Change the order', V.stacks.sorted(list(app), ids)) });
   }
   function choose(app, key) {
