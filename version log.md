@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.2 | 2026-12-26 | `#e7f5f3` | Hidden overlay shows the sheet under it; new overlay sheets (#6) |
 | 2.2.1 | 2026-12-26 | `#edf4f6` | Add a workflow that bumps the version on merge (#4) |
 | 2.2.0 | 2026-12-25 | `#f0f4f1` | **Wood framing lessons.** A new **Lessons** panel: meet the wall, frame a window, find the mistake. Tap a part in 3-D to name it or hide it. A separate game page, game/, with six levels and five reference walls. Sizes are stated for the lessons, not designed. |
 | 2.1.0 | 2026-12-24 | `#edf4f6` | Written again from a blank page, in layers. Tools on the side, one bar, one panel at a time. Rectangle, circle, arc, polyline, snap, words with bending arrows, hatch control. Sections drawn on the plan. A window into another project. Find. DXF for CAD. What I use. Each line saved on its own, in new tables. Projects come over from 1.7.0, which stays in v1.7.0/. **Keys that changed:** Pencil D (was P), Move M (was H), Lens and others in ⚙️; P is Polyline, H is Hatch, L is Line, R is Rectangle. Change any of them in ⚙️, Shortcuts. |
