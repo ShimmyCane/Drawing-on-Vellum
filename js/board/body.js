@@ -164,8 +164,10 @@
         c.translate(2 * o.box.x + o.box.w, 0);
         c.scale(-1, 1);
       } // seen from the back, left is right
-      if (s.hidden) veiled(c, o);
-      else if (s.set) prints(c, s, o);
+      // A hidden overlay paints nothing, so the sheet under it shows through. A hidden sheet on its own shows its placeholder.
+      if (s.hidden) {
+        if (!s.liesOn) veiled(c, o);
+      } else if (s.set) prints(c, s, o);
       else if (s.kind === 'view') view(c, s, o);
       else drawing(c, s, o);
       if (o.behind) c.restore();

@@ -55,4 +55,48 @@
       if (bad) app.fail(new Error(bad));
     },
   });
+  // The next free number under a sheet: A1 gives A1.1, then A1.2; A1.1 gives A1.1.1, then A1.1.2.
+  function overlayNumber(app, base) {
+    const taken = new Set(app.doc.sheets().map((q) => q.number).filter(Boolean));
+    let k = 1;
+    while (taken.has(`${base.number}.${k}`)) k++;
+    return `${base.number}.${k}`;
+  }
+  // A new blank sheet, the same size and place as the one in use, laid over it, and drawn on from now.
+  function makeOverlay(app) {
+    const base = app.sheet();
+    if (!base) return;
+    const figured = V.numbers.parse(base.number);
+    if (!figured || !figured.n.length) {
+      app.toast('Number this sheet with a figure first, such as A1. Its overlays are then A1.1, A1.2 and so on.');
+      return;
+    }
+    const list = app.doc.sheets(), id = V.uid('s'), number = overlayNumber(app, base);
+    const made = V.sheets.make({ id, kind: 'blank', number, name: '', x: base.x, y: base.y, w: base.w, h: base.h,
+      z: V.sheets.topZ(app.doc.shown()) + 1, window: base.window, paper: base.paper, grid: base.grid });
+    if (!V.sheets.canLay(list.concat([made]), made, base)) {
+      app.toast('This sheet cannot have an overlay.');
+      return;
+    }
+    app.doc.change('New overlay sheet', (tx) => {
+      tx.put('sheets', made);
+      for (const [i, f] of V.sheets.lay(list.concat([made]), made, base)) tx.patch('sheets', i, f);
+    });
+    app.session.set({ sheet: id, items: [] });
+    app.board.fit([app.doc.sheet(base.id), app.doc.sheet(id)], { ease: true });
+    app.toast(`${number} lies over ${V.sheets.title(base)}. Draw on it; its eye hides it.`);
+  }
+  V.command({
+    id: 'sheet.overlay',
+    name: 'New overlay sheet',
+    short: 'Overlay',
+    icon: 'lay',
+    group: 'sheet',
+    on: ['sheet'],
+    rank: 42,
+    when: (app) => !!app.sheet() && V.sheets.isDrawing(app.sheet()),
+    help: 'Makes a new blank sheet over this one, the same size, and draws on it. Its number follows this one: A1 gives A1.1, then A1.2. '
+      + 'Hide it with its eye to see what is under it.',
+    run: makeOverlay,
+  });
 })(window);
