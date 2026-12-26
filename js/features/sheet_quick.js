@@ -95,7 +95,8 @@
     on: ['sheet'],
     rank: 42,
     when: (app) => !!app.sheet() && V.sheets.isDrawing(app.sheet()),
-    help: 'Makes a new blank sheet over this one, the same size, and draws on it. Its number follows this one: A1 gives A1.1, then A1.2. Hide it with its eye to see what is under it.',
+    help: 'Makes a new blank sheet over this one, the same size, and draws on it. Its number follows this one: A1 gives A1.1, then A1.2. '
+      + 'Hide it with its eye to see what is under it.',
     run: makeOverlay,
   });
 })(window);
