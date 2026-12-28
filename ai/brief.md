@@ -16,7 +16,7 @@
 
 ## About a project (2026-12-28, he asked for it)
 - Projects → About: size, last edited (device name he gives it, kind, IP address), recorded AI use.
-- `005_vl2_edits.sql` is **not applied** yet. Without it the panel says the last edit is not recorded or could not be fetched.
+- `005_vl2_edits.sql` applied 2026-12-28 on his yes; rules test passed on the live database. Not yet seen from the app.
 - To-dos reviewed the same day; none taken.
 
 ## 2.2.0 (2026-12-25): wood framing lessons

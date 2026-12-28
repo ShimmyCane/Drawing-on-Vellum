@@ -209,12 +209,13 @@
       "name": "vl2_edits",
       "intent": "One row per project: when it was last sent to the database, from which device and IP address; owner only. Written by the function vl2_touch, shown under Projects, About.",
       "access": "owner write",
-      "status": "not applied",
+      "status": "applied",
       "rows": 0,
       "files": [
         "supabase/005_vl2_edits.sql",
         "supabase/test_005_vl2_edits.sql"
-      ]
+      ],
+      "applied": "2026-12-28"
     }
   ],
   "functions": [
