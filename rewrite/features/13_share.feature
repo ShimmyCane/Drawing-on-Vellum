@@ -1,5 +1,11 @@
 Feature: Share a project by link
 
+  Scenario: Update a link
+    Given I have made a link and then changed the project
+    When I press "Update" beside the link and say yes
+    Then the same address shows the project as it is now
+    And the old copy is removed
+
   Scenario: Make a link
     Given I am signed in, under Projects, Share project
     When I agree that the link is not secure and press "Make a share link"

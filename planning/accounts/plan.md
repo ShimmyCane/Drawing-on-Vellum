@@ -43,4 +43,4 @@ For each of owner, editor, viewer, removed member, stranger and visitor: read, w
 
 ## Decided (owner, 2026-12-28)
 Others **only look**. So: stage 1 at most. No accounts, and stages 0 and 2 to 4 are not needed.
-Share links already let someone look at a copy. Stage 1 adds one thing: updating that copy without sending a new address.
+Share links already let someone look at a copy, and **Update** now puts a fresh copy behind the same address (built the same day). Stage 1 is covered.
