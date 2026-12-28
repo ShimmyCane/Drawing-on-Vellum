@@ -1,6 +1,6 @@
 /* Drawing on Vellum: a stack with its sheets lifted apart, to see what is in it, go to one, and change the order by
-   dragging one up or down. V.lifted.open(app, { ids: lowest first, name, box, reorder(ids) }). Where each layer lies is
-   worked out in core/stacks.js. */
+   dragging one up or down. V.lifted.open(app, { ids: lowest first, name, box, reorder(ids), hide(id, on) }). An eye on each
+   sheet calls hide with true to hide its contents, false to show them. Where each layer lies is worked out in core/stacks.js. */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {}), S = V.sheets, TIME = 420;
@@ -35,7 +35,9 @@
       c.strokeRect(box.x, box.y, box.w, box.h);
       c.restore();
       const [x, y] = m.out(i, box.x, box.y + box.h);
-      q.button.style.transform = `translate(${Math.max(8, x - 20)}px, ${y - 22}px)`; q.button.style.opacity = t;
+      const lx = Math.max(8, x - 20);
+      q.button.style.transform = `translate(${lx}px, ${y - 22}px)`; q.button.style.opacity = t;
+      if (q.eye) { q.eye.style.transform = `translate(${lx + q.button.offsetWidth + 6}px, ${y - 22}px)`; q.eye.style.opacity = t; }
     });
     if (t < 1) again();
   }
@@ -50,7 +52,7 @@
   function hands(el) {
     const at = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     el.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.tray') || !now.m || now.drag) return;
+      if (e.target.closest('.tray') || e.target.closest('.layer-eye') || !now.m || now.drag) return;
       const button = e.target.closest('button'), [x, y] = at(e), i = button ? now.layers.findIndex((q) => q.button === button) : hit(x, y);
       if (i < 0) return;
       e.preventDefault(); el.setPointerCapture(e.pointerId);
@@ -71,6 +73,17 @@
     el.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
   }
   function choose(i) { const { o, layers } = now, { id } = layers[i]; close(); o.go(id); }
+  // The eye of one layer: the document changes, and that layer is painted again as it now is. The stack stays open.
+  function toggleEye(i) {
+    const { app, layers, o } = now, q = layers[i], s = app.doc.sheet(q.id);
+    if (!s || !o.hide) return;
+    o.hide(q.id, !s.hidden);
+    const next = app.doc.sheet(q.id);
+    q.canvas = picture(app, next, now.box, now.winOf(next), now.dpr);
+    q.eye.replaceChildren(app.ui.icon(next.hidden ? 'eye-off' : 'eye'));
+    q.eye.setAttribute('aria-label', next.hidden ? 'Show the contents' : 'Hide the contents');
+    again();
+  }
   function close() {
     if (!now) return;
     root.cancelAnimationFrame(now.frame);
@@ -83,14 +96,19 @@
     if (!list.length) return;
     const same = drawn.every((s) => S.kindOf(s).view === S.kindOf(drawn[0]).view), all = drawn.length ? S.cover(drawn.map((s) => s.window), box.w / box.h) : null,
       dpr = Math.min(root.devicePixelRatio || 1, 2);
+    const winOf = (s) => (same && all ? all : S.shape(s.window || { u0: 0, v0: 0, w: s.w, h: s.h }, box.w / box.h));
     const canvas = h('canvas', { 'aria-hidden': 'true' }), el = h('section', { class: 'lifted', tabindex: '-1', 'aria-label': `${o.name}, lifted apart` }, canvas);
     now = { app, el, canvas, box, dpr, o, t0: performance.now(), still: root.matchMedia('(prefers-reduced-motion: reduce)').matches, drag: null, frame: 0,
+      winOf,
       layers: list.map((s) => ({ id: s.id,
-      canvas: picture(app, s, box, same && all ? all : S.shape(s.window || { u0: 0, v0: 0, w: s.w, h: s.h }, box.w / box.h), dpr),
+      canvas: picture(app, s, box, winOf(s), dpr),
       button: h('button', { class: 'layer', 'data-sheet': s.id, click: (e) => { if (!e.detail) choose(now.layers.findIndex((q) => q.id === s.id)); } },
-        h('b', null, s.number || ''), ` ${s.name || (s.number ? '' : S.kindOf(s).name)}`) })) };
+        h('b', null, s.number || ''), ` ${s.name || (s.number ? '' : S.kindOf(s).name)}`),
+      eye: o.hide ? h('button', { class: 'layer-eye', 'aria-label': s.hidden ? 'Show the contents' : 'Hide the contents',
+        'data-help': 'Hides or shows what is drawn on this sheet.',
+        click: () => toggleEye(now.layers.findIndex((q) => q.id === s.id)) }, app.ui.icon(s.hidden ? 'eye-off' : 'eye')) : null })) };
     canvas.width = Math.round(app.board.el.clientWidth * dpr); canvas.height = Math.round(app.board.el.clientHeight * dpr);
-    el.append(...now.layers.map((q) => q.button).reverse(),
+    el.append(...now.layers.map((q) => q.button).reverse(), ...now.layers.map((q) => q.eye).filter(Boolean),
       h('div', { class: 'tray' }, h('b', null, o.name), h('span', null, app.ui.phone() ? 'Tap one to go to it.' : 'Tap one to go to it. Drag one up or down to change the order.'),
       h('button', { class: 'btn main', click: close }, 'Done')));
     hands(el);

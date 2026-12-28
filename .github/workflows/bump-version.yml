@@ -1,0 +1,54 @@
+# On every merge to main: the next patch version (2.2.0 -> 2.2.1), with the merge's title as the version log line.
+# Runs tools/bump_version.js, then commits the bump as github-actions[bot]. The bump's own commit starts "Bump version",
+# so it does not start another run.
+name: Bump version on merge
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    if: ${{ !startsWith(github.event.head_commit.message, 'Bump version') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the next version and paper tint
+        id: next
+        run: |
+          CUR=$(sed -n "s/.*V.BUILD = '\([0-9.]*\)'.*/\1/p" js/core/build.js)
+          NEXT=$(echo "$CUR" | awk -F. '{print $1"."$2"."$3+1}')
+          TINTS=('#f0f4f1' '#edf4f6' '#e7f5f3' '#e8f5f4' '#e9f5f5' '#eaf5f4' '#ebf5f3' '#ecf5f2' '#edf5f2' '#edf3f7' '#eef4f7' '#eef5f4' '#eef5f5' '#eff4f6' '#f1f5f7')
+          TINT=${TINTS[$(( ${NEXT##*.} % ${#TINTS[@]} ))]}
+          WHAT=$(printf '%s' "$HEAD_MSG" | head -n 1 | tr '|' '/' | cut -c1-200)
+          echo "cur=$CUR next=$NEXT tint=$TINT"
+          echo "cur=$CUR" >> "$GITHUB_OUTPUT"
+          echo "next=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "tint=$TINT" >> "$GITHUB_OUTPUT"
+          echo "what=$WHAT" >> "$GITHUB_OUTPUT"
+        env:
+          HEAD_MSG: ${{ github.event.head_commit.message }}
+
+      - name: Bump the version
+        run: node tools/bump_version.js "$NEXT" "$TINT" "$WHAT"
+        env:
+          NEXT: ${{ steps.next.outputs.next }}
+          TINT: ${{ steps.next.outputs.tint }}
+          WHAT: ${{ steps.next.outputs.what }}
+
+      - name: Check the architecture
+        run: node tools/check_architecture.js
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Bump version to $NEXT"
+          git push origin HEAD:main
+        env:
+          NEXT: ${{ steps.next.outputs.next }}

@@ -115,6 +115,12 @@
       );
 
     // Everything is put in, then taken out from the end until it fits.
+    // The sheet's name on the bar. When the bar is about the sheet itself, a tap renames it.
+    function sheetName(p, label) {
+      const named = !!p.sheet && !p.items.length, attrs = { class: 'of' };
+      if (named) Object.assign(attrs, { title: V.sheets.title(p.sheet), 'data-help': 'Tap to rename this sheet.', click: () => app.run('sheet.quickname', p.sheet.id) });
+      return h('b', attrs, label);
+    }
     function fill(what) {
       const label = title(what.p),
         typing = bar.contains(root.document.activeElement) && root.document.activeElement;
@@ -127,7 +133,7 @@
           h('span', null, 'More')
         );
       bar.replaceChildren(
-        ...(label ? [h('b', { class: 'of', title: what.p.sheet && !what.p.items.length ? V.sheets.title(what.p.sheet) : null }, label)] : []),
+        ...(label ? [sheetName(what.p, label)] : []),
         ...kids,
         btn
       );

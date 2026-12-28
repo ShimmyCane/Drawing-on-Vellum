@@ -164,17 +164,33 @@
         c.translate(2 * o.box.x + o.box.w, 0);
         c.scale(-1, 1);
       } // seen from the back, left is right
-      if (s.set) prints(c, s, o);
+      // A hidden overlay paints nothing, so the sheet under it shows through. A hidden sheet on its own shows its placeholder.
+      if (s.hidden) {
+        if (!s.liesOn) veiled(c, o);
+      } else if (s.set) prints(c, s, o);
       else if (s.kind === 'view') view(c, s, o);
       else drawing(c, s, o);
       if (o.behind) c.restore();
       return o;
     }
+    // A sheet whose contents are hidden: its paper, and a word to say so. It keeps its place, name and what lies on it.
+    function veiled(c, o) {
+      const { x, y, w, h } = o.box;
+      c.save();
+      c.fillStyle = '#f6f5f0';
+      c.fillRect(x, y, w, h);
+      c.fillStyle = 'rgba(45, 42, 38, .45)';
+      c.font = `500 ${Math.max(12, Math.min(18, h / 14))}px system-ui, sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('Hidden. Tap the eye to show it.', x + w / 2, y + h / 2);
+      c.restore();
+    }
     // Everything a kept picture of a drawing depends on, but its items: compared one by one.
     const looks = new WeakMap();
     function look(s) {
       if (!looks.has(s))
-        looks.set(s, JSON.stringify([s.w, s.h, s.window, s.kind, s.paper, s.grid, s.cut, s.opacity, s.wear, s.copyOf, !!s.liesOn, s.lenses, s.link, s.version]));
+        looks.set(s, JSON.stringify([s.w, s.h, s.window, s.kind, s.paper, s.grid, s.cut, s.opacity, s.wear, s.copyOf, !!s.liesOn, s.lenses, s.link, s.version, !!s.hidden]));
       return looks.get(s);
     }
     function depends(s) {
