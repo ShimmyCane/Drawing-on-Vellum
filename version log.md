@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.8 | 2026-12-28 | `#edf5f2` | Share links: Update the copy behind a link; accounts plan (#12) |
 | 2.2.7 | 2026-12-28 | `#ecf5f2` | Folded sheets keep their room, favorites on the sheet bar, a project from PDFs (#11) |
 | 2.2.6 | 2026-12-28 | `#ebf5f3` | Sheets panel: save and restore layout in three slots (#10) |
 | 2.2.5 | 2026-12-28 | `#eaf5f4` | AI panel last and marked as a placeholder; Lessons under Settings (#9) |
