@@ -19,6 +19,9 @@
 - `005_vl2_edits.sql` applied 2026-12-28 on his yes; rules test passed on the live database. Not yet seen from the app.
 - To-dos reviewed the same day; none taken.
 
+## Small to-dos (2026-12-28, he said take them)
+- AI panel is last on the strip and says it is a placeholder. Lessons opens from Settings, not from the strip.
+
 ## 2.2.0 (2026-12-25): wood framing lessons
 - He asked for the research, lesson plans, a schematic, scenarios, agents to build it, and a separate page for the game if wanted; then said to merge. The engine is expected to improve over time.
 - **Built:** `core/wall.js` (parts with roles), `core/wallcheck.js` (framing rules), Lessons panel, 3-D part picking, and `game/`. Plan: `planning/lessons/`. Research: `research/09_wood_framing/`.
