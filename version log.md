@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.4 | 2026-12-28 | `#e9f5f5` | Projects: an About panel with size, last edit and AI use (#8) |
 | 2.2.3 | 2026-12-28 | `#e8f5f4` | Share a project by link, with visits counted and revoke (#7) |
 | 2.2.2 | 2026-12-26 | `#e7f5f3` | Hidden overlay shows the sheet under it; new overlay sheets (#6) |
 | 2.2.1 | 2026-12-26 | `#edf4f6` | Add a workflow that bumps the version on merge (#4) |
