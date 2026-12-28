@@ -94,7 +94,7 @@
   async function isNew(app) {
     const p = app.doc.project(),
       asked = /[?&]welcome\b/.test(root.location.search);
-    const fresh = !app.ui.pref('welcomed', false) && !app.data.signedIn() && !!p && !!p.example && (asked || !root.navigator.webdriver);
+    const fresh = !/[#&]share=/.test(root.location.hash) && !app.ui.pref('welcomed', false) && !app.data.signedIn() && !!p && !!p.example && (asked || !root.navigator.webdriver);
     if (!fresh || !app.data.from17) return fresh;
     return !(await app.data.from17.list().catch(() => [])).length; // someone with projects in 1.7.0 is not new
   }

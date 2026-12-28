@@ -1,6 +1,7 @@
 /* Drawing on Vellum: the Architecture Supabase project, by plain fetch. Owner only (row level security). The key below is
    the publishable key, meant for browsers. No email or password is kept, only the session, under the name 1.7.0 uses, so
-   signing in once is enough for both. With no session nothing here makes a request.
+   signing in once is enough for both. With no session nothing here makes a request, except
+   for a share link someone opened.
    Pure apart from the fetch and the storage it is given, so Node can test it.                                          */
 (function (root) {
   'use strict';
@@ -105,6 +106,18 @@
       async removeFile(path) {
         try { await send(file(path), { method: 'DELETE' }); } catch (err) { if (!/not.?found/i.test(err.message) && err.status !== 404) throw err; }
         return true;
+      },
+      patch: (table, id, fields) => send(`/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,
+        { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) }),
+      // What a share link holds, asked without a session: the function gives an address that lasts a minute.
+      async shared(token) {
+        const headers = { apikey: cfg.key, 'Content-Type': 'application/json' };
+        const res = await ask(`${cfg.url}/functions/v1/vl2-share`, { method: 'POST', headers, body: JSON.stringify({ t: token }) });
+        const got = await res.json().catch(() => ({}));
+        if (!res.ok || !got.url) throw failure('refused', got.error || 'This link is not working.', res.status);
+        const file = await ask(got.url, {}, 600000);
+        if (!file.ok) throw failure('busy', 'The shared project did not come down. Open the link again.', file.status);
+        return file.blob();
       },
       // The detail library of the sketch app: read only, never written to.
       sketches: () => all(`${LIBRARY}&order=updated_at.desc,id`),

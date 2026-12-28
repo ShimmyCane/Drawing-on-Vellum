@@ -22,3 +22,12 @@
 
 .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
 .boxpicker { height: min(560px, 70vh); }
+
+.share .group .in { gap: 10px; }
+.share .agree { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; cursor: pointer; }
+.share .agree input { width: 24px; height: 24px; flex: none; accent-color: var(--ink); }
+.share h4 { margin: 6px 0 0; }
+.share .links { display: flex; flex-direction: column; }
+.share .link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--hair); }
+.share .link > span { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.share .link small { display: block; color: var(--soft); font-size: 13.5px; }

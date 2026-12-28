@@ -45,6 +45,7 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; -webkit-a
 @media (hover: hover) { #top .project:hover { background: #f1ede1; } }
 #top .plain .word { font-size: 15px; white-space: nowrap; }
 .light { width: 14px; height: 14px; flex: none; border: 2px solid var(--ink); border-radius: 50%; background: #58b184; }
+.light[data-level="view"] { background: var(--card); }
 .light[data-level="local"] { background: linear-gradient(90deg, #f2b84b 50%, var(--card) 50%); }
 .light[data-level="issue"] { background: var(--danger); border-radius: 3px; transform: rotate(45deg); }
 #top .build { font-size: 13px; color: var(--soft); padding: 0 8px; white-space: nowrap; }

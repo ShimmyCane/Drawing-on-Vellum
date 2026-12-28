@@ -137,3 +137,8 @@
 - **A material is a set of values, not a name.** Vellum at 25% see-through is opacity 0.75; mylar at 50% is 0.5. Trace as multiply is not in the app yet: trace paper at partial opacity only approximates it. Say which part is missing, rather than calling it done.
 - **Check a placement against the page.** Mapping the East elevation's levels to sheet inches (36 by 24, v down) and drawing the traces on the A3.2 render showed the placement at once. A tap target or a wrong offset is easier to see on the picture than in the numbers.
 - **Design lessons from the elevation review.** A section's cabinets and fridge sat inside the East elevation, the level dimensions (10', 8'-1 1/4", 8') did not agree with the grade labels, and the roof overlapped the second-floor band. A drawing that mixes a section into an elevation should be split, and its heights checked against the levels before any sketch is laid over it.
+
+## 2026-12-28 (share links)
+- A storage policy that lets a visitor read a file also lets them **list** the folder, so secret file names are no secret. Keep the bucket private and have a function hand out a short signed address.
+- A copy made for someone else outlives the project it came from: deleting a project has to revoke its links.
+- `tests/smoke_sheet_eye.js` fails on the branch without any change of this day; not looked into.

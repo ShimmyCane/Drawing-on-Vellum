@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const LEVEL = { saved: 'Saved', local: 'On this device', issue: 'Not saved' };
+  const LEVEL = { saved: 'Saved', local: 'On this device', view: 'View only', issue: 'Not saved' };
   V.createTop = function (app, ui) {
     const h = V.el,
       bar = root.document.querySelector('#top');

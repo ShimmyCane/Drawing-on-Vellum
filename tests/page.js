@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 const PAGE = process.env.VELLUM_PAGE || 'file://' + encodeURI(path.join(root, 'index.html'));   // or http://localhost:.../ to test as a site
 const sizes = { pc: { width: 1366, height: 900 }, ipad: { width: 820, height: 1180 }, phone: { width: 390, height: 844 } };
-const sql = fs.readFileSync(path.join(root, 'supabase', '003_vl2.sql'), 'utf8');
+const sql = ['003_vl2.sql', '004_vl2_shares.sql'].map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).join('\n');
 const columns = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl2_\w+) \(([\s\S]*?)\n\);/g)]
   .map(([, t, body]) => [t, new Set(body.split('\n').map((l) => l.trim().split(' ')[0]).filter((w) => w && w !== 'constraint'))]));
 
@@ -44,7 +44,19 @@ function fakeDatabase(old) {
       const f = files.get(key);
       return f ? route.fulfill({ status: 200, contentType: f.type, headers: cors, body: f.body }) : json(404, { message: 'not found' });
     }
+    // The share function, and the signed address it gives (supabase/functions/vl2-share).
+    if (url.pathname === '/functions/v1/vl2-share') {
+      const row = [...db.vl2_shares.values()].find((r) => r.token === req.postDataJSON().t && !r.revoked_at);
+      if (!row) return json(404, { error: 'This link is not working. It may have been revoked.' });
+      Object.assign(row, { opens: (row.opens || 0) + 1, last_opened_at: new Date().toISOString() });
+      return json(200, { name: row.name, url: `${url.origin}/storage/v1/object/sign/vl-media/${row.path}` });
+    }
     const table = url.pathname.split('/').pop();
+    if (method === 'PATCH' && table === 'vl2_shares') {
+      const row = db[table].get((url.searchParams.get('id') || '').slice(3));
+      if (row) Object.assign(row, req.postDataJSON());
+      return json(204);
+    }
     if (method === 'DELETE' || method === 'PATCH') { problems.push(`${method} on ${table}`); return json(403, { message: 'permission denied' }); }
     if (method === 'POST') {
       if (!db[table]) { problems.push(`wrote to ${table}`); return json(404, { message: 'no such table' }); }
