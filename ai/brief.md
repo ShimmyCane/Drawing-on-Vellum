@@ -32,6 +32,11 @@
 ## A project from PDFs (2026-12-28, to-do he took)
 - `tools/make_project.js` writes a `.vellum` file, one print sheet for each page, numbered from a list; Open a copy reads it. Tried only on made-up PDFs.
 
+## Favourites on a sheet's bar (2026-12-28, to-do he took)
+- "Sheet panel" was read as the sheet on the table, whose name bar had only the fold arrow. Not confirmed with him.
+- Up to four commands left of Fold, on the sheet in use: first command within 10 s of a click on a sheet, last 60 days, as `after:<command>` usage rows (no schema change). Code: `features/favourites.js`.
+- A narrow sheet shows fewer; on a phone only phone commands. Not tried on a real iPad.
+
 ## 2.2.0 (2026-12-25): wood framing lessons
 - He asked for the research, lesson plans, a schematic, scenarios, agents to build it, and a separate page for the game if wanted; then said to merge. The engine is expected to improve over time.
 - **Built:** `core/wall.js` (parts with roles), `core/wallcheck.js` (framing rules), Lessons panel, 3-D part picking, and `game/`. Plan: `planning/lessons/`. Research: `research/09_wood_framing/`.

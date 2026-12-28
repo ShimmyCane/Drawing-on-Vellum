@@ -158,7 +158,15 @@
       return [f.x + (u - w.u0) * k, f.y + (v - w.v0) * k];
     }
     const px = (s) => windowOf(s).w / frame(s).body.w;
-    const hit = (x, y) => C.hit(list(), Array.isArray(x) ? x : [x, y], camera, dpr, whole());
+    // The favourites on the bar of the sheet in use (features/favourites.js), and the sheets that bar stands for.
+    const quick = () => (app.favourites && app.sheet() ? app.favourites() : []);
+    function hit(x, y) {
+      const commands = quick(),
+        ids = commands.length ? new Set(V.sheets.stack(list(), app.sheet()).map((s) => s.id)) : null,
+        h = C.hit(list(), Array.isArray(x) ? x : [x, y], camera, dpr, whole(), ids && { ids, n: commands.length });
+      if (h && h.part === 'quick') h.command = commands[h.i];
+      return h;
+    }
 
     // ---------- the parts ------------------------------------------------------------------------------------------
     const hold = { list, held, stale, camera: () => camera, size: () => size, frame, room, lifted: null, spin: null };
@@ -205,6 +213,7 @@
       dpr: () => dpr,
       camera: () => camera,
       list,
+      quick,
       moving: () => performance.now() < movingUntil,
       again: () => {
         dirty = true;
