@@ -153,4 +153,4 @@ The owner asked for a section detail to be traced from a picture underlay with t
 - Documents in `rewrite/`: options page, user report, Gherkin, schematics, plan. **Waiting for pasted answers from `rewrite/review.html`**; then agents build. The live page stays 1.7.0 until the owner says to switch.
 
 ## Accounts (2026-12-28)
-- Plan only: `planning/accounts/plan.md`. Waits on his answers. Nothing built.
+- Plan only: `planning/accounts/plan.md`. He said others only look: no accounts; stage 1 (a link whose copy can be updated) is not yet asked for.

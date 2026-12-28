@@ -41,8 +41,6 @@ One account, the owner's. Every `vl2_` table and the file bucket are owner only.
 ## Tests that must pass before it goes live
 For each of owner, editor, viewer, removed member, stranger and visitor: read, write, move a row between projects, overwrite another project's row by its id, read and write files, make and revoke a share link.
 
-## For the owner to decide
-1. Do other people need to **edit**, or only **look**? Only look: stage 1 is enough.
-2. Guests in the same database project (less work, needs stage 0 done with care), or a new one just for Drawing on Vellum (fully apart, but the data and files move)?
-3. Can an editor add and delete sheets, or only draw?
-4. Who are the first people: one or two, or many?
+## Decided (owner, 2026-12-28)
+Others **only look**. So: stage 1 at most. No accounts, and stages 0 and 2 to 4 are not needed.
+Share links already let someone look at a copy. Stage 1 adds one thing: updating that copy without sending a new address.
