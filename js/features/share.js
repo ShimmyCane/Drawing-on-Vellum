@@ -7,19 +7,35 @@
     + 'and can keep a copy. Revoking stops new visits only.';
   const day = (iso) => new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
   const opened = (r) => (r.opens ? `opened ${r.opens} ${r.opens === 1 ? 'time' : 'times'}, last ${day(r.last_opened_at)}` : 'not opened yet');
-  const about = (r) => [`Made ${day(r.created_at || r.acknowledged_at)}`, opened(r), r.revoked_at && `revoked ${day(r.revoked_at)}`].filter(Boolean).join(' · ');
+  const newer = (r) => r.created_at && Date.parse(r.acknowledged_at) - Date.parse(r.created_at) > 60000;
+  const about = (r) => [`Made ${day(r.created_at || r.acknowledged_at)}`, newer(r) && `copy updated ${day(r.acknowledged_at)}`,
+     opened(r), r.revoked_at && `revoked ${day(r.revoked_at)}`].filter(Boolean).join(' · ');
   const show = (app, token) => app.ui.prompt({ text: 'Share link', value: V.share.linkTo(root.location.href, token), hint: 'Copy it and send it. Anyone who has it can look.' });
 
-  async function create(app, label) {
-    app.ui.toast('Making the copy and the link…');
-    let out = await V.share.make(app, { label });
+  // Runs a copy; when files are not on this device, asks first. Gives the row, or null if the owner said no.
+  async function whole(app, run) {
+    let out = await run(false);
     if (!out.row) {
       const text = `${out.missing} ${out.missing === 1 ? 'file is' : 'files are'} not on this device, so the link would be without ${out.missing === 1 ? 'it' : 'them'}.`;
-      if (!(await app.ui.ask({ text, yes: 'Share without them' }))) return false;
-      out = await V.share.make(app, { label, anyway: true });
+      if (!(await app.ui.ask({ text, yes: 'Share without them' }))) return null;
+      out = await run(true);
     }
-    await show(app, out.row.token);
-    return true;
+    return out.row;
+  }
+  async function create(app, label) {
+    app.ui.toast('Making the copy and the link…');
+    const row = await whole(app, (anyway) => V.share.make(app, { label, anyway }));
+    if (row) await show(app, row.token);
+    return !!row;
+  }
+  async function update(app, row) {
+    const text = `Update ${row.label ? `the link for “${row.label}”` : 'this link'}? Anyone who has it will see the project as it is now. ` +
+      'It stays open to them without signing in.';
+    if (!(await app.ui.ask({ text, yes: 'Update' }))) return false;
+    app.ui.toast('Updating the copy…');
+    const done = await whole(app, (anyway) => V.share.update(app, row, { anyway }));
+    if (done) app.ui.toast('The link now shows the project as it is. The address is the same.');
+    return !!done;
   }
   async function revoke(app, row) {
     const text = `Revoke ${row.label ? `the link for “${row.label}”` : 'this link'}? It stops working for everyone. What was already opened cannot be taken back.`;
@@ -38,7 +54,7 @@
       create(app, who.value).then((done) => { if (done) made(); else go.disabled = !agree.checked; }, (err) => { go.disabled = !agree.checked; app.fail(err); });
     } }, app.ui.icon('link'), 'Make a share link');
     agree.addEventListener('change', () => { go.disabled = !agree.checked; });
-    return [h('p', { class: 'soft' }, 'A copy of this project as it is now. Later changes do not show in it. Recordings, spoken words and notes are left out.'),
+    return [h('p', { class: 'soft' }, 'A copy of this project as it is now. Later changes show only when you press Update. Recordings, spoken words and notes are left out.'),
       who, h('label', { class: 'agree' }, agree, h('span', null, AGREE)), go];
   }
   function links(app, box) {
@@ -48,6 +64,7 @@
       box.replaceChildren(...rows.map((r) => h('div', { class: 'link', 'data-share': r.id },
         h('span', null, r.label || 'Link', h('small', null, about(r))),
         !r.revoked_at && h('button', { class: 'btn', click: () => show(app, r.token) }, 'Copy'),
+        !r.revoked_at && h('button', { class: 'btn', click: () => update(app, r).then((done) => done && again()).catch(app.fail) }, 'Update'),
         !r.revoked_at && h('button', { class: 'btn', click: () => revoke(app, r).then((done) => done && again()).catch(app.fail) }, 'Revoke'))));
       if (!rows.length) box.replaceChildren(h('p', { class: 'soft' }, 'No links yet.'));
     }, () => box.replaceChildren(h('p', { class: 'soft' }, 'The links could not be fetched just now.'), h('button', { class: 'btn', click: again }, 'Try again')));

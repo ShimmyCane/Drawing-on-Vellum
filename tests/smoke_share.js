@@ -32,11 +32,21 @@ run('share', async ({ open, shot }) => {
   await shot(v, 'visitor');
   await v.done();
 
-  // The owner sees the visit, then revokes.
+  // The owner sees the visit, changes the project and updates the link: same address, new copy.
   await d.page.reload();
   await d.ready();
   await d.app(() => window.vellum.run('project.share'));
   await d.page.getByText(/opened 1 time/).waitFor();
+  const old = row.path;
+  await d.app(async () => { const a = window.vellum, id = a.doc.project().id; await a.data.rename(id, 'Porch two'); });
+  await d.page.getByRole('button', { name: 'Update' }).click();
+  await d.page.getByRole('alertdialog').getByRole('button', { name: 'Update' }).click();
+  await d.page.getByText(/The link now shows/).waitFor();
+  assert.ok(row.path !== old && database.files.has(row.path) && !database.files.has(old), 'the new copy replaces the old one');
+  const u = await open({ database, url: PAGE + link.slice(link.indexOf('#')) });
+  await u.page.waitForFunction(() => window.vellum.doc.project().name === 'Porch two', null, { timeout: 15000 });
+  await u.done();
+  await d.app(() => window.vellum.run('project.share'));
   await d.page.getByRole('button', { name: 'Revoke' }).click();
   await d.page.getByRole('alertdialog').getByRole('button', { name: 'Revoke' }).click();
   await d.page.getByText(/· revoked/).waitFor();

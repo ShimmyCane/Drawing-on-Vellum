@@ -151,3 +151,6 @@ The owner asked for a section detail to be traced from a picture underlay with t
 ## 2.1.0 rewrite, planned (2026-12-24)
 - 1.7.0 is archived complete in the ShimmyCane/Index history. The next build is **2.1.0** (the owner's number).
 - Documents in `rewrite/`: options page, user report, Gherkin, schematics, plan. **Waiting for pasted answers from `rewrite/review.html`**; then agents build. The live page stays 1.7.0 until the owner says to switch.
+
+## Accounts (2026-12-28)
+- Plan only: `planning/accounts/plan.md`. He said others only look: no accounts; stage 1 (a link whose copy can be updated) was then asked for and built: Update beside each link, no database change.

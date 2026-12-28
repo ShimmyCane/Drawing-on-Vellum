@@ -33,7 +33,7 @@
 
 ## Share by link
 
-Projects → **Share project** makes a link that shows a copy of the project to someone who does not sign in. It asks you to agree that the link is not secure, counts visits, and can be revoked. The copy is as the project was then, without recordings, spoken words or notes, 25 MB at most. Needs `supabase/004_vl2_shares.sql` and the function `supabase/functions/vl2-share` (applied 2026-12-28).
+Projects → **Share project** makes a link that shows a copy of the project to someone who does not sign in. It asks you to agree that the link is not secure, counts visits, and can be revoked. **Update** puts the project as it is now behind the same address. The copy is as the project was then or at the last update, without recordings, spoken words or notes, 25 MB at most. Needs `supabase/004_vl2_shares.sql` and the function `supabase/functions/vl2-share` (applied 2026-12-28).
 
 Projects → **About** shows the open project's size, when it was last changed and from which device and IP address, and what an AI did in it. A browser cannot read a computer's name, so each device can be given one there. The address is read by the database. Needs `supabase/005_vl2_edits.sql` (applied 2026-12-28).
 
