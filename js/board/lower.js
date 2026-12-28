@@ -77,7 +77,7 @@
         slow = b.moving();
       images.tick();
       const clock = sizes.begin(),
-        edges = V.table.edges(all);
+        edges = V.table.edges(all, b.pref('table', 'sage'));
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.globalAlpha = 1;
       c.imageSmoothingEnabled = true;
@@ -85,7 +85,8 @@
       let more = false;
       if (!table) table = edges;
       else more = V.table.ease(table, edges, b.calm() ? 1 : 0.22);
-      V.table.paint(c, b.pref('table', 'sage'), table, camera, size, !!full);
+      V.table.paint(c, b.pref('table', 'sage'), table, camera, size, !!full,
+        { cover: b.pref('cover', 'green'), held: app.session.get().tool, bare: b.phone() });
       const seen = all.map((s) => ({ s, f: V.camera.frame(camera, s, dpr, !!full) })).filter((q) => V.camera.seen(q.f, size));
       const solid = seen.map((q, i) => ({ f: q.f, i, on: !q.f.folded && V.paper.paperAlpha(q.s) >= 0.99 })).filter((q) => q.on);
       const o = { all, full: !!full, slow, use, clock, hooks: V.commands.features().some((f) => f.paint && f.paint.over) };
@@ -103,7 +104,7 @@
       reset() {
         table = null;
       },
-      edges: () => V.table.edges(b.list()),
+      edges: () => V.table.edges(b.list(), b.pref('table', 'sage')),
       ms: () => paintMs,
     };
   };

@@ -7,13 +7,15 @@
     sage: { name: 'Sage', top: '#dfe9e0', floor: '#cbd8ce', edge: '#a9baae', grain: '255, 255, 255' },
     maple: { name: 'Maple', top: '#efdfc3', floor: '#ddcaa9', edge: '#c3a97e', grain: '150, 100, 50' },
     ivory: { name: 'Ivory', top: '#f2eee2', floor: '#e2dccb', edge: '#c9c0a8', grain: '255, 255, 255' },
+    desk: { name: 'Drafting table', top: '#93a896', floor: '#6f736e', edge: '#b9793f', grain: null }, // painted by board/desk.js
     none: { name: 'No table', top: '#f1f5f2', floor: '#f1f5f2', edge: null, grain: null },
   };
   const HOME = { x0: -90, y0: -90, x1: 1410, y1: 1130 },
     ROUND = 90; // room for four sheets; clear table kept round them
   const of = (id) => SURFACES[id] || SURFACES.sage;
   // The table these sheets need.
-  function edges(sheets) {
+  function edges(sheets, id) {
+    if (id === 'desk') return V.desk.edges(sheets.length ? V.camera.bounds(sheets) : null);
     if (!sheets.length) return Object.assign({}, HOME);
     const b = V.camera.bounds(sheets);
     return { x0: Math.min(HOME.x0, b.x0 - ROUND), y0: Math.min(HOME.y0, b.y0 - ROUND), x1: Math.max(HOME.x1, b.x1 + ROUND), y1: Math.max(HOME.y1, b.y1 + ROUND) };
@@ -69,7 +71,8 @@
     );
   }
   // full: one sheet fills the screen, so only the surface shows.
-  function paint(c, id, t, camera, size, full) {
+  function paint(c, id, t, camera, size, full, o) {
+    if (id === 'desk') return V.deskTable.paint(c, t, camera, size, full, o);
     const S = of(id),
       z = camera.zoom,
       [x, y] = V.camera.toScreen(camera, t.x0, t.y0),
