@@ -31,3 +31,8 @@
 .share .link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--hair); }
 .share .link > span { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
 .share .link small { display: block; color: var(--soft); font-size: 13.5px; }
+
+/* About the open project. */
+.about .group .in { gap: 10px; }
+.about .fact { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.about .fact span { color: var(--soft); font-size: 13.5px; }

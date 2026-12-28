@@ -114,8 +114,8 @@
     const elsewhere = ['project.new', 'prints.import', 'project.share', 'project.link'];
     const filing = (c) => c.group === 'file' && !c.on && !elsewhere.includes(c.id) && (!ui.phone() || c.phone);
     const files = [ui.phone() ? null : press('prints.import')].concat(V.commands.list().filter(filing).map((c) => press(c.id)));
-    const share = V.sharePanel(app), both = () => { refresh(); share.refresh(); };
-    el.append(press('project.new'), box, share.el, h('h3', null, 'Files'), h('div', { class: 'acts' }, files));
+    const share = V.sharePanel(app), facts = V.aboutPanel(app), both = () => { refresh(); share.refresh(); facts.refresh(); };
+    el.append(press('project.new'), box, share.el, facts.el, h('h3', null, 'Files'), h('div', { class: 'acts' }, files));
     return both;
   }
 

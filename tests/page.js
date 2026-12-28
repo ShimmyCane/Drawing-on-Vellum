@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 const PAGE = process.env.VELLUM_PAGE || 'file://' + encodeURI(path.join(root, 'index.html'));   // or http://localhost:.../ to test as a site
 const sizes = { pc: { width: 1366, height: 900 }, ipad: { width: 820, height: 1180 }, phone: { width: 390, height: 844 } };
-const sql = ['003_vl2.sql', '004_vl2_shares.sql'].map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).join('\n');
+const sql = ['003_vl2.sql', '004_vl2_shares.sql', '005_vl2_edits.sql'].map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).join('\n');
 const columns = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl2_\w+) \(([\s\S]*?)\n\);/g)]
   .map(([, t, body]) => [t, new Set(body.split('\n').map((l) => l.trim().split(' ')[0]).filter((w) => w && w !== 'constraint'))]));
 
@@ -52,6 +52,11 @@ function fakeDatabase(old) {
       return json(200, { name: row.name, url: `${url.origin}/storage/v1/object/sign/vl-media/${row.path}` });
     }
     const table = url.pathname.split('/').pop();
+    if (url.pathname === '/rest/v1/rpc/vl2_touch') {             // supabase/005_vl2_edits.sql
+      const a = req.postDataJSON();
+      for (const id of a.p_projects) db.vl2_edits.set(id, { id, project_id: id, at: new Date().toISOString(), device: a.p_device, kind: a.p_kind, ip: '203.0.113.5' });
+      return json(204);
+    }
     if (method === 'PATCH' && table === 'vl2_shares') {
       const row = db[table].get((url.searchParams.get('id') || '').slice(3));
       if (row) Object.assign(row, req.postDataJSON());

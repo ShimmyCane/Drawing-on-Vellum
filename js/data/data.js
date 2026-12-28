@@ -155,7 +155,8 @@
     const media = V.createMedia({ doc, device, old, cloud, edit, told, fail: (e) => app.fail(e) });
     const rescue = V.createRescue({ device, media, projects, save, show, toast: (text) => app.toast(text) });
     const sync = V.createSync({
-      device, cloud, take, flush, pulled: () => inTurn(settle), fail: (e) => app.fail(e), files: { send: media.send, tidy: media.tidy },
+      device, cloud, take, flush, pulled: () => inTurn(settle), 
+      pushed: (ids) => V.about.touch(cloud, ids, prefs.deviceName, root.navigator), fail: (e) => app.fail(e), files: { send: media.send, tidy: media.tidy },
       told() { told(); if (!sync.state.busy) count().catch(app.fail); },
     });
 

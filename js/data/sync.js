@@ -7,12 +7,12 @@
      a failure no connection: all of it waits and is tried again, 5 s at first and then less often, up to a minute.
                one bad row: it is found, set aside with the reason, and the rest go on; tried again every ten minutes
 
-   o: { device, cloud, take(table, records), files: { send, tidy }, flush, pulled(), told(), now, wait, stop }                      */
+   o: { device, cloud, take(table, records), files: { send, tidy }, flush, pulled(), pushed(ids), told(), now, wait, stop }                      */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
   if (typeof module !== 'undefined' && module.exports) require('../core/records.js');
-  const { TABLES, toRow, fromRow } = V.records, NAMES = Object.keys(TABLES);
+  const { TABLES, IN_PROJECT, toRow, fromRow } = V.records, NAMES = Object.keys(TABLES);
   const QUIET = 3000, EVERY = 60000, OVERLAP = 60000, AGAIN = 600000, MOST = 500, BYTES = 1500000;
 
   // Rows in lots of 500 at most and about 1.5 MB, so one request is never too big to arrive.
@@ -32,6 +32,7 @@
     const { device, cloud } = o;
     const state = { error: '', refused: [], since: 0, at: 0, pulled: false, busy: false };
     let timer = 0, due = Infinity, tries = 0, running = null, more = false, lastPull = 0;
+    const reached = new Set();                       // projects with something just sent
 
     // ---------- down ----------
     async function pull() {
@@ -53,6 +54,7 @@
       try {
         await cloud.upsert(TABLES[table].name, entries.map((e) => toRow(table, e.record)));
         await device.sent(entries);
+        for (const e of entries) if (e.table === 'projects' || IN_PROJECT.includes(e.table)) reached.add(e.table === 'projects' ? e.record.id : e.record.project);
       } catch (err) {
         if (err.why !== 'refused') throw err;
         const whole = [401, 403, 404].includes(err.status);      // not this row: the table itself is closed to us
@@ -80,6 +82,8 @@
         }
       }
       state.refused = bad;
+      if (reached.size && o.pushed) await o.pushed([...reached]);
+      reached.clear();
     }
 
     async function round(all) {
