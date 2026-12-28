@@ -29,7 +29,7 @@ function student(d, touch) {
     async lessons() {
       if (await d.app(() => window.vellum.session.get().panel === 'lessons')) return;
       if (await d.app(() => window.vellum.ui.phone())) await s.press('lesson.open');
-      else await p.locator('[data-panel="lessons"]').click();
+      else { await p.locator('[data-panel="settings"]').click(); await p.locator('[data-open="lessons"]').click(); }
       await wait(150);
     },
     async start(id) { await s.lessons(); if (await p.locator('[data-command="lesson.list"]:visible').count()) await s.press('lesson.list'); await s.press(`lesson.${id}`); await p.waitForFunction((q) => (window.vellum.doc.sheets().find((r) => r.lesson) || { lesson: {} }).lesson.id === q, id); await wait(900); },

@@ -75,4 +75,4 @@ Your own icons. Printing to PDF. Sharing with other people. Playback of a drawin
 
 ## Lessons (2.2.0)
 
-Wood framing, in the app (**Lessons** panel) and as a game page (`game/index.html`). Both use `js/core/wall.js` and `wallcheck.js`. Schematic: `planning/lessons/schematic.md`. Scenarios: `rewrite/features/14_lessons.feature`.
+Wood framing, in the app (**Lessons**, under Settings) and as a game page (`game/index.html`). Both use `js/core/wall.js` and `wallcheck.js`. Schematic: `planning/lessons/schematic.md`. Scenarios: `rewrite/features/14_lessons.feature`.

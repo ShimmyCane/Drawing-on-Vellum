@@ -273,7 +273,7 @@
   V.feature({
     id: 'lessons',
     paint: { under: opening },
-    panel: { icon: 'lesson', name: 'Lessons', order: 12, help: 'Lessons on framing a wall with a window.', make: panel },
+    panel: { icon: 'lesson', name: 'Lessons', quiet: true, help: 'Lessons on framing a wall with a window.', make: panel },
     start(app) {
       app.doc.on('open', () => enter(app));
       app.session.on('change', ({ now, was }) => { if (now.part !== was.part) picked(app, now.part); });

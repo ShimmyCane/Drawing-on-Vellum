@@ -111,6 +111,8 @@
     const use = wide(paste, 'Show the proposals');
     const said = h('p', { class: 'reply' }), list = h('ul', { class: 'proposals' });
     const all = h('div', { class: 'pair' }, press('accept'), press('reject')), cloud = h('div', null, press('send'), press('refresh')), undo = press('back'), past = h('div');
+    el.append(h('p', { class: 'soft placeholder' }, 'In progress: this panel is a placeholder. For now, we recommend an AI chat (an LLM) working '
+      + 'under the hood, such as a Claude session that reads your sheets. To test the AI feature, talk to Jimmy.'));
     el.append(h('h3', null, '1. Copy the drawings'), press('copy'));
     el.append(h('h3', null, '2. Paste the reply'), box, use);
     el.append(h('h3', null, '3. Look and decide'), said, all, list, undo, past, cloud);
@@ -133,5 +135,5 @@
     };
   }
   V.feature({ id: 'ai', start: (app) => app.doc.on('open', () => { reply = ''; }),
-    panel: { icon: 'ai', name: 'Build with AI', short: 'AI', order: 40, make: panel, count: (app) => proposed(app).length } });
+    panel: { icon: 'ai', name: 'Build with AI', short: 'AI', order: 900, make: panel, count: (app) => proposed(app).length } });
 })(window);

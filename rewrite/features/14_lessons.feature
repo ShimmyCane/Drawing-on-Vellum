@@ -4,7 +4,7 @@ Feature: Learning wood framing on the drawing table
 
   Scenario: S1 A visitor starts a lesson without losing anything
     Given I am not signed in and have drawn on the example
-    When I open Lessons and start "Frame the window"
+    When I open Lessons, under Settings, and start "Frame the window"
     Then a new project shows an elevation, a 3-D view and a section
     And the plates and studs stand, and the opening is dashed
     And my earlier drawing is still in its own project

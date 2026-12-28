@@ -218,6 +218,8 @@
           { class: 'acts' },
           ui.press('app.help'),
           ui.press('app.welcome'),
+          h('button', { class: 'btn', 'data-open': 'lessons', 'data-help': 'Lessons on framing a wall with a window.', click: () => ui.open('lessons') },
+            ui.icon('lesson'), 'Lessons'),
           ui.phone() ? null : ui.press('app.keys'),
           h('button', { class: 'btn', click: () => log(app).catch(app.fail) }, ui.icon('history'), 'Version log')
         ),
