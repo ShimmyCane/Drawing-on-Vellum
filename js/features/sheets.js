@@ -229,7 +229,7 @@
     if (list.length) go(app, list[(i + by + list.length) % list.length].id);
   }
 
-  const has = (app) => !!app.sheet(),
+  const has = (app, id) => !!(id ? app.doc.sheet(id) : app.sheet()), // a row of the Sheets list names its own
     some = (app) => app.doc.shown().length > 1;
   const list = [
     [

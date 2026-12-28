@@ -1,7 +1,7 @@
 /* Drawing on Vellum: the one list of commands, tools and features. A button, a key, the toolchest, tutorial mode, voice
    and the usage tracker all read it, so each thing the page can do is written once. Pure.
 
-   V.command({ id, name, icon, help, keys: ['Ctrl+Z'], group, on: ['sheet'], when: (app) => bool, active: (app) => bool,
+   V.command({ id, name, icon, help, keys: ['Ctrl+Z'], group, on: ['sheet'], when: (app, arg) => bool, active: (app) => bool,
                run: (app, arg) => {}, or options: (app) => [...] alone: running it opens its choices })
      group: 'sheet', 'model', 'print', 'item', 'look', 'app', 'file', 'ai'. Where it is listed.
      on:    what must be picked for it to show on the picked bar: 'sheet', 'items', 'picture', 'prints', 'view', 'stack'.
@@ -25,12 +25,12 @@
   V.commands = {
     get: (id) => commands.get(id) || null, tool: (id) => tools.get(id) || null, feature: (id) => features.get(id) || null,
     list: () => [...commands.values()], tools: () => [...tools.values()], features: () => [...features.values()],
-    can(app, id) { const c = commands.get(id); return !!c && (!c.when || !!c.when(app)); },
+    can(app, id, arg) { const c = commands.get(id); return !!c && (!c.when || !!c.when(app, arg)); },
     // Runs a command, or picks up a tool ('tool:pencil'). Counts it. Says so if it cannot be done now.
     run(app, id, arg) {
       if (id.startsWith('tool:')) { const t = tools.get(id.slice(5)); if (t) { app.session.set({ tool: t.id }); app.usage.count(id, 'pick'); } return !!t; }
       const c = commands.get(id);
-      if (!c || (c.when && !c.when(app))) return false;
+      if (!c || (c.when && !c.when(app, arg))) return false;       // arg: what it acts on, if not what is in use
       app.usage.count(id);
       if (!c.run) { app.ui.choices(c); return true; }      // it has choices of its own and nothing to do at once
       try { const out = c.run(app, arg); if (out && out.catch) out.catch(app.fail); } catch (err) { app.fail(err); }
