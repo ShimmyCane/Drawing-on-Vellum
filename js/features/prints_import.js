@@ -43,7 +43,7 @@
   function lay(app, name, leaves) {
     const list = app.doc.shown(),
       frame = P.frameFor(leaves[0].page),
-      low = Math.max(0, ...list.map((s) => s.y + S.size(s).h)),
+      low = Math.max(0, ...list.map((s) => s.y + S.room(s).h)),
       left = list.length ? Math.min(...list.map((s) => s.x)) : 0,
       id = V.uid('s');
     const spot = S.freeSpot(list, Object.assign({ x: left, y: list.length ? low + 60 : 0, across: 4 }, frame));

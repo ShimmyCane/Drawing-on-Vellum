@@ -175,8 +175,8 @@
     function tapped(g, e) {
       const { h, tool } = g;
       if (g.kind === 'corner') return;
-      if (h && h.part === 'fold') {
-        hands.fold(h.sheet);
+      if (h && (h.part === 'fold' || h.part === 'quick')) {
+        h.part === 'fold' ? hands.fold(h.sheet) : app.run(h.command.id); // a favourite acts on the sheet in use, whose bar it is
         return;
       }
       const t = performance.now(),
@@ -200,6 +200,7 @@
       }
       if (again && V.commands.features().some((f) => f.twice && f.twice(app, h.sheet, g.from))) return;
       hands.choose(h.sheet);
+      app.usage.clicked(); // what is done next counts toward the favourites on the sheet's bar
       if (again) hands.close(h.sheet, h.part, g.from);
     }
 
@@ -329,8 +330,9 @@
         h = corner ? null : hands.hit(p),
         tool = toolFor(e);
       let cursor = 'grab';
+      el.title = (h && h.command && h.command.name) || '';
       if (corner) cursor = corner.side[0] < 0 ? 'nesw-resize' : 'nwse-resize';
-      else if (h && h.part === 'fold') cursor = 'pointer';
+      else if (h && (h.part === 'fold' || h.part === 'quick')) cursor = 'pointer';
       else if (h && h.part === 'bar') cursor = 'move';
       else if (tool && tool.down && !space) {
         const on = ground(tool, h, p, false);

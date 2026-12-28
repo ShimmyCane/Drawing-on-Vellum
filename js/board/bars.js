@@ -73,10 +73,31 @@
     }
     c.stroke();
   }
-  // how: { on: in use, name, note, z }
+  // One favourite command: its drawing (24 by 24, as in ui/icons.js), with a hair line before it.
+  function favourite(c, f, slot, d) {
+    const size = Math.min(Math.max(f.bar * 0.7, 12), 22),
+      k = size / 24;
+    c.save();
+    c.strokeStyle = HAIR;
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(slot.x, f.y + f.bar * 0.2);
+    c.lineTo(slot.x, f.y + f.bar * 0.8);
+    c.stroke();
+    c.translate(slot.x + (slot.w - size) / 2, f.y + (f.bar - size) / 2);
+    c.scale(k, k);
+    c.strokeStyle = INK;
+    c.lineWidth = 1.8;
+    c.lineCap = c.lineJoin = 'round';
+    c.stroke(new root.Path2D(d));
+    c.restore();
+  }
+  // how: { on: in use, name, note, z, quick: the favourite commands, [{ d }] }
   function bar(c, s, f, how) {
     const { on, z } = how,
       wide = V.camera.foldWide(f),
+      slots = V.camera.quickSlots(f, (how.quick || []).length),
+      end = slots.length ? slots[0].x : f.x + f.w - wide, // where the words stop
       size = Math.min(Math.max(15 * z, 9.5), 18),
       mid = f.y + f.bar / 2 + size * 0.04;
     c.fillStyle = on ? SUN : CARD;
@@ -90,7 +111,7 @@
     c.textBaseline = 'middle';
     c.textAlign = 'left';
     let left = f.x + Math.min(Math.max(10 * z, 5), 12),
-      room = f.x + f.w - wide - left - 4;
+      room = end - left - 4;
     if (s.number) {
       const font = `700 ${size * 1.12}px Georgia, "Times New Roman", serif`;
       c.font = font;
@@ -107,7 +128,7 @@
       c.fillStyle = SOFT;
       c.textAlign = 'right';
       const w = c.measureText(how.note).width;
-      c.fillText(how.note, f.x + f.w - wide - 4, mid);
+      c.fillText(how.note, end - 4, mid);
       c.textAlign = 'left';
       room -= w + size;
     }
@@ -116,6 +137,7 @@
       c.fillStyle = on || !s.number ? INK : SOFT;
       c.fillText(shorten(c, how.name, font, room), left, mid);
     }
+    slots.forEach((slot, i) => favourite(c, f, slot, how.quick[i].d));
     if (wide) arrow(c, f, f.folded, wide);
     c.textBaseline = 'alphabetic';
   }

@@ -50,7 +50,7 @@
   // ---------- live copies ------------------------------------------------------------------------------------
   // A sheet that shows another's drawing under its own, always as it is now.
   function copyOf(list, s, id) {
-    const spot = S.freeSpot(list.filter(S.shown), { w: s.w, h: s.h, x: s.x + S.size(s).w + 40, y: s.y });
+    const spot = S.freeSpot(list.filter(S.shown), { w: s.w, h: s.h, x: s.x + S.room(s).w + 40, y: s.y });
     const out = Object.assign({}, S.make(Object.assign({ kind: s.kind, name: s.name, w: s.w, h: s.h }, spot)),
       { id, copyOf: s.copyOf || s.id, number: N.next(list.map((q) => q.number)), window: s.window, z: S.topZ(list) + 1 });
     for (const f of ['paper', 'grid', 'model', 'cut', 'placed']) if (s[f] !== undefined) out[f] = s[f];

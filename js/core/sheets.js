@@ -23,12 +23,14 @@
   const isDrawing = (s) => !!kindOf(s).drawing;
   const shown = (s) => !!s && !s.deleted && !s.archived;
   const size = (s) => (s.folded ? { w: TAB, h: BAR } : { w: s.w, h: s.h + BAR });
+  // The place a sheet holds on the table, folded or not: nothing else is put there, so it can always open again.
+  const room = (s) => ({ w: s.w, h: s.h + BAR });
   const zOf = (s) => s.z || 0;
   const byHeight = (list) => list.slice().sort((a, b) => zOf(a) - zOf(b));       // the lowest first
   const topZ = (list) => list.reduce((m, s) => Math.max(m, zOf(s)), 0);
   const title = (s) => [s.number, s.name || (s.number ? '' : kindOf(s).name)].filter(Boolean).join(' · ');
-  function overlaps(a, b) {
-    const A = size(a), B = size(b);
+  function overlaps(a, b, of) {
+    const A = (of || size)(a), B = (of || size)(b);
     return a.x < b.x + B.w && b.x < a.x + A.w && a.y < b.y + B.h && b.y < a.y + A.h;
   }
   // The first empty place for a w by h sheet, filling rows from (x, y).
@@ -36,7 +38,7 @@
     const { w = W, h = H, x = 0, y = 0, across = 3 } = o || {};
     for (let row = 0; ; row++) for (let col = 0; col < across; col++) {
       const spot = { x: x + col * (w + 40), y: y + row * (h + BAR + 46), w, h };
-      if (!list.some((s) => overlaps(spot, s))) return { x: spot.x, y: spot.y };
+      if (!list.some((s) => overlaps(spot, s, room))) return { x: spot.x, y: spot.y };
     }
   }
   function make(o) {
@@ -126,7 +128,7 @@
   }
 
   V.sheets = {
-    BAR, TAB, W, H, LEAST, MOST, KINDS, SHARED, kindOf, isDrawing, shown, size, byHeight, topZ, title, overlaps, freeSpot, make, aspect,
+    BAR, TAB, W, H, LEAST, MOST, KINDS, SHARED, kindOf, isDrawing, shown, size, room, byHeight, topZ, title, overlaps, freeSpot, make, aspect,
     shape, cover, shift, base, stack, pageOf, visible, together, canLay, lay, lift, raise, reorder,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;

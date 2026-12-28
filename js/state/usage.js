@@ -6,10 +6,25 @@
   const V = root.VL || (root.VL = {});
   if (typeof module !== 'undefined' && module.exports) { require('../core/records.js'); require('./events.js'); }
   const IDLE = 60000;                                // a tool held longer than this without a touch is not being used
+  const AFTER = 'after:', SOON = 10000;              // the first command this soon after a click on a sheet is noted
+  // Tools, the app's own commands and Fold (always on the sheet's bar) are not favourites of a sheet.
+  const followable = (command) => !/^(tool:|after:|app\.)/.test(command) && command !== 'sheet.fold';
+  // The commands run first after a click on a sheet, over the days from `from`: most often first, then latest.
+  function followers(rows, from) {
+    const sum = new Map();
+    for (const r of rows) {
+      if (r.deleted || r.day < from || !r.command.startsWith(AFTER)) continue;
+      const s = sum.get(r.command) || { id: r.command.slice(AFTER.length), uses: 0, last: '' };
+      s.uses += r.uses || 0;
+      if (r.day > s.last) s.last = r.day;
+      sum.set(r.command, s);
+    }
+    return [...sum.values()].sort((a, b) => b.uses - a.uses || (a.last < b.last ? 1 : a.last > b.last ? -1 : a.id < b.id ? -1 : 1)).map((s) => s.id);
+  }
 
   V.createUsage = function (opts) {
     const now = (opts && opts.now) || (() => Date.now()), events = V.events(), rows = new Map();
-    let device = '', held = null, since = 0;
+    let device = '', held = null, since = 0, clicked = null;
     const today = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const later = (than) => new Date(Math.max(now(), (Date.parse(than) || 0) + 1)).toISOString();
     function bump(command, field, by) {
@@ -25,7 +40,14 @@
       on: events.on,
       open(id, kept) { device = id; for (const r of kept || []) rows.set(r.id, V.records.newer(rows.get(r.id), r)); },
       // count('sheet.fold') a command was run; count('tool:rect') a tool made something; count('tool:rect', 'pick') picked up.
-      count: (command, how) => bump(command, how === 'pick' ? 'picks' : 'uses', 1),
+      count(command, how) {
+        bump(command, how === 'pick' ? 'picks' : 'uses', 1);
+        if (clicked !== null && now() - clicked <= SOON && how !== 'pick' && followable(command)) bump(AFTER + command, 'uses', 1);
+        clicked = null;
+      },
+      // A sheet was clicked: what is done next is noted as following it.
+      clicked() { clicked = now(); },
+      after: (days) => followers(rows.values(), days ? today(now() - (days - 1) * 86400000) : ''),
       // Called with the tool at each touch, so time held counts only while it is in use.
       touch(tool) { const t = now(); if (held === tool && t - since < IDLE) bump(`tool:${tool}`, 'seconds', (t - since) / 1000); held = tool; since = t; },
       receive(list) { for (const r of list) rows.set(r.id, V.records.newer(rows.get(r.id), r)); },
@@ -45,7 +67,7 @@
         const sum = new Map((known || []).map((c) => [c, none(c)]));
         const seen = new Set();
         for (const r of rows.values()) {
-          if (r.deleted || r.day < from) continue;
+          if (r.deleted || r.day < from || r.command.startsWith(AFTER)) continue;
           const s = sum.get(r.command) || none(r.command);
           s.uses += r.uses || 0; s.picks += r.picks || 0; s.seconds += r.seconds || 0;
           if (!seen.has(`${r.command}|${r.day}`)) { seen.add(`${r.command}|${r.day}`); s.days++; }

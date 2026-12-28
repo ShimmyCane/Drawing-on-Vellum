@@ -92,3 +92,10 @@ test('JSON and the file name', () => {
   assert.deepStrictEqual(JSON.parse(V.export3d.json([{ id: 'x' }], { version: 2 })).parts, [{ id: 'x' }]);
   assert.strictEqual(V.export3d.fileName('Bird Feeder / é', 3, 'glb'), 'bird-feeder-e-v3.glb');
 });
+
+test('a folded sheet keeps its room', () => {
+  const list = [{ id: 'a', x: 0, y: 0, w: 640, h: 460, folded: true }];
+  assert.deepStrictEqual(V.sheets.freeSpot(list, {}), { x: 680, y: 0 });
+  assert.deepStrictEqual(V.sheets.freeSpot(list, { y: 100 }), { x: 680, y: 100 });
+  assert.deepStrictEqual(V.sheets.room(list[0]), { w: 640, h: 494 });
+});

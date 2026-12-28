@@ -68,7 +68,7 @@
   function detail(list, host, mark, o) {
     const side = r4(Math.max(mark.rx, mark.ry) * 2.15),
       number = nextUnder(host.number, list.filter((s) => !s.deleted).map((s) => s.number)) || V.numbers.next(list.map((s) => s.number));
-    const w = 440, h = 440, spot = V.sheets.freeSpot(list.filter(V.sheets.shown), { w, h, x: host.x + V.sheets.size(host).w + 40, y: host.y });
+    const w = 440, h = 440, spot = V.sheets.freeSpot(list.filter(V.sheets.shown), { w, h, x: host.x + V.sheets.room(host).w + 40, y: host.y });
     return Object.assign(V.sheets.make(Object.assign({ kind: 'detail', name: '', number, w, h, z: V.sheets.topZ(list) + 1 }, spot)), {
       window: { u0: r4(mark.u - side / 2), v0: r4(mark.v - side / 2), w: side, h: side }, placed: true, lenses: [Object.assign({}, mark, { on: host.id, fit: false })] }, o);
   }

@@ -46,6 +46,7 @@
     const press = () => {
       if (away) return app.run('sheet.restore', s.id);
       V.sheetWork.go(app, s.id);
+      app.usage.clicked();
       return ui.phone() && ui.open(null);
     };
     const attrs = { class: 'row', 'data-go': s.id, 'aria-current': app.session.get().sheet === s.id ? 'true' : null, 'data-help': 'Goes to this sheet.', click: press };

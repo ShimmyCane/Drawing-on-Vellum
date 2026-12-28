@@ -15,3 +15,8 @@ Feature: Save and restore a layout of the sheets
     Given more than one slot is saved
     When I press "Restore layout"
     Then I see a small map of each and pick one
+
+  Scenario: A folded sheet keeps its place
+    Given a sheet is folded to its name
+    When I add a sheet or press "Spread"
+    Then nothing is put where the folded sheet would open

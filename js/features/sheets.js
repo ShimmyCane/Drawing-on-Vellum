@@ -192,13 +192,13 @@
   }
   function rows(bases) {
     // side by side, about as wide as a screen is to its height
-    const wide = Math.sqrt(bases.reduce((n, s) => n + (S.size(s).w + 40) * (S.size(s).h + 46), 0) * 1.5),
+    const wide = Math.sqrt(bases.reduce((n, s) => n + (S.room(s).w + 40) * (S.room(s).h + 46), 0) * 1.5),
       out = [];
     let x = 0,
       y = 0,
       high = 0;
     for (const s of bases) {
-      const q = S.size(s);
+      const q = S.room(s);
       if (x && x + q.w > wide) {
         x = 0;
         y += high + 46;
