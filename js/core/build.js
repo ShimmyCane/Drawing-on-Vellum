@@ -2,5 +2,5 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  V.BUILD = '2.2.10';
+  V.BUILD = '2.2.11';
 })(typeof window !== 'undefined' ? window : globalThis);
