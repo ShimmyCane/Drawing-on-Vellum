@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.7 | 2026-12-28 | `#ecf5f2` | Folded sheets keep their room, favorites on the sheet bar, a project from PDFs (#11) |
 | 2.2.6 | 2026-12-28 | `#ebf5f3` | Sheets panel: save and restore layout in three slots (#10) |
 | 2.2.5 | 2026-12-28 | `#eaf5f4` | AI panel last and marked as a placeholder; Lessons under Settings (#9) |
 | 2.2.4 | 2026-12-28 | `#e9f5f5` | Projects: an About panel with size, last edit and AI use (#8) |
