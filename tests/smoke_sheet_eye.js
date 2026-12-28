@@ -9,7 +9,7 @@ run('sheet_eye', async ({ open }) => {
   await d.app(() => window.vellum.ui.open('sheets'));
   await d.page.locator(`.line:has(button[data-go="${a}"]) button.eye`).click();
   assert.strictEqual((await sheetOf(d, a)).hidden, true);
-  assert.match(await d.page.locator(`.line:has(button[data-go="${a}"])`).innerText(), /contents hidden/);
+  await d.page.locator(`.line:has(button[data-go="${a}"])`, { hasText: 'contents hidden' }).waitFor(); // the list is redrawn a frame later
   await d.page.locator(`.line:has(button[data-go="${a}"]) button.eye`).click();
   assert.ok(!(await sheetOf(d, a)).hidden);
   // 2. Tap the name on the bar to rename the sheet in use.
