@@ -116,7 +116,8 @@
   }
   function keptWords(signed, devices) {
     const where = !signed ? 'It stays on this device.' : `${devices === 1 ? 'One device is' : `${devices} devices are`} added together, in your own database.`;
-    return `How often each tool was picked up and used, for how long, by day. Never what you draw, write or say. ${where}`;
+    const what = 'How often each tool was picked up and used, for how long, by day, and what you did first after clicking a sheet.';
+    return `${what} Never what you draw, write or say. ${where}`;
   }
   function make(app) {
     const { ui } = app,
@@ -136,6 +137,7 @@
       flip = (v) => {
         ui.keep('usage', v);
         apply(app);
+        app.board.redraw(); // the sheet's bar goes by what is counted
       };
     return [
       h(

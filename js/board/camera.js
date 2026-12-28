@@ -11,6 +11,8 @@
     FAR = 0.5; // in full screen: how much closer or further than the whole sheet
   const BAR_LEAST = 14,
     FOLDED = { w: 96, bar: 22 }; // pixels, so a name can be read and pressed from far away
+  const QUICK = 44,
+    NAME_ROOM = 130; // pixels: one favourite on a sheet's bar, and what is left for its number and name
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
   const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
@@ -80,16 +82,31 @@
   const seen = (f, size) => f.x < size.w && f.y < size.h && f.x + f.w > 0 && f.y + f.h > 0;
   // The fold arrow, at the right of the bar. None on a very small sheet.
   const foldWide = (f) => (f.w >= 96 && f.bar >= 12 ? clamp(f.bar * 1.3, 22, 48) : 0);
+  // How wide the arrow is to a finger, from the right edge of the bar.
+  const foldReach = (f) => (foldWide(f) ? Math.max(foldWide(f), Math.min(44, f.w / 3)) : 0);
+  // The places for up to n favourite commands, left of the arrow: [{ x, w }], left to right. Fewer on a narrow sheet.
+  function quickSlots(f, n) {
+    const room = foldWide(f) ? Math.floor((f.w - foldReach(f) - NAME_ROOM) / QUICK) : 0,
+      fit = clamp(room, 0, n || 0),
+      left = f.x + f.w - foldReach(f) - fit * QUICK;
+    return Array.from({ length: fit }, (_, i) => ({ x: left + i * QUICK, w: QUICK }));
+  }
   // What a touch lands on; list is lowest first. The arrow is at least 44 px for a finger, reaching above a thin bar.
-  function hit(list, at, c, dpr, whole) {
+  // quick: { ids: the sheets whose bar has favourites, n: how many there are }. Its places are as tall as the arrow's.
+  function hit(list, at, c, dpr, whole, quick) {
     const [x, y] = at;
     for (let i = list.length - 1; i >= 0; i--) {
       const s = list[i],
         f = frame(c, s, dpr, whole),
         arrow = whole ? 0 : foldWide(f),
-        tall = Math.max(44, f.bar);
-      const fold = arrow && x >= f.x + f.w - Math.max(arrow, Math.min(44, f.w / 3)) && x <= f.x + f.w && y >= f.y + f.bar - tall && y < f.y + f.bar;
-      if (fold && (y >= f.y || !list.some((q) => q !== s && inFrame(frame(c, q, dpr, whole), x, y)))) return { sheet: s, part: 'fold' };
+        tall = Math.max(44, f.bar),
+        level = y >= f.y + f.bar - tall && y < f.y + f.bar,
+        clear = () => y >= f.y || !list.some((q) => q !== s && inFrame(frame(c, q, dpr, whole), x, y));
+      if (arrow && level && x >= f.x + f.w - foldReach(f) && x <= f.x + f.w && clear()) return { sheet: s, part: 'fold' };
+      if (arrow && level && quick && quick.ids.has(s.id)) {
+        const i = quickSlots(f, quick.n).findIndex((q) => x >= q.x && x < q.x + q.w);
+        if (i >= 0 && clear()) return { sheet: s, part: 'quick', i };
+      }
       if (inFrame(f, x, y)) return { sheet: s, part: y < f.y + f.bar ? 'bar' : 'body' };
     }
     return null;
@@ -142,6 +159,7 @@
     frame,
     seen,
     foldWide,
+    quickSlots,
     hit,
     corner,
     stretch,

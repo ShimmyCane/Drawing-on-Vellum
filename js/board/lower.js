@@ -4,7 +4,7 @@
   'use strict';
   const V = root.VL || (root.VL = {});
   // b: { app, ctx, body, sizes, images, size(), dpr(), camera(), list(), hold: hands' state, upper, pref, phone, calm(),
-  //      moving(), again() }
+  //      moving(), again(), quick(): the favourites for the bar of the sheet in use }
   V.createLower = function (b) {
     const { app, ctx: c, body, sizes, images, hold } = b,
       S = V.sheets;
@@ -63,7 +63,7 @@
       }
       if (top !== s) return; // one bar for a stack, with the name of the sheet in use
       const named = chosen || (stack[0].set ? stack[0] : top);
-      V.bars.bar(c, named, f, { on: !!chosen, z, name: nameOf(named), note: stack.length > 1 ? `${stack.length} sheets` : '' });
+      V.bars.bar(c, named, f, { on: !!chosen, z, name: nameOf(named), note: stack.length > 1 ? `${stack.length} sheets` : '', quick: chosen ? b.quick() : [] });
       V.bars.edge(c, f, !!chosen);
       if (chosen && !b.phone() && !chosen.locked && !stack[0].locked && !up) V.bars.corners(c, f);
     }
