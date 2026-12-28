@@ -11,7 +11,7 @@
 
 ## Share by link (2026-12-28, he asked for it)
 - Projects → Share project: warning to agree to, link, visits counted, revoke. A visitor's copy is view only and kept in memory.
-- **Not live yet:** `supabase/004_vl2_shares.sql` and the edge function `vl2-share` wait for his yes. Not tried against the real database.
+- **Database side live** (2026-12-28, on his yes): `004_vl2_shares.sql` applied, function `vl2-share` deployed, checked with a dummy file (opened, revoked, refused). The page has it once PR 7 is merged.
 - Choices made for him: a copy, not the live project; no expiry date; recordings, words and notes left out.
 
 ## 2.2.0 (2026-12-25): wood framing lessons
