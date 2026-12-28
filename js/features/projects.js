@@ -21,6 +21,7 @@
     app.ui.toast(on === false ? `“${name}” is back in the list.` : `“${name}” is archived. It is kept, under Archived in Projects.`);
   }
   async function remove(app, id) {
+    const { ui } = app;
     const at = id || app.doc.project().id, name = nameOf(app, at), got = await app.data.readProject(at);
     if (!got) return;
     const n = got.records.sheets.length, where = app.data.signedIn() ? 'on every device and in the database' : 'on this device';
@@ -28,6 +29,8 @@
     const answer = await app.ui.ask({ text, yes: 'Delete', danger: true, more: [{ id: 'archive', name: 'Archive instead' }] });
     if (answer === 'archive') { await archive(app, at); return; }
     if (answer !== true) return;
+    // A shared copy would outlive the project, so its links go first.
+    if (app.data.signedIn()) await V.share.revokeAll(app, at).catch(() => ui.toast('Its share links could not be revoked. Look in the database, table vl2_shares.'));
     await app.data.remove(at);
     app.ui.toast(`“${name}” is deleted.`);
   }
@@ -108,10 +111,12 @@
         away.length ? ui.group({ id: 'p.away', name: 'Archived', now: String(away.length), kids: away.map(row) }) : null,
         ui.group({ id: 'p.examples', name: 'Examples', now: '', kids: data.examples().map(example) })];
     });
-    const files = [ui.phone() ? null : press('prints.import')].concat(V.commands.list()
-      .filter((c) => c.group === 'file' && !c.on && !['project.new', 'prints.import'].includes(c.id) && (!ui.phone() || c.phone)).map((c) => press(c.id)));
-    el.append(press('project.new'), box, h('h3', null, 'Files'), h('div', { class: 'acts' }, files));
-    return refresh;
+    const elsewhere = ['project.new', 'prints.import', 'project.share', 'project.link'];
+    const filing = (c) => c.group === 'file' && !c.on && !elsewhere.includes(c.id) && (!ui.phone() || c.phone);
+    const files = [ui.phone() ? null : press('prints.import')].concat(V.commands.list().filter(filing).map((c) => press(c.id)));
+    const share = V.sharePanel(app), both = () => { refresh(); share.refresh(); };
+    el.append(press('project.new'), box, share.el, h('h3', null, 'Files'), h('div', { class: 'acts' }, files));
+    return both;
   }
 
   V.command({ id: 'project.new', name: 'New project', icon: 'plus', group: 'file', run: make,

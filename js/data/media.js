@@ -12,7 +12,7 @@
   // o: { doc, device, old, cloud, edit(table, id, fields), told, fail }
   V.createMedia = function (o) {
     const { doc, device, cloud } = o;
-    const making = new Set(), fresh = new Map(), asking = new Map(), missed = new Map(), refused = new Set();
+    const making = new Set(), fresh = new Map(), held = new Map(), asking = new Map(), missed = new Map(), refused = new Set();
     let trouble = '';
 
     async function write(id, blob) {
@@ -43,6 +43,7 @@
     }
     // The file as a Blob, or null when it cannot be had now (offline, signed out, or not sent by the device that has it).
     function get(id) {
+      if (held.has(id)) return Promise.resolve(held.get(id));
       if (fresh.has(id)) return Promise.resolve(fresh.get(id));
       if (missed.has(id) && Date.now() - missed.get(id) < RETRY) return Promise.resolve(null);
       if (!asking.has(id)) asking.set(id, find(id).then((blob) => { if (!blob) missed.set(id, Date.now()); return blob; }).finally(() => asking.delete(id)));
@@ -111,7 +112,10 @@
       }
       return any;
     }
-    return { put, grow, finish, get, remove, discard, tidy, send, pathOf, trouble: () => trouble, unsent: () => refused.size, retry: () => { missed.clear(); refused.clear(); } };
+    // The files of a shared copy: kept in memory only.
+    const hold = (files) => { for (const [id, blob] of files) held.set(id, blob); };
+    const retry = () => { missed.clear(); refused.clear(); };
+    return { hold, put, grow, finish, get, remove, discard, tidy, send, pathOf, retry, trouble: () => trouble, unsent: () => refused.size };
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

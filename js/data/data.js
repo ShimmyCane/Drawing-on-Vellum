@@ -145,7 +145,7 @@
     async function again() {
       cloud.look();
       const p = doc.project();
-      if (p && !p.example && device.ok) {
+      if (p && !p.example && !p.shared && device.ok) {
         const records = await device.project(p.id);
         if (doc.project() === p) for (const t of IN_PROJECT) if (records[t].length) doc.receive(t, records[t]);
       }
@@ -168,14 +168,23 @@
     const best = () => { const p = list().find((q) => !q.archived); return p ? p.id : exampleId('birdfeeder'); };
     // An example someone draws on is their project, so each look at one has an id of its own: two devices never mix theirs.
     const exampleId = (which, id) => (/^example-[a-z]+-/.test(id || '') && !projects.has(id) ? id : `example-${which}-${V.uid('n')}`);
+    function show1(project, records) {
+      doc.open(project, records);
+      const first = V.sheets.visible(doc.sheets()).filter(V.sheets.isDrawing).sort((a, b) => V.numbers.compare(a.number, b.number))[0];
+      app.session.set({ sheet: first ? first.id : null, items: [], full: null });
+    }
+    // A shared copy, to look at: in memory only. Nothing done to it is kept on this device or sent.
+    const view = (project, records, files) => inTurn(async () => {
+      await flush();
+      media.hold(files);
+      show1(Object.assign(bare(project), { shared: true }), records);
+    });
     async function load(id, anew) {
       await flush();
       const p = anew ? null : projects.get(id), which = (!p || p.deleted) && /^example-([a-z]+)/.exec(id);
       if ((!p || p.deleted) && !(which && V.SEEDS[which[1]])) throw new Error('That project is not on this device yet. Sign in to bring it down.');
       const from = which ? V.example(which[1], exampleId(which[1], id)) : { project: p, records: await device.project(id) };
-      doc.open(from.project, from.records);
-      const first = V.sheets.visible(doc.sheets()).filter(V.sheets.isDrawing).sort((a, b) => V.numbers.compare(a.number, b.number))[0];
-      app.session.set({ sheet: first ? first.id : null, items: [], full: null });
+      show1(from.project, from.records);
       setPref('last', doc.project().id);
       if (!sync.state.pulled && cloud.signedIn() && !doc.project().example) app.toast('Still bringing your work down. More sheets may come in a moment.');
       return doc.project();
@@ -198,7 +207,7 @@
     }
     async function change(id, fields) {
       const p = projects.get(id) || (doc.project() && doc.project().id === id ? doc.project() : null);
-      if (!p || p.deleted) return;
+      if (!p || p.deleted || p.shared) return;
       if (p.example) { adopt(fields); return; }
       const next = Object.assign({}, p, fields, { updated: iso(p.updated) });
       for (const k of Object.keys(next)) if (next[k] === null) delete next[k];
@@ -240,7 +249,7 @@
       setPref('last', p.id);
     }
     doc.on('change', ({ changes, source }) => {
-      if (source === 'remote') return;
+      if (source === 'remote' || (doc.project() && doc.project().shared)) return;
       if (doc.project() && doc.project().example) adopt();
       for (const c of changes) note(c.table, c.after);
     });
@@ -265,6 +274,8 @@
 
     // ---------- the light ----------
     function status() {
+      const shared = doc.project() && doc.project().shared;
+      if (shared) return { level: 'view', text: 'VIEW ONLY', why: 'A shared copy. Nothing you do here is saved or sent.' };
       const s = sync.state, bad = s.refused.reduce((n, r) => n + r.count, 0), more = { waiting: waiting + pending.size, busy: s.busy, saved: s.at };
       const say = (level, text, why) => Object.assign({ level, text, why }, more);
       if (started && !device.ok) return say('issue', 'ISSUES', 'This browser keeps nothing after you close it (a private window?). Save a copy, or sign in, before you leave.');
@@ -363,7 +374,7 @@
     }
 
     const data = {
-      start, on: events.on, status, projects: list, openProject, newProject,
+      start, view, on: events.on, status, projects: list, openProject, newProject,
       openExample: (which) => inTurn(() => load(`example-${which}`, true)),
       examples: () => Object.keys(V.SEEDS).filter((k) => k !== 'blank').map((id) => ({ id, name: V.SEEDS[id].name })),
       rename: (id, name) => { const n = tidyName(name); return n ? change(id, { name: n }) : Promise.resolve(); },
@@ -376,7 +387,7 @@
       prefs: { get: (key) => prefs[key], set: setPref },
       keys: { list: () => [...keys.values()].filter((k) => !k.deleted), save: saveKeys },
       notes: { all: notes },
-      cloud: { sketches: cloud.sketches, sketch: cloud.sketch },
+      cloud,
       exists: (id) => projects.has(id), wasDeleted: (id) => !!(projects.get(id) || {}).deleted,
     };
     data.from17 = V.createOld({ data, device, cloud, old });

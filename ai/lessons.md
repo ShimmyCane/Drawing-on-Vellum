@@ -129,3 +129,16 @@
 ## 2026-12-25 (lessons built)
 - **Proposals are not the student's work.** `app.model()` lays AI proposals on top; anything that grades must replay accepted entries only.
 - **A tap target is the drawn size.** A 1.5" stud is 2 to 4 px on screen; snap generously or draw larger.
+
+## 2026-12-28 (V2 elevation traces, written straight to the database)
+- **Check the bottom line first.** Three trace sheets were written with no `opacity` and no `paper`. The app draws a sheet with no opacity as solid paper, so it hid the base sheet. The fault was in the rows, not the drawing code. Check a new record against what the app's own code writes (`lay` gives 0.35 by default) before showing it.
+- **A lift and a drop reset the sheet to the app's defaults.** Opacity went to 0.35 and the paper became trace on all three. A fix that depends on a lift and drop is not a fix. Test a value survives a reload and a lift.
+- **Writing rows to the database skips the app's checks.** `app.doc.change()` keeps the record shape, the sheet numbers and the stacks valid. Direct SQL worked here only because the shape was copied from a live row. Next time, read one live row of each kind first, and write through the app or a checked script.
+- **A material is a set of values, not a name.** Vellum at 25% see-through is opacity 0.75; mylar at 50% is 0.5. Trace as multiply is not in the app yet: trace paper at partial opacity only approximates it. Say which part is missing, rather than calling it done.
+- **Check a placement against the page.** Mapping the East elevation's levels to sheet inches (36 by 24, v down) and drawing the traces on the A3.2 render showed the placement at once. A tap target or a wrong offset is easier to see on the picture than in the numbers.
+- **Design lessons from the elevation review.** A section's cabinets and fridge sat inside the East elevation, the level dimensions (10', 8'-1 1/4", 8') did not agree with the grade labels, and the roof overlapped the second-floor band. A drawing that mixes a section into an elevation should be split, and its heights checked against the levels before any sketch is laid over it.
+
+## 2026-12-28 (share links)
+- A storage policy that lets a visitor read a file also lets them **list** the folder, so secret file names are no secret. Keep the bucket private and have a function hand out a short signed address.
+- A copy made for someone else outlives the project it came from: deleting a project has to revoke its links.
+- `tests/smoke_sheet_eye.js` fails on the branch without any change of this day; not looked into.

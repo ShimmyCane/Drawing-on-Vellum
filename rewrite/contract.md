@@ -60,7 +60,7 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 - `media.put(blob, { id?, sheet, kind })` → record (inside its own `doc.change`, or pass `tx`), `media.get(id)` → Blob from the device or the bucket, `media.remove(tx, id)`.
 - `prefs.get(key)`, `prefs.set(key, value)`: this device only. `keys.list/save` for shortcut profiles, `notes.all()`.
 - `cloud.sketches()`, `cloud.sketch(id)`: the read-only detail library.
-- Saves to the device within a second of a change, to the database 3 s after a pause and never later than a minute. Pull: rows with `synced_at` after the last seen, less one minute. Push: only changed records, tables in the order of `TABLES`, 500 at a time. A visitor who is not signed in never causes a request.
+- Saves to the device within a second of a change, to the database 3 s after a pause and never later than a minute. Pull: rows with `synced_at` after the last seen, less one minute. Push: only changed records, tables in the order of `TABLES`, 500 at a time. A visitor who is not signed in never causes a request, except for a share link (`#share=`, `data/share.js`): it is opened with `data.view`, which keeps the copy in memory and saves nothing.
 - Its own IndexedDB, `vl.drawing-on-vellum.2`. It reads 1.7.0's (`vl.drawing-on-vellum`) and never writes to it. The session key `vl.session` is shared, so signing in once is enough.
 
 ### `app.board` = `V.createBoard(app)` (B)

@@ -48,6 +48,7 @@
     icon: 'link',
     group: 'file',
     phone: true,
+    when: (app) => !app.doc.project().shared,
     help: 'Shows an address that opens this project. It works for whoever is signed in to the account the project is on.',
     run: (app) => {
       const p = app.doc.project();

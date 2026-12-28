@@ -9,6 +9,11 @@
 - **Made by** four builders with strict file ownership in one folder, a lead and a checker. Contract: `rewrite/contract.md`.
 - **1.7.0 and 2.1.0 do not share new work.** Everything below this section describes 1.7.0 or earlier, unless it is a decision of his.
 
+## Share by link (2026-12-28, he asked for it)
+- Projects → Share project: warning to agree to, link, visits counted, revoke. A visitor's copy is view only and kept in memory.
+- **Database side live** (2026-12-28, on his yes): `004_vl2_shares.sql` applied, function `vl2-share` deployed, checked with a dummy file (opened, revoked, refused). The page has it once PR 7 is merged.
+- Choices made for him: a copy, not the live project; no expiry date; recordings, words and notes left out.
+
 ## 2.2.0 (2026-12-25): wood framing lessons
 - He asked for the research, lesson plans, a schematic, scenarios, agents to build it, and a separate page for the game if wanted; then said to merge. The engine is expected to improve over time.
 - **Built:** `core/wall.js` (parts with roles), `core/wallcheck.js` (framing rules), Lessons panel, 3-D part picking, and `game/`. Plan: `planning/lessons/`. Research: `research/09_wood_framing/`.

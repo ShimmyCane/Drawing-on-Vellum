@@ -31,6 +31,10 @@
 
 **Left in 1.7.0:** rain and sag tests, animation, splats.
 
+## Share by link
+
+Projects → **Share project** makes a link that shows a copy of the project to someone who does not sign in. It asks you to agree that the link is not secure, counts visits, and can be revoked. The copy is as the project was then, without recordings, spoken words or notes, 25 MB at most. Needs `supabase/004_vl2_shares.sql` and the function `supabase/functions/vl2-share` (applied 2026-12-28).
+
 ## The code
 
 About 15,900 lines in 123 files. The rules, records and who gives what: **`rewrite/contract.md`**. The pictures: `rewrite/schematics.md`. What it must do: `rewrite/features/`.
