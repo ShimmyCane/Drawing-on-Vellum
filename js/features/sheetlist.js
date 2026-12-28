@@ -75,7 +75,7 @@
     const away = inArchive(app);
     return away.length ? app.ui.group({ id: 'archive', name: 'Archive', now: String(away.length), kids: away.map((s) => row(app, eye, s, 0, true)) }) : [];
   }
-  const MAKE = ['sheet.new', 'sheet.newplan', 'sheet.newview', 'sheet.foldothers', 'sheet.spread', 'sheet.stagger'];
+  const MAKE = ['sheet.new', 'sheet.newview', 'sheet.spread', 'sheet.savelayout', 'sheet.restorelayout'];
 
   function panel(app, el) {
     const { ui } = app,
@@ -93,7 +93,7 @@
     );
     const paintBar = ui.live(
       bar,
-      () => [app.doc.shown().length > 1, !!app.sheet(), ui.phone()],
+      () => [app.doc.shown().length > 1, !!app.sheet(), ui.phone(), V.layouts.slots(app.doc.project()).filter(Boolean).length],
       () => (ui.phone() ? [] : MAKE.map((id) => ui.press(id)))
     );
     el.append(bar, list, old);

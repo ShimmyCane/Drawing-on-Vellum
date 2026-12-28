@@ -75,6 +75,7 @@
     }
     const p = Object.assign({}, project, { id: o.id, updated: o.updated });
     delete p.example; delete p.archived;
+    if (p.layouts) p.layouts = swap(p.layouts, to);
     return { project: p, records: out, ids };
   }
   V.vellumFile = { write, read, renew, crc };

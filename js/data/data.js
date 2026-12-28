@@ -379,7 +379,7 @@
       openExample: (which) => inTurn(() => load(`example-${which}`, true)),
       examples: () => Object.keys(V.SEEDS).filter((k) => k !== 'blank').map((id) => ({ id, name: V.SEEDS[id].name })),
       rename: (id, name) => { const n = tidyName(name); return n ? change(id, { name: n }) : Promise.resolve(); },
-      archive, remove, readProject, add,
+      archive, remove, readProject, add, keep: change,
       signedIn: cloud.signedIn, signIn, signOut, startOver,
       // Send and fetch now. True when it all went through.
       syncNow: async () => { media.retry(); return cloud.signedIn() ? sync.run(true) : false; },
