@@ -107,6 +107,8 @@
         try { await send(file(path), { method: 'DELETE' }); } catch (err) { if (!/not.?found/i.test(err.message) && err.status !== 404) throw err; }
         return true;
       },
+      // A function in the database, run as the person signed in.
+      call: (name, args) => send(`/rest/v1/rpc/${name}`, post('application/json', JSON.stringify(args))),
       patch: (table, id, fields) => send(`/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,
         { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fields) }),
       // What a share link holds, asked without a session: the function gives an address that lasts a minute.

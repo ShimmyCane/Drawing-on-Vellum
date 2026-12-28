@@ -142,3 +142,6 @@
 - A storage policy that lets a visitor read a file also lets them **list** the folder, so secret file names are no secret. Keep the bucket private and have a function hand out a short signed address.
 - A copy made for someone else outlives the project it came from: deleting a project has to revoke its links.
 - `tests/smoke_sheet_eye.js` fails on the branch without any change of this day; not looked into.
+
+## 2026-12-28 (About a project)
+- A browser gives neither the computer's name nor its own IP address. Let the person name the device, and read the address in the database from the request headers.
