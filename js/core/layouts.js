@@ -14,11 +14,11 @@
   function settle(now, fresh) {
     const old = [...now.values()].filter((s) => !fresh.has(s.id));
     let x = old.length ? Math.min(...old.map((s) => s.x)) : 0;
-    const y = old.length ? Math.max(...old.map((s) => s.y + S.size(s).h)) + GAP : 0;
+    const y = old.length ? Math.max(...old.map((s) => s.y + S.room(s).h)) + GAP : 0;
     for (const s of now.values()) {
       if (!fresh.has(s.id) || (s.liesOn && now.has(s.liesOn))) continue;
       Object.assign(s, { x, y, liesOn: null, opacity: null });
-      x += S.size(s).w + 40;
+      x += S.room(s).w + 40;
     }
     let z = S.topZ([...now.values()]);
     for (const s of now.values()) {

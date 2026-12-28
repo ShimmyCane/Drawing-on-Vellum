@@ -15,7 +15,7 @@
   // ---------- made from a line ------------------------------------------------------------------------------
   function sectionSheet(app, plan, it) {
     const all = app.doc.sheets(), number = V.numbers.next(all.map((s) => s.number)), cut = Object.assign({ line: cutOf(it) }, it.flip && { flip: true });
-    const spot = S.freeSpot(app.doc.shown(), { x: plan.x + S.size(plan).w + 40, y: plan.y }),
+    const spot = S.freeSpot(app.doc.shown(), { x: plan.x + S.room(plan).w + 40, y: plan.y }),
       s = S.make(Object.assign({ id: V.uid('s'), kind: 'section', name: 'Section', number, model: true, cut, z: S.topZ(all) + 1 }, spot));
     s.window = V.views.windowFor(app.model(plan.version).model, s);
     if (plan.version !== undefined) s.version = plan.version;
