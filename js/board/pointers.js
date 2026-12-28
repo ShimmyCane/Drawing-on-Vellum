@@ -138,7 +138,7 @@
           return;
         }
       }
-      if (!h && !slide && e.pointerType === 'pen' && tool && tool.group === 'draw' && !told) {
+      if (!h && !slide && e.pointerType === 'pen' && tool && tool.group === 'draw' && !told && !onBare(p)) {
         told = true;
         app.toast('There is no sheet here to draw on. Press Sheet for a new one.');
       }
@@ -172,6 +172,8 @@
       if (g.kind === 'slide' || g.kind === 'pinch') hands.settle();
       if (!drop && !g.moved && e) tapped(g, e);
     }
+    // Something lying on the bare table that a tap takes: V.feature({ bare(app, [x, y]) -> function | null })
+    const onBare = (p) => V.commands.features().reduce((got, f) => got || (f.bare && f.bare(app, p)), null);
     function tapped(g, e) {
       const { h, tool } = g;
       if (g.kind === 'corner') return;
@@ -195,7 +197,7 @@
         }
       }
       if (!h) {
-        hands.choose(null);
+        (onBare(g.from) || (() => hands.choose(null)))();
         return;
       }
       if (again && V.commands.features().some((f) => f.twice && f.twice(app, h.sheet, g.from))) return;

@@ -8,6 +8,7 @@
     ['maple', 'Maple', '#ecd9b8'],
     ['ivory', 'Ivory', '#f6f0e2'],
     ['none', 'No table', '#eef5f1'],
+    ['desk', 'Drafting table', 'linear-gradient(135deg, #b9793f 0 12%, #93a896 12% 88%, #7d5030 88%)'],
   ];
 
   // ---------- signing in ----------
@@ -150,6 +151,19 @@
     return [
       h('h3', null, 'Table'),
       tables,
+      now === 'desk'
+        ? ui.control({
+            kind: 'choice',
+            id: 'cover',
+            name: 'Table cover',
+            value: ui.pref('cover', 'green'),
+            choices: Object.entries(V.deskTable.COVERS).map(([id, c]) => ({ id, name: c.name })),
+            set: (v) => {
+              ui.keep('cover', v);
+              app.board.redraw();
+            },
+          })
+        : null,
       ui.phone()
         ? null
         : ui.control({
