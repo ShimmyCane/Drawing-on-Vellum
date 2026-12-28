@@ -11,7 +11,7 @@ This repo is public. Treat every commit as published.
 - **Database:** `database.json`, `supabase/003_vl2.sql` (`vl2_` tables). The `vl_` tables belong to 1.7.0, which is not in this repo: read only
 - **Building the model from sheets:** `AI_BUILD.md` ("build my Vellum sheets", or a pasted **Copy for AI** block)
 - **Tests:** `tools/test_all.sh` (`--logic` for the quick ones); browser tests use `tests/page.js`
-- **Scripts:** `tools/bump_version.js <version> <#tint> "what changed"`; `tools/look.js ops.json <dir>` (pictures of a model); `tools/cmu_wall.js` and `tools/stud_wall.js` (walls as operations)
+- **Scripts:** `tools/bump_version.js <version> <#tint> "what changed"`; `tools/look.js ops.json <dir>` (pictures of a model); `tools/cmu_wall.js` and `tools/stud_wall.js` (walls as operations); `tools/make_project.js <pdfs> <sheets.csv> <out.vellum> [name]` (a project from PDFs, one sheet for each page; open it with Open a copy)
 - **What to build next:** ask the owner to press **Usage → Copy for Claude**
 - **Construction:** `research/07_wood_construction`, `research/08_cmu_construction`; the owner's planning in `planning/wood`, `planning/cmu`
 - **Ideas and research:** `ideas/index.html`, `research/README.md`, `rewrite/show_off.md`

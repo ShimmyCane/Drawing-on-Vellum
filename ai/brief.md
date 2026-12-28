@@ -26,6 +26,9 @@
 - Buttons: New sheet, New 3-D view, Spread, Save layout, Restore layout. New plan, Fold the others and Stagger left the panel only; they are still commands.
 - Three slots kept in the project record. Sheets made after a save go in a row under the layout.
 
+## A project from PDFs (2026-12-28, to-do he took)
+- `tools/make_project.js` writes a `.vellum` file, one print sheet for each page, numbered from a list; Open a copy reads it. Tried only on made-up PDFs.
+
 ## 2.2.0 (2026-12-25): wood framing lessons
 - He asked for the research, lesson plans, a schematic, scenarios, agents to build it, and a separate page for the game if wanted; then said to merge. The engine is expected to improve over time.
 - **Built:** `core/wall.js` (parts with roles), `core/wallcheck.js` (framing rules), Lessons panel, 3-D part picking, and `game/`. Plan: `planning/lessons/`. Research: `research/09_wood_framing/`.
