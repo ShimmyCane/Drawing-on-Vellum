@@ -155,3 +155,4 @@
 - **Agents working side by side all write `ai/brief.md`.** Expect a conflict there and keep both sides.
 - **A new SQL file must be named in `tests/page.js`,** or the stand-in database does not know the table.
 - **Built and tested is not tried.** Share link Update has not been run against the live database, and the drafting table has not been tried on an iPad or with a Pencil.
+- **A command's `when` must look at what it was asked to act on.** The eyes passed a sheet id, but Show and Hide checked the sheet in use, so a tap on another sheet's eye did nothing and said nothing. `when(app, arg)` now gets the id too. A test that only used one sheet did not see it.

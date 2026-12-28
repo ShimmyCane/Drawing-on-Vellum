@@ -11,7 +11,8 @@
     if (!s || !!s.hidden === on) return;
     app.doc.change(on ? 'Hide the sheet' : 'Show the sheet', (tx) => tx.patch('sheets', s.id, { hidden: on ? true : null }));
   }
-  const hiddenNow = (app) => !!(app.sheet() || {}).hidden;
+  // The sheet asked for, or else the one in use: an eye acts on its own sheet, whichever is in use.
+  const can = (app, id, hidden) => { const s = target(app, id); return !!s && !!s.hidden === hidden; };
 
   V.command({
     id: 'sheet.hide',
@@ -21,7 +22,7 @@
     group: 'sheet',
     on: ['sheet', 'view'],
     rank: 17,
-    when: (app) => !!app.sheet() && !hiddenNow(app),
+    when: (app, id) => can(app, id, false),
     help: 'Hides what is drawn on this sheet, so the sheets under or over it can be seen. The sheet keeps its place and its name. Show it again with the eye.',
     run: (app, id) => hideOrShow(app, id, true),
   });
@@ -33,7 +34,7 @@
     group: 'sheet',
     on: ['sheet', 'view'],
     rank: 17,
-    when: (app) => !!app.sheet() && hiddenNow(app),
+    when: (app, id) => can(app, id, true),
     help: 'Shows what is drawn on a sheet that was hidden.',
     run: (app, id) => hideOrShow(app, id, false),
   });

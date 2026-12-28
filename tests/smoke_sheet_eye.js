@@ -12,6 +12,15 @@ run('sheet_eye', async ({ open }) => {
   await d.page.locator(`.line:has(button[data-go="${a}"])`, { hasText: 'contents hidden' }).waitFor(); // the list is redrawn a frame later
   await d.page.locator(`.line:has(button[data-go="${a}"]) button.eye`).click();
   assert.ok(!(await sheetOf(d, a)).hidden);
+  // 1b. The eyes work on any sheet, whichever one is in use, or none.
+  for (const inUse of [a, null]) {
+    await d.app((i) => window.vellum.session.set({ sheet: i, items: [] }), inUse);
+    for (const hide of [true, false]) {
+      await d.page.locator(`.line:has(button[data-go="${b}"]) button.eye[aria-pressed="${!hide}"]`).click();
+      assert.strictEqual(!!(await sheetOf(d, b)).hidden, hide, `eye of another sheet, in use: ${inUse}`);
+    }
+    assert.strictEqual(await d.app(() => window.vellum.session.get().sheet), inUse, 'the sheet in use is not changed');
+  }
   // 2. Tap the name on the bar to rename the sheet in use.
   await d.app((i) => window.vellum.session.set({ sheet: i, items: [] }), a);
   await d.page.locator('#picked b.of').first().click();
