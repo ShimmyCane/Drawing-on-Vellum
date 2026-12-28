@@ -150,7 +150,7 @@
 - **"Not in this repo" is not "not available".** The 1.7.0 table was put off more than once because its code is elsewhere. `schematic.md` already said where: the ShimmyCane/Index history. A read-only clone of the last 1.7.0 commit gave the drawings of the tools and the table's measures, ready to port.
 - **Port the look, keep the new behavior.** The new app already had every tool. Only the table, the pictures and the taps were carried over, and each tap runs an existing command, so no tool exists twice.
 - **A change of tool repaints only the upper canvas.** Anything on the table that shows which tool is held must call `app.board.redraw()`.
-- **Measure a failing test on main before blaming the change.** `smoke_sheet_eye` failed 6 of 8 runs with the drafting table and 7 of 8 without it. It is still not fixed and its cause is not known, so a full run can show one failure that says nothing.
+- **The panel redraws a frame after a change.** `smoke_sheet_eye` failed most runs because it read the Sheets list at once; the button was right all along. A browser test must wait for the words, not read them once. Measuring the failure on main first (7 of 8) showed it was not the new work.
 - **Two files are full.** `js/board/pointers.js` (399 lines) and `js/data/data.js` (about 398) are at the 400-line limit. Split before adding to either.
 - **Agents working side by side all write `ai/brief.md`.** Expect a conflict there and keep both sides.
 - **A new SQL file must be named in `tests/page.js`,** or the stand-in database does not know the table.
