@@ -290,3 +290,11 @@ a.btn { text-decoration: none; }
 }
 #strip .tool { position: relative; }
 #strip .tool[data-count]:not([data-count=""])::after { content: attr(data-count); position: absolute; top: 2px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--danger); color: #fff; font: 600 12px/20px var(--words); text-align: center; }
+
+/* Saved layouts: three slots, each with a map of the sheets. */
+.slots { display: flex; flex-wrap: wrap; gap: 12px; }
+.slot { display: flex; flex-direction: column; gap: 4px; width: 180px; padding: 10px; text-align: left; border: 2px solid var(--hair); border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+.slot small { color: var(--soft); font-size: 13px; }
+.slot .snip { position: relative; display: block; width: 100%; max-height: 160px; }
+.slot .snip.none { aspect-ratio: 3 / 2; border: 1px dashed var(--hair); }
+.slot .snip i { position: absolute; box-sizing: border-box; overflow: hidden; border: 1px solid var(--ink); background: var(--hair); font: 10px/1.2 system-ui, sans-serif; }

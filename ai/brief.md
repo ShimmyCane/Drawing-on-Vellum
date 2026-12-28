@@ -22,6 +22,10 @@
 ## Small to-dos (2026-12-28, he said take them)
 - AI panel is last on the strip and says it is a placeholder. Lessons opens from Settings, not from the strip.
 
+## Sheets panel (2026-12-28, to-do he took)
+- Buttons: New sheet, New 3-D view, Spread, Save layout, Restore layout. New plan, Fold the others and Stagger left the panel only; they are still commands.
+- Three slots kept in the project record. Sheets made after a save go in a row under the layout.
+
 ## 2.2.0 (2026-12-25): wood framing lessons
 - He asked for the research, lesson plans, a schematic, scenarios, agents to build it, and a separate page for the game if wanted; then said to merge. The engine is expected to improve over time.
 - **Built:** `core/wall.js` (parts with roles), `core/wallcheck.js` (framing rules), Lessons panel, 3-D part picking, and `game/`. Plan: `planning/lessons/`. Research: `research/09_wood_framing/`.

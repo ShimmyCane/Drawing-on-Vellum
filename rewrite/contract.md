@@ -19,6 +19,8 @@ For everyone building it. Read this, then `js/core/*.js` and `js/state/*.js` in 
 ## Records (see `core/records.js`)
 Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down**. Model: x right on the plan, y up the plan, z up.
 
+**Project:** may hold `layouts`, three saved layouts or nulls (`core/layouts.js`), kept by `app.data.keep(id, fields)`.
+
 **Sheet:** `{ id, project, number, name, kind, x, y, w, h, z, window: { u0, v0, w, h } }` and, when used:
 
 | Field | What |
