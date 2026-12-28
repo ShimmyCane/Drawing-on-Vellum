@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.10 | 2026-12-28 | `#eef4f7` | Lessons, and a fix to the sheet eye test (#14) |
 | 2.2.9 | 2026-12-28 | `#edf3f7` | The old drafting table, as a choice of table (#13) |
 | 2.2.8 | 2026-12-28 | `#edf5f2` | Share links: Update the copy behind a link; accounts plan (#12) |
 | 2.2.7 | 2026-12-28 | `#ecf5f2` | Folded sheets keep their room, favorites on the sheet bar, a project from PDFs (#11) |
