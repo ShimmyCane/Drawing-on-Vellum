@@ -29,7 +29,7 @@
   function buttons() {
     const items = mode().tray ? mode().tray(s) : [], over = mode().done(s);
     const tool = ([id, name]) => h('button', { class: 'btn', type: 'button', 'data-tool': id, 'aria-pressed': String(s.tool === id),
-      onclick: () => { s.tool = id; paint(); } }, name);
+      onclick: () => { if (mode().choose) return act(() => mode().choose(s, id)); s.tool = id; paint(); } }, name);
     let step = h('button', { class: 'btn', id: 'hint', type: 'button', onclick: () => act(() => mode().hint(s)) }, 'Hint');
     if (over) step = s.round + 1 < mode().rounds(s) ? h('button', { class: 'btn go', id: 'next', type: 'button', onclick: nextRound }, 'Next') : null;
     return h('div', { class: 'tray', role: 'group', 'aria-label': 'Pieces and help' }, ...items.map(tool),

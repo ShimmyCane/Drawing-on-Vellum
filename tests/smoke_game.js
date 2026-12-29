@@ -76,7 +76,29 @@ run('game', async ({ open, shot }) => {
       if (i < 2) await d.page.click('#next');
     }
   }
-  const PLAY = { names, window: build, door: build, wide: build, find, fix };
+  // Each fault is tapped where it is, given its reason, and the wall is judged; then the question.
+  async function check(d) {
+    const rounds = [[['jack-left', 'short']], [['header', 'height'], ['cripple-bottom-2', 'off']],
+      [['king-left', 'short'], ['jack-right', 'missing'], ['sill', 'height']], []];
+    const before = await misses(d);
+    await d.page.click('[data-tool="accept"]');
+    assert.strictEqual(await misses(d), before + 1, 'a faulty wall was accepted');
+    for (const [i, faults] of rounds.entries()) {
+      for (const [id, reason] of faults) {
+        if (reason === 'missing') {
+          const t = await middle(d, (s) => window.VL.wall.layout(s.wall).find((p) => p.id === 'w-jack-right'));
+          await tap(d, t.u, 40);
+        } else await tapDrawn(d, `w-${id}`);
+        await d.page.click(`[data-tool="${reason}"]`);
+        assert.match(await d.page.textContent('#said'), /Found it/, `wall ${i + 1} ${id}`);
+      }
+      await d.page.click(`[data-tool="${faults.length ? 'back' : 'accept'}"]`);
+      assert.ok(await g(d, () => window.VL.game.state().solved), `verdict ${i + 1}: ${await d.page.textContent('#said')}`);
+      await d.page.click('#next');
+    }
+    await d.page.click('[data-tool="load"]');
+  }
+  const PLAY = { names, window: build, door: build, wide: build, find, fix, check };
 
   for (const size of ['pc', 'ipad', 'phone']) {
     const d = await make(size);
@@ -91,15 +113,15 @@ run('game', async ({ open, shot }) => {
       if (id === 'door') { await d.page.click('#hint'); await shot(d, `${size}_door_hint`); }
       await play(d);
       await d.page.waitForSelector('#result:not([hidden])');
-      assert.match(await stars(d), id === 'window' ? /^2 of 3/ : /^3 of 3/, `${size} ${id}`);
+      assert.match(await stars(d), id === 'window' || id === 'check' ? /^[23] of 3/ : /^3 of 3/, `${size} ${id}`);
       await shot(d, `${size}_${id}_done`);
       await d.page.click('#look');
     }
-    assert.strictEqual(await g(d, () => Object.keys(JSON.parse(localStorage.getItem('vl2.game.progress'))).length), 6);
+    assert.strictEqual(await g(d, () => Object.keys(JSON.parse(localStorage.getItem('vl2.game.progress'))).length), 7);
     assert.strictEqual(await g(d, () => Object.keys(localStorage).filter((k) => !k.startsWith('vl2.')).length), 0);
     await reference(d, size);
     await d.page.click('#home-link');
-    assert.match(await d.page.textContent('#stars'), /17 of 18/);
+    assert.match(await d.page.textContent('#stars'), /(19|20) of 21/);
     await d.done();
   }
 
