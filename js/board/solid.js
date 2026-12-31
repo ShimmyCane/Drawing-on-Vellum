@@ -224,7 +224,7 @@
     return got ? got.object.userData.id : null;
   }
 
-  // render({ parts, marked, cut, key, camera, w, h, through }) -> a canvas, good until the next call. The same key means
+  // render({ parts, marked, cut, key, camera or shot, w, h, through }) -> a canvas, good until the next call. The same key means
   // the same parts, so nothing is built again. null: not ready, see state(). o.changed(): it is ready now, or came back.
   V.createSolid = function (o) {
     let renderer = null,
@@ -265,6 +265,30 @@
           o.changed();
         });
     }
+    // A shot (core/camera.js): a camera standing in the model, held level, so upright lines stay upright. A higher or lower
+    // aim slides the picture (lens shift) and never tilts it. updateProjectionMatrix takes the shift off again.
+    function stand(shot) {
+      const f = V.camshot.frame(V.camshot.kept(shot), camera.aspect),
+        scene = (p) => [p[0], p[2], -p[1]];
+      camera.fov = f.fovY;
+      camera.near = 2; // inches: close enough to stand in a room
+      camera.far = 60000;
+      camera.updateProjectionMatrix();
+      camera.projectionMatrix.elements[9] = f.shift;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); // for pick
+      camera.position.set(...scene(f.eye));
+      camera.lookAt(...scene(f.level));
+    }
+    // The camera that goes round the model, looking at its middle.
+    function circle(view) {
+      const cam = V.orbit.whole(view, at.span);
+      camera.fov = V.orbit.FOV;
+      camera.near = Math.max(0.1, cam.radius / 400);
+      camera.far = cam.radius * 20 + at.span * 10;
+      camera.updateProjectionMatrix();
+      camera.position.set(...V.orbit.eye(cam, at.at));
+      camera.lookAt(at.at[0] + cam.pan[0], at.at[1] + cam.pan[1], at.at[2] + cam.pan[2]);
+    }
     // Builds what is asked for and puts the camera where it is looked at from.
     function aim(spec) {
       const T = root.THREE;
@@ -273,17 +297,13 @@
         at = V.orbit.middle(spec.parts);
         made = spec.key;
       }
-      const cam = V.orbit.whole(spec.camera, at.span),
-        w = Math.max(1, Math.round(spec.w)),
+      const w = Math.max(1, Math.round(spec.w)),
         h = Math.max(1, Math.round(spec.h));
       w3.scene.background = spec.through ? null : new T.Color(COLOR.paper);
       w3.floor.visible = !spec.through;
       camera.aspect = w / h;
-      camera.near = Math.max(0.1, cam.radius / 400);
-      camera.far = cam.radius * 20 + at.span * 10;
-      camera.updateProjectionMatrix();
-      camera.position.set(...V.orbit.eye(cam, at.at));
-      camera.lookAt(at.at[0] + cam.pan[0], at.at[1] + cam.pan[1], at.at[2] + cam.pan[2]);
+      if (spec.shot && V.camshot) stand(spec.shot); // the game page has no shots
+      else circle(spec.camera);
     }
     function render(spec) {
       if (state !== 'ready') {

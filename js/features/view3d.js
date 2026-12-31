@@ -70,6 +70,7 @@
 
   const is = (app) => !!viewOf(app),
     free = (app) => is(app) && !viewOf(app).locked,
+    round = (app) => free(app) && !viewOf(app).shot, // a shot view stands where its camera is: no angles, no whole model
     textured = (app) => is(app) && V.skins.has(app.model(viewOf(app).version).model.parts);
   const angles = (app) => [
     {
@@ -125,7 +126,7 @@
       'turn',
       'Turns the view to look from the front, a side, the top or a corner. You can also drag the view to turn it.',
       undefined,
-      { rank: 4, short: 'Angle', when: free, options: angles },
+      { rank: 4, short: 'Angle', when: round, options: angles },
     ],
     [
       'reset',
@@ -133,7 +134,7 @@
       'fit',
       'Brings the whole model back to the middle of the view.',
       (app) => patch(app, 'Whole model', { camera: null }, { undo: false }),
-      { rank: 5, short: 'Whole', phone: true, when: (app) => free(app) && !!viewOf(app).camera },
+      { rank: 5, short: 'Whole', phone: true, when: (app) => round(app) && !!viewOf(app).camera },
     ],
     [
       'textures',
