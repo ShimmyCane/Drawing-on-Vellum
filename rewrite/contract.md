@@ -39,6 +39,8 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 | `wear` | `{ rubbed, moved, ghosts: [[[u, v]...]] }` |
 | `scaled` (percent), `note`, `definedBy` | As named |
 
+**Camera angle:** a sheet of kind `view` may have `shot: { eye: [x, y, z], aim: [x, y, z], lens, from }`: model inches, `lens` in mm on a 36 mm wide picture (12 to 85), `from` the plan sheet it was placed on. The view looks from `eye` toward `aim` and stays level, so upright lines stay upright; a higher or lower aim slides the picture. All the maths is `V.camshot` (`core/camera.js`). `features/camera.js` adds it (**Add camera** on a plan, or on a sheet not defined yet, where u is x and v is -y) and shows both dots on plans and elevations, to drag.
+
 **Item:** `{ id, sheet, kind, z, ... }`. Kinds: `ink` (`straight`: corners are kept), `picture` (in `core/items.js`); `line {a,b}`, `poly {pts,closed}`, `rect {at,w,h,angle}`, `circle {c,r}`, `arc {c,r,from,to}`, `text {at,text,h,width,align,leader:[[u,v]...],bold,caps}` (h is the height of a capital, `caps` shows it in capitals), `dim {mode:'ortho'|'aligned'|'angular',orient,a,b,at,vertex,h}`, `hatch {pts,pattern,angle,spacing,weight,bare}`, `measure {a,b}`, `cutline {a,b,flip,section}` (in `core/drafting.js`). `back: true` marks shading on the back. `leader` runs from the tip to the words.
 
 **Media:** `{ id, sheet, kind: 'picture'|'page'|'recording', mime, path, sent }`, the file under `id` on the device and at `path` in the bucket. A print page has three: `<page>-t` (320 px), `<page>-s` (1200), `<page>` (up to 4500). `shared: true`: the file belongs to 1.7.0 too, so it is never deleted.

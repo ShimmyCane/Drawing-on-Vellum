@@ -109,16 +109,29 @@
       b.spin = { id: s.id, camera };
       b.stale();
     };
+    // A shot view stands in the model: a drag looks round, the picture following the finger, and zooming walks.
+    const standing = (s) => !!s.shot && !!V.camshot;
+    function look(s, dx, dy, inches) {
+      const C = V.camshot,
+        shot = C.kept(b.spin && b.spin.id === s.id ? b.spin.camera : s.shot),
+        k = 36 / (shot.lens * (b.frame(s).body.w || 1)), // radians for each pixel, at the middle of the picture
+        turned = C.turn(shot, dx * k, dy * k * C.away(shot));
+      spin(s, inches ? C.walk(turned, inches) : turned);
+    }
+    const STRIDE = 200; // inches walked for a zoom of e times: a step of a mouse wheel is about 30
     const orbit = {
       one(s, how, dx, dy) {
+        if (standing(s)) return how === 'zoom' ? look(s, 0, 0, -dy * 0.008 * STRIDE) : look(s, dx, dy);
         const c = cameraOf(s),
           O = V.orbit;
         spin(s, how === 'slide' ? O.slide(c, dx, dy, b.frame(s).body.h) : how === 'zoom' ? O.zoom(c, Math.exp(-dy * 0.008)) : O.turn(c, dx, dy));
       },
       two(s, a, z) {
+        if (standing(s)) return look(s, z.c[0] - a.c[0], z.c[1] - a.c[1], Math.log(z.d / a.d) * STRIDE);
         spin(s, V.orbit.slide(V.orbit.zoom(cameraOf(s), z.d / a.d), z.c[0] - a.c[0], z.c[1] - a.c[1], b.frame(s).body.h));
       },
       zoom(s, k) {
+        if (standing(s)) return look(s, 0, 0, Math.log(k) * STRIDE);
         spin(s, V.orbit.zoom(cameraOf(s), k));
       },
       later(s) {
@@ -130,7 +143,8 @@
         if (!b.spin) return;
         const { camera } = b.spin;
         b.spin = null;
-        if (doc.sheet(s.id)) doc.change('Turn the view', (tx) => tx.patch('sheets', s.id, { camera: V.orbit.kept(camera) }), { undo: false });
+        const fields = standing(s) ? { shot: V.camshot.kept(camera) } : { camera: V.orbit.kept(camera) };
+        if (doc.sheet(s.id)) doc.change('Turn the view', (tx) => tx.patch('sheets', s.id, fields), { undo: false });
         b.stale();
       },
     };

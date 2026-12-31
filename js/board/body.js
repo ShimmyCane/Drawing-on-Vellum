@@ -38,6 +38,7 @@
         cut,
         key: `${nameOf(now.model)}|${parts.red()}|${cut}|${picksKey()}|${!!s.skins}`,
         camera: camera || s.camera,
+        shot: s.shot ? camera || s.shot : null, // a shot view: what a gesture holds is a shot too
         w: width,
         h: (width * s.h) / s.w,
         through: (s.opacity || 1) < 0.99,
@@ -60,7 +61,7 @@
         step = o.turning ? Math.min(px, 1400) : [320, 800].find((n) => n >= px * 0.9) || Math.min(Math.ceil(px), 2600),
         q = spec(s, step, o.turning);
       if (o.turning) return solid.render(q);
-      const key = `${frameOf(s, o)}|${step}|${q.key}|${JSON.stringify(s.camera || 0)}|${s.w / s.h}|${q.through}`,
+      const key = `${frameOf(s, o)}|${step}|${q.key}|${JSON.stringify(q.shot || s.camera || 0)}|${s.w / s.h}|${q.through}`,
         had = stills.get(s.id);
       if (had && had.key === key) {
         had.seen = o.seen || 0;
@@ -169,7 +170,7 @@
       c.restore();
     }
     // o: { box, win, px, dpr, level: 'card' | 'preview' | 'live', images, hide, missing, bare: no paper, behind: seen from
-    //      the back, sight: the part of the window that shows, content: { items, model } from elsewhere, turning: a camera }
+    //      the back, sight: the part of the window that shows, content: { items, model } from elsewhere, turning: a camera or shot }
     function paint(c, s, more) {
       const o = Object.assign({ win: s.window, dpr: 1, level: 'live', images }, more);
       o.px = o.win ? o.win.w / o.box.w : 1;
@@ -205,7 +206,7 @@
     function look(s) {
       if (!looks.has(s))
         looks.set(s, JSON.stringify([s.w, s.h, s.window, s.kind, s.paper, s.grid, s.cut, s.opacity, s.wear, s.copyOf, !!s.liesOn, s.lenses, s.link, s.version, !!s.hidden,
-          !!s.skins]));
+          !!s.skins, s.shot]));
       return looks.get(s);
     }
     function depends(s) {

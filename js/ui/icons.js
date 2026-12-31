@@ -131,6 +131,10 @@
     // files
     picture: 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5' + O(15.5, 8.5, 1.2),
     camera: 'M3 7h4l2-3h6l2 3h4v13H3z' + O(12, 13, 4),
+    'camera-add': 'M3 8h11v11H3zM14 12l6-3v9l-6-3M18 3v5M15.5 5.5h5',
+    'camera-lens': O(12, 12, 9) + O(12, 12, 4) + 'M12 3v3M12 18v3',
+    'camera-eye': 'M2 9c3-5 11-5 14 0c-3 5-11 5-14 0' + O(9, 9, 1.5) + 'M20 4v16M17.5 6.5L20 4l2.5 2.5M17.5 17.5L20 20l2.5-2.5M2 20h12',
+    'camera-target': O(9, 11, 6) + DOT(9, 11) + 'M20 4v16M17.5 6.5L20 4l2.5 2.5M17.5 17.5L20 20l2.5-2.5',
     underlay: 'M3 13h13v8H3zM8 13V3h13v13h-5M11 7h7',
     file: SHEET,
     folder: 'M3 5h6l2 3h10v12H3z',

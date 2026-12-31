@@ -9,6 +9,9 @@
 - **Made by** four builders with strict file ownership in one folder, a lead and a checker. Contract: `rewrite/contract.md`.
 - **1.7.0 and 2.1.0 do not share new work.** Everything below this section describes 1.7.0 or earlier, unless it is a decision of his.
 
+## Camera angles (2026-12-31, he asked for it)
+- **Add camera** on a plan makes a linked 3-D view (`sheet.shot`): eye and target dots drag on the plan and elevations, Lens, Eye height and Target height on the view; upright lines stay upright. Code: `features/camera.js`, `core/camera.js`. Not tried on a real iPad.
+
 ## Textures in the 3-D view (2026-12-31, he asked for it)
 - He did not want a separate page: textures belong in the app's 3-D view, off until switched on. Black stripes on white, carried over windows; only the ceiling rope lights have colour, and they move.
 - **Built:** `board/skins.js`, **Textures** on a 3-D view (`sheet.skins`), part fields `skin` and `light` (`AI_BUILD.md`). No database change. DXF and GLB files do not carry textures.
