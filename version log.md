@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.12 | 2026-12-31 | `#eef5f5` | Textures, rope lights and ceiling blades in the 3-D views (#16) |
 | 2.2.11 | 2026-12-28 | `#eef5f4` | Sheet eyes work on any sheet, not only the one in use (#15) |
 | 2.2.10 | 2026-12-28 | `#eef4f7` | Lessons, and a fix to the sheet eye test (#14) |
 | 2.2.9 | 2026-12-28 | `#edf3f7` | The old drafting table, as a choice of table (#13) |
