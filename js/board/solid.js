@@ -134,7 +134,7 @@
     return lines;
   }
   // spec: { parts, marked: the ids that are proposals, with red edges, red: fill them red too, cut: height or undefined,
-  //         picked: a part id, hidden: ids not to show }
+  //         picked: a part id, hidden: ids not to show, skins: textures and lights on (board/skins.js) }
   function build(T, holder, spec) {
     for (const m of holder.children.slice()) {
       holder.remove(m);
@@ -169,6 +169,9 @@
       });
       m.userData.id = part.id; // what a tap can find (pick)
       holder.add(m);
+      // Textures and lights. A picked part, or a proposal filled red, keeps its plain colour.
+      const extra = spec.skins && V.skins && !picked && !red ? V.skins.dress(T, part, m, cut) : null;
+      if (extra) holder.add(...extra, ...(extra.length ? [] : [m]));
       // The inside, seen through the cut, flat and dark: the solid looks filled.
       if (cut && !glass)
         add(
@@ -176,7 +179,7 @@
           new T.MeshBasicMaterial({ color: new T.Color(colour).multiplyScalar(0.45), side: T.BackSide, clippingPlanes: cut }),
           m,
         );
-      if (part.shape !== 'ball' && part.shape !== 'ring') {
+      if (part.shape !== 'ball' && part.shape !== 'ring' && !(extra && !marked)) { // a textured wall shows no seams
         const lines = edges(T, m.geometry, marked, picked, cut);
         lines.position.copy(m.position);
         lines.quaternion.copy(m.quaternion);
@@ -271,6 +274,7 @@
         h = Math.max(1, Math.round(spec.h));
       if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w, h, false);
       aim(spec);
+      if (V.skins) V.skins.tick(w3.holder, spec.time || 0); // the game page has no textures
       renderer.render(w3.scene, camera);
       return renderer.domElement;
     }

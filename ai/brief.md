@@ -9,8 +9,10 @@
 - **Made by** four builders with strict file ownership in one folder, a lead and a checker. Contract: `rewrite/contract.md`.
 - **1.7.0 and 2.1.0 do not share new work.** Everything below this section describes 1.7.0 or earlier, unless it is a decision of his.
 
-## Textured walls (2026-12-31)
-- He asked for wall textures with a model. The app's parts have flat colours only, so textures went in a separate page outside the repo; the massing went into the app as a proposal. Textures in the app: not asked for, would be a new feature.
+## Textures in the 3-D view (2026-12-31, he asked for it)
+- He did not want a separate page: textures belong in the app's 3-D view, off until switched on. Black stripes on white, carried over windows; only the ceiling rope lights have colour, and they move.
+- **Built:** `board/skins.js`, **Textures** on a 3-D view (`sheet.skins`), part fields `skin` and `light` (`AI_BUILD.md`). No database change. DXF and GLB files do not carry textures.
+- Open: how his own lines should read over the stripes (they are faint at a distance).
 
 ## Share by link (2026-12-28, he asked for it)
 - Projects → Share project: warning to agree to, link, visits counted, revoke. A visitor's copy is view only and kept in memory.

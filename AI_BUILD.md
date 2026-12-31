@@ -77,6 +77,8 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 | `cone` (roof, funnel) | `center` of its base, `d`, `h`, `sides` (4 makes a pyramid) |
 | `ball` | `center`, `d` |
 
+**Textures and lights**, shown only when a 3-D view has **Textures** on. A box may have `"skin": {"axis": "x" or "y" (the way its broad face looks), "out": 1 or -1 (the side of the room), "seeds": [[x, y, z, petals]], "lines": [[[x, y, z]]]}`: black stripes that grow from each seed (at most 16) and carry on across pieces with the same seeds, over glass too; `lines` are drawn on top, so give them to one piece of a wall only. A rod may have `"light": "rgb"`: a rope light whose colours move.
+
 Also `{"op": "modify", "id", "set": {fields}}` and `{"op": "delete", "id"}`.
 
 Colours: `wood`, `darkwood`, `metal`, `black`, `red`, `green`, `blue`, `yellow`, `white`, `glass`. Lengths are inches; x is width, y depth (front to back), z up. New ids are unused. On each operation add `"sheet"` (the number) and `"strokes": [ids]` (the `stroke` values it came from), so the page fades what you built.

@@ -50,3 +50,11 @@ Feature: One model behind every view
     Then this sheet shows it as it is now, and says where it is from
     When I press "Bind"
     Then it becomes a copy here, and no longer changes with the other
+
+  Scenario: Textures and ceiling lights are switched on in a view
+    Given a model with a patterned wall, a glass pane and a rope light
+    When I press Textures on the 3-D view
+    Then black stripes show on the wall and carry on over the glass
+    And the colours of the rope light move
+    When I press Textures again
+    Then the plain model shows and nothing moves

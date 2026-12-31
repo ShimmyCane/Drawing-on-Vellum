@@ -43,7 +43,7 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 
 **Media:** `{ id, sheet, kind: 'picture'|'page'|'recording', mime, path, sent }`, the file under `id` on the device and at `path` in the bucket. A print page has three: `<page>-t` (320 px), `<page>-s` (1200), `<page>` (up to 4500). `shared: true`: the file belongs to 1.7.0 too, so it is never deleted.
 
-**Words:** `{ id, sheet, text, at (ms), take, items: [ids], from, to }`. **Ops:** as in `core/model.js`, with `sheet` for `sheet_id`.
+**Words:** `{ id, sheet, text, at (ms), take, items: [ids], from, to }`. **Ops:** as in `core/model.js`, with `sheet` for `sheet_id`. A part may also have `skin` (wall stripes) or `light` (a rope light), shown by `board/skins.js` when the view sheet has `skins: true`.
 
 ## Who builds what
 

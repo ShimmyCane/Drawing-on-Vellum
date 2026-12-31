@@ -28,25 +28,39 @@
         cut = s.cut && Number.isFinite(s.cut.at) ? s.cut.at : undefined;
       const { picked, hidden } = parts.picks();
       return {
+        skins: !!s.skins,
+        time: s.skins ? performance.now() / 1000 : 0,
         picked,
         hidden,
         parts: now.model.parts,
         marked: markedIn(now),
         red: parts.red() === 'fill',
         cut,
-        key: `${nameOf(now.model)}|${parts.red()}|${cut}|${picksKey()}`,
+        key: `${nameOf(now.model)}|${parts.red()}|${cut}|${picksKey()}|${!!s.skins}`,
         camera: camera || s.camera,
         w: width,
         h: (width * s.h) / s.w,
         through: (s.opacity || 1) < 0.99,
       };
     }
+    // Rope lights move: while a view shows them, it is painted again ten times a second.
+    const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
+    let next = null;
+    function frameOf(s, o) {
+      if (!s.skins || o.level !== 'live' || o.content || o.moving || calm.matches || !V.skins.moves(modelOf(s).model.parts)) return 0;
+      if (!next)
+        next = setTimeout(() => {
+          next = null;
+          app.board.redraw();
+        }, 100);
+      return Math.floor(performance.now() / 100);
+    }
     function still(s, o) {
       const px = o.box.w * o.dpr,
         step = o.turning ? Math.min(px, 1400) : [320, 800].find((n) => n >= px * 0.9) || Math.min(Math.ceil(px), 2600),
         q = spec(s, step, o.turning);
       if (o.turning) return solid.render(q);
-      const key = `${step}|${q.key}|${JSON.stringify(s.camera || 0)}|${s.w / s.h}|${q.through}`,
+      const key = `${frameOf(s, o)}|${step}|${q.key}|${JSON.stringify(s.camera || 0)}|${s.w / s.h}|${q.through}`,
         had = stills.get(s.id);
       if (had && had.key === key) {
         had.seen = o.seen || 0;
@@ -190,7 +204,8 @@
     const looks = new WeakMap();
     function look(s) {
       if (!looks.has(s))
-        looks.set(s, JSON.stringify([s.w, s.h, s.window, s.kind, s.paper, s.grid, s.cut, s.opacity, s.wear, s.copyOf, !!s.liesOn, s.lenses, s.link, s.version, !!s.hidden]));
+        looks.set(s, JSON.stringify([s.w, s.h, s.window, s.kind, s.paper, s.grid, s.cut, s.opacity, s.wear, s.copyOf, !!s.liesOn, s.lenses, s.link, s.version, !!s.hidden,
+          !!s.skins]));
       return looks.get(s);
     }
     function depends(s) {
