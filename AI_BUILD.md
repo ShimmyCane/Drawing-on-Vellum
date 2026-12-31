@@ -77,6 +77,8 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 | `cone` (roof, funnel) | `center` of its base, `d`, `h`, `sides` (4 makes a pyramid) |
 | `ball` | `center`, `d` |
 
+**Blades:** a box may have `"wave": {"rise", "period", "shift"}`: its lower edge climbs and falls along its length (size x), as a ceiling blade does. One blade is one part.
+
 **Textures and lights**, shown only when a 3-D view has **Textures** on. A box may have `"skin": {"axis": "x" or "y" (the way its broad face looks), "out": 1 or -1 (the side of the room), "seeds": [[x, y, z, petals]], "lines": [[[x, y, z]]]}`: black stripes that grow from each seed (at most 16) and carry on across pieces with the same seeds, over glass too; `lines` are drawn on top, so give them to one piece of a wall only. `"style": "star"` makes the stripes straight-edged jagged stars (petals is then the number of points), `"every"` is inches from stripe to stripe, and `"wash": true` with `"top"` (the wall's height) lets the rope lights colour the wall. A rod may have `"light": "rgb"`: a rope light whose colours move.
 
 Also `{"op": "modify", "id", "set": {fields}}` and `{"op": "delete", "id"}`.

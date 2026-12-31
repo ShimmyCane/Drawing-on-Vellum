@@ -159,3 +159,4 @@
 
 ## 2026-12-31 (a model from a plan and two elevations)
 - **Long elevations may be drawn turned, laid over the plan with the floor toward the room.** Check by lining an opening up with the same thing on the plan before building.
+- **Many thin repeated parts (ceiling blades) want one part each.** A box with `wave` draws a whole bent blade; 130 slats made of short boxes would have been over a thousand rows.

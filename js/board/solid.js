@@ -48,6 +48,27 @@
     }));
   }
 
+  // A blade's sides, as triangles facing out (core/views.js says where it bends).
+  function bladeShape(T, part) {
+    const [, thick, deep] = part.size.map((k) => k / 2),
+      runs = V.views.runs(part),
+      points = [];
+    const quad = (...q) => [0, 1, 2, 0, 2, 3].forEach((k) => points.push(...q[k]));
+    runs.forEach(([x0, x1, a, b], i) => {
+      const y = thick;
+      quad([x0, -y, a], [x1, -y, b], [x1, -y, deep], [x0, -y, deep]);
+      quad([x1, y, b], [x0, y, a], [x0, y, deep], [x1, y, deep]);
+      quad([x0, -y, deep], [x1, -y, deep], [x1, y, deep], [x0, y, deep]);
+      quad([x0, y, a], [x1, y, b], [x1, -y, b], [x0, -y, a]);
+      if (!i) quad([x0, y, a], [x0, -y, a], [x0, -y, deep], [x0, y, deep]);
+      if (i === runs.length - 1) quad([x1, -y, b], [x1, y, b], [x1, y, deep], [x1, -y, deep]);
+    });
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
   // One part's shape in model inches, z up. rough: fewer faces, for files.
   function mesh(part, rough) {
     const T = root.THREE,
@@ -61,7 +82,7 @@
       return m;
     }
     const make = {
-      box: () => new T.BoxGeometry(...part.size),
+      box: () => (part.wave ? bladeShape(T, part) : new T.BoxGeometry(...part.size)),
       disc: () => new T.CylinderGeometry(part.d / 2, part.d / 2, part.t, n(40, 32)),
       ring: () => new T.TorusGeometry(part.d / 2 - part.t / 2, part.t / 2, n(12, 8), n(48, 24)),
       cone: () => new T.ConeGeometry(part.d / 2, part.h, part.sides || 24),

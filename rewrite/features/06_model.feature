@@ -58,3 +58,8 @@ Feature: One model behind every view
     And the colours of the rope light move
     When I press Textures again
     Then the plain model shows and nothing moves
+
+  Scenario: A ceiling blade with peaks and valleys
+    Given a board with a wave
+    Then the 3-D view shows its lower edge climbing and falling
+    And a section along it shows the same peaks and valleys

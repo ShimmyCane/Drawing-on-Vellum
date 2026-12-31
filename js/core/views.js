@@ -144,8 +144,10 @@
   }
   const area = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
 
-  function outline(f, part) {
-    const p = points(part);
+  // A blade is drawn run by run, so its peaks and valleys show.
+  const outlines = (f, part) =>
+    part.wave && part.shape === 'box' ? blade(part).map((outer) => outline(f, part, { outer })) : [outline(f, part, points(part))];
+  function outline(f, part, p) {
     const out = { id: part.id, color: part.color, pts: hull(p.outer.map((q) => toSheet(f, q))), near: Math.max(...p.outer.map((q) => dot(q, f.toward))) };
     if (p.inner) {
       const hole = hull(p.inner.map((q) => toSheet(f, q)));
@@ -154,8 +156,30 @@
     return out;
   }
 
-  // Every part is convex but a ring, which is taken as short convex pieces.
+  // A board with wave: { rise, period, shift } is a blade: its lower edge climbs and falls by rise, once each period, along
+  // its length (size x). It is taken as convex pieces, one for each straight run; each is [x0, x1, low0, low1] in the board.
+  function runs(part) {
+    const [long, , deep] = part.size,
+      { rise, period, shift = 0 } = part.wave,
+      low = (x) => -deep / 2 + rise * Math.abs(((((x + shift) / period) % 1) + 1) % 1 * 2 - 1),
+      at = [-long / 2];
+    for (let k = Math.floor((shift - long / 2) / (period / 2)) + 1; (k * period) / 2 - shift < long / 2 - 1e-6; k++)
+      if ((k * period) / 2 - shift > at[at.length - 1] + 1e-6) at.push((k * period) / 2 - shift);
+    at.push(long / 2);
+    return at.slice(1).map((x1, i) => [at[i], x1, low(at[i]), low(x1)]);
+  }
+  function blade(part) {
+    const [, thick, deep] = part.size.map((k) => k / 2);
+    return runs(part).map(([x0, x1, a, b]) =>
+      [[x0, a], [x1, b], [x0, deep], [x1, deep]].flatMap(([x, z]) =>
+        [-thick, thick].map((y) => rotate([x, y, z], part.turn || [0, 0, 0]).map((k, i) => k + part.center[i])),
+      ),
+    );
+  }
+
+  // Every part is convex but a ring and a blade, which are taken as convex pieces.
   function pieces(part) {
+    if (part.wave && part.shape === 'box') return blade(part);
     if (part.shape !== 'ring') return [points(part).outer];
     const n = 32, a = AXIS[part.axis];
     const rings = [-part.t / 2, part.t / 2].flatMap((k) => [part.d / 2, part.d / 2 - part.t].map((r) => circle(move(part.center, a, k), a, r, n)));
@@ -179,7 +203,7 @@
   function shapes(model, sheet) {
     const f = viewOf(sheet), cut = cutOf(sheet, f);
     if (!f) return [];
-    if (!cut) return model.parts.map((p) => outline(f, p));
+    if (!cut) return model.parts.flatMap((p) => outlines(f, p));
     const level = (p) => dot(p, f.toward);
     // With no cut plane the depth starts at the nearest thing standing above the ground, so a wide slab does not count.
     let near = Infinity, from = cut.near;
@@ -194,7 +218,7 @@
   function cutPart(f, part, level, near, far) {
     const all = points(part).outer.map(level), lo = Math.min(...all), hi = Math.max(...all);
     if (lo >= near - 1e-6 || hi <= far + 1e-6) return [];
-    if (hi <= near + 1e-6 && lo >= far - 1e-6) return [outline(f, part)];
+    if (hi <= near + 1e-6 && lo >= far - 1e-6) return outlines(f, part);
     return pieces(part).flatMap((pts) => {
       const levels = pts.map(level);
       if (Math.min(...levels) >= near - 1e-6 || Math.max(...levels) <= far + 1e-6) return [];
@@ -224,6 +248,6 @@
 
   V.bounds = bounds;
   V.floating = floating;
-  V.views = { VIEWS, rotate, points, hull, area, viewOf, cutOf, looking, cutSaid, toSheet, toModel, shapes, extent, windowFor };
+  V.views = { VIEWS, rotate, runs, points, hull, area, viewOf, cutOf, looking, cutSaid, toSheet, toModel, shapes, extent, windowFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);
