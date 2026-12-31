@@ -48,6 +48,27 @@
     }));
   }
 
+  // A blade's sides, as triangles facing out (core/views.js says where it bends).
+  function bladeShape(T, part) {
+    const [, thick, deep] = part.size.map((k) => k / 2),
+      runs = V.views.runs(part),
+      points = [];
+    const quad = (...q) => [0, 1, 2, 0, 2, 3].forEach((k) => points.push(...q[k]));
+    runs.forEach(([x0, x1, a, b], i) => {
+      const y = thick;
+      quad([x0, -y, a], [x1, -y, b], [x1, -y, deep], [x0, -y, deep]);
+      quad([x1, y, b], [x0, y, a], [x0, y, deep], [x1, y, deep]);
+      quad([x0, -y, deep], [x1, -y, deep], [x1, y, deep], [x0, y, deep]);
+      quad([x0, y, a], [x1, y, b], [x1, -y, b], [x0, -y, a]);
+      if (!i) quad([x0, y, a], [x0, -y, a], [x0, -y, deep], [x0, y, deep]);
+      if (i === runs.length - 1) quad([x1, -y, b], [x1, y, b], [x1, y, deep], [x1, -y, deep]);
+    });
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
   // One part's shape in model inches, z up. rough: fewer faces, for files.
   function mesh(part, rough) {
     const T = root.THREE,
@@ -61,7 +82,7 @@
       return m;
     }
     const make = {
-      box: () => new T.BoxGeometry(...part.size),
+      box: () => (part.wave ? bladeShape(T, part) : new T.BoxGeometry(...part.size)),
       disc: () => new T.CylinderGeometry(part.d / 2, part.d / 2, part.t, n(40, 32)),
       ring: () => new T.TorusGeometry(part.d / 2 - part.t / 2, part.t / 2, n(12, 8), n(48, 24)),
       cone: () => new T.ConeGeometry(part.d / 2, part.h, part.sides || 24),
@@ -134,7 +155,7 @@
     return lines;
   }
   // spec: { parts, marked: the ids that are proposals, with red edges, red: fill them red too, cut: height or undefined,
-  //         picked: a part id, hidden: ids not to show }
+  //         picked: a part id, hidden: ids not to show, skins: textures and lights on (board/skins.js) }
   function build(T, holder, spec) {
     for (const m of holder.children.slice()) {
       holder.remove(m);
@@ -169,6 +190,9 @@
       });
       m.userData.id = part.id; // what a tap can find (pick)
       holder.add(m);
+      // Textures and lights. A picked part, or a proposal filled red, keeps its plain colour.
+      const extra = spec.skins && V.skins && !picked && !red ? V.skins.dress(T, part, m, cut) : null;
+      if (extra) holder.add(...extra, ...(extra.length ? [] : [m]));
       // The inside, seen through the cut, flat and dark: the solid looks filled.
       if (cut && !glass)
         add(
@@ -176,7 +200,7 @@
           new T.MeshBasicMaterial({ color: new T.Color(colour).multiplyScalar(0.45), side: T.BackSide, clippingPlanes: cut }),
           m,
         );
-      if (part.shape !== 'ball' && part.shape !== 'ring') {
+      if (part.shape !== 'ball' && part.shape !== 'ring' && !(extra && !marked)) { // a textured wall shows no seams
         const lines = edges(T, m.geometry, marked, picked, cut);
         lines.position.copy(m.position);
         lines.quaternion.copy(m.quaternion);
@@ -271,6 +295,7 @@
         h = Math.max(1, Math.round(spec.h));
       if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w, h, false);
       aim(spec);
+      if (V.skins) V.skins.tick(w3.holder, spec.time || 0); // the game page has no textures
       renderer.render(w3.scene, camera);
       return renderer.domElement;
     }

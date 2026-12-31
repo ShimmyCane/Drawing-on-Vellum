@@ -36,6 +36,9 @@
   const emptyModel = () => ({ parts: [] });
   const find = (model, id) => model.parts.find((p) => p.id === id) || null;
 
+  const waved = ({ wave: w, size }) =>
+    fin(w.rise) && w.rise > 0 && w.rise < size[2] && fin(w.period) && w.period >= size[0] / 50 && fin(w.shift || 0);
+
   // Problems with one part. An empty list means it is fine.
   function problemsWith(o) {
     const out = [];
@@ -49,6 +52,7 @@
     if (o.shape === 'box') {
       if (!point(o.size, 3) || !o.size.every(size)) out.push('a board needs size [x, y, z], all over 0');
       if (!point(o.turn, 3)) out.push('turn is [x, y, z] in degrees');
+      if (o.wave && point(o.size, 3) && !waved(o)) out.push('wave is { rise, period, shift }: rise under the depth, at most 50 periods');
     } else if (!size(o.d)) out.push('d (how thick or how wide across) must be over 0');
     if (o.shape === 'disc' || o.shape === 'ring') {
       if (!['x', 'y', 'z'].includes(o.axis)) out.push('axis is "x", "y" or "z"');

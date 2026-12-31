@@ -69,7 +69,8 @@
   }
 
   const is = (app) => !!viewOf(app),
-    free = (app) => is(app) && !viewOf(app).locked;
+    free = (app) => is(app) && !viewOf(app).locked,
+    textured = (app) => is(app) && V.skins.has(app.model(viewOf(app).version).model.parts);
   const angles = (app) => [
     {
       kind: 'choice',
@@ -133,6 +134,14 @@
       'Brings the whole model back to the middle of the view.',
       (app) => patch(app, 'Whole model', { camera: null }, { undo: false }),
       { rank: 5, short: 'Whole', phone: true, when: (app) => free(app) && !!viewOf(app).camera },
+    ],
+    [
+      'textures',
+      'Textures',
+      'hatch',
+      'Turns the wall textures and ceiling lights on or off in this view. The model is not changed.',
+      (app) => patch(app, 'Textures', { skins: !viewOf(app).skins }, { undo: false }),
+      { rank: 6, short: 'Textures', phone: true, when: textured, active: (app) => is(app) && !!viewOf(app).skins },
     ],
     [
       'save',
