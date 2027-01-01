@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.14 | 2027-01-01 | `#f1f5f7` | Settings: a See more projects link (#18) |
 | 2.2.13 | 2026-12-31 | `#eff4f6` | Cameras: place one on a plan and look through it (#17) |
 | 2.2.12 | 2026-12-31 | `#eef5f5` | Textures, rope lights and ceiling blades in the 3-D views (#16) |
 | 2.2.11 | 2026-12-28 | `#eef5f4` | Sheet eyes work on any sheet, not only the one in use (#15) |
