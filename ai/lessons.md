@@ -160,3 +160,12 @@
 ## 2026-12-31 (a model from a plan and two elevations)
 - **Long elevations may be drawn turned, laid over the plan with the floor toward the room.** Check by lining an opening up with the same thing on the plan before building.
 - **Many thin repeated parts (ceiling blades) want one part each.** A box with `wave` draws a whole bent blade; 130 slats made of short boxes would have been over a thousand rows.
+
+## 2026-12-31 (textures, ceiling blades, cameras, 2.2.12 to 2.2.14)
+- **A look belongs in the app's own viewer.** A separate 3-D page was turned down: textures were wanted in the app, with a switch to turn them off.
+- **Judge a render with the app's own renderer, from eye level.** A quick preview without edge lines made 130 blades look like a flat ceiling; the app's viewer showed them. A view from outside or from above says little about a room.
+- **Say how you read a loose request.** "Entrances height patterns" was taken to mean taller doorways. Build the most likely reading, then name it and ask.
+- **Give agents working side by side a shared core first.** The camera rules (`core/camera.js` and its test) were written and committed, then one agent took the view and one the plan, each with its own list of files. Nothing collided. Run the whole test set again once both are in.
+- **`game/index.html` loads board files without the rest of the app.** A board file that calls a new `V.*` part must check that it is there.
+- **The version is bumped by the workflow on merge.** Do not bump it by hand.
+- **Built and tested is not tried.** The camera has not been used on a real iPad, and nothing limits how far its picture slides up or down.
