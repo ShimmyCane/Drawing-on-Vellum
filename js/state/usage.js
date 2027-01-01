@@ -31,7 +31,7 @@
       if (!device || !(by > 0)) return;
       const t = now(), day = today(t), id = `${device}|${day}|${command}`;
       const had = rows.get(id), was = had && !had.deleted ? had : { id, device, day, command, uses: 0, picks: 0, seconds: 0, updated: had && had.updated };
-      const row = Object.assign({}, was, { [field]: Math.round((was[field] + by) * 10) / 10,
+      const row = Object.assign({}, was, { [field]: Math.round(((was[field] || 0) + by) * 10) / 10,
         updated: later(was.updated) });
       rows.set(id, row);
       events.tell('change', row);

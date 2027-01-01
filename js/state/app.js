@@ -14,11 +14,16 @@
   V.createApp = function (o) {
     const app = { BUILD: V.BUILD, doc: V.createDocument(o), session: V.createSession(), usage: V.createUsage() };
     const { doc, session } = app, models = new Map();
-    let key = null;
+    let key = null, seen = -1, ops = [];
     doc.on('open', () => models.clear());
+    // Asked many times a frame: the ops are read again only when the document has changed, and the models are made
+    // again only when an op has, so a change to an item alone gives the same model.
     app.model = (rev) => {
-      const ops = doc.all('ops'), k = ops.map((e) => e.updated + e.id).join();
-      if (k !== key) { models.clear(); key = k; }
+      if (doc.version() !== seen) {
+        seen = doc.version(); ops = doc.all('ops');
+        const k = ops.map((e) => e.updated + e.id).join();
+        if (k !== key) { models.clear(); key = k; }
+      }
       const at = rev === undefined || rev === null ? 'now' : rev;
       const still = () => ({ model: V.replay(ops, rev), added: new Set(), changed: new Set(), removed: [], problems: {} });
       if (!models.has(at)) models.set(at, at === 'now' ? V.withProposals(ops) : still());

@@ -34,3 +34,12 @@ test('what is left of a deleted record still fits its table', () => {
   assert.strictEqual(V.records.toRow('ops', gone).author, 'ai');
   assert.strictEqual(V.records.toRow('projects', V.records.tombstone('projects', { id: 'p', name: 'x' }, '2026-01-01T00:00:00Z')).name, '');
 });
+test('a kept row with only uses still counts picks and time', () => {
+  let t = new Date(2026, 0, 5, 9).getTime();
+  const u = V.createUsage({ now: () => t }), day = '2026-01-05';
+  u.open('d', [{ id: `d|${day}|tool:rect`, device: 'd', day, command: 'tool:rect', uses: 2, updated: '2026-01-05T08:00:00Z' }]);
+  u.count('tool:rect', 'pick');
+  u.touch('rect'); t += 4000; u.touch('rect');
+  const row = u.rows()[0];
+  assert.deepStrictEqual([row.uses, row.picks, row.seconds], [2, 1, 4]);
+});
