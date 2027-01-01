@@ -51,9 +51,10 @@
 
   // ---------- windows ------------------------------------------------------------------------------
   const aspect = (s) => s.w / s.h;
-  // Grown, never shrunk, to the shape of the frame.
+  // Grown, never shrunk, to the shape of the frame. A window of no size, or a frame of no shape, would divide by zero
+  // where it is painted: it is taken as 1 inch across, and the frame as square.
   function shape(win, asp) {
-    const w = Math.max(win.w, win.h * asp), h = w / asp;
+    const a = asp > 0 && Number.isFinite(asp) ? asp : 1, w = Math.max(win.w, win.h * a) || 1, h = w / a;
     return { u0: win.u0 - (w - win.w) / 2, v0: win.v0 - (h - win.h) / 2, w, h };
   }
   function cover(boxes, asp) {
@@ -90,7 +91,7 @@
     return out;
   }
   // The page a print set shows, or null when it has none.
-  const pageOf = (s) => (s.set && s.set.pages && s.set.pages.length ? s.set.pages[clamp(s.set.at || 0, 0, s.set.pages.length - 1)] : null);
+  const pageOf = (s) => (s.set && s.set.pages && s.set.pages.length ? s.set.pages[clamp(Math.floor(s.set.at) || 0, 0, s.set.pages.length - 1)] : null);
   // What is on the table: not archived or deleted, and no trace whose page is turned (or whose set has no pages).
   function visible(list) {
     const out = list.filter(shown);
