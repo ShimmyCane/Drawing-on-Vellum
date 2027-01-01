@@ -69,8 +69,9 @@
     const w = words(sheet), items = project.items(sheet.id).filter((it) => !LEFT_OUT(it)), shapes = V.views.viewOf(sheet) ? V.views.shapes(project.model, sheet) : [];
     const strokes = [], annotations = [], pictures = [];
     for (const it of items) {
+      if (!V.items.box(it) && it.kind !== 'ink') continue;             // a broken item (no place of its own) is left out, not sent
       const box = V.items.box(it), mid = box && [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
-      if (it.kind === 'ink') { if (it.pts && it.pts.length) strokes.push(line(sheet, shapes, it)); }      // 1.7.0 may keep a stroke with no points
+      if (it.kind === 'ink') { if (Array.isArray(it.pts) && it.pts.length) strokes.push(line(sheet, shapes, it)); }      // 1.7.0 may keep a stroke with no points
       else if (DRAFTED[it.kind]) strokes.push(Object.assign({ stroke: it.id, exact: true }, DRAFTED[it.kind](it, w, mid)));
       else if (['text', 'dim', 'hatch'].includes(it.kind)) annotations.push(annotation(it, w, box));
       else if (it.kind === 'picture') pictures.push({ name: it.name, middle: w.at(mid), size: w.size(it.w, it.h) });

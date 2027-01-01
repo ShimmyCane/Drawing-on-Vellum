@@ -63,3 +63,10 @@ test('defining a sheet keeps its own name and shows the model', () => {
   assert.deepStrictEqual([f.kind, f.name, f.model, !!f.window], ['plan', 'Plan', true, true]);
   assert.strictEqual(V.defineAs(Object.assign({}, blank, { name: 'Porch' }), 'plan', 'picked', m, false).name, 'Porch');
 });
+test('a broken item is left out, and the rest of the sheet is still sent', () => {
+  const broken = [{ id: 'b1', kind: 'line' }, { id: 'b2', kind: 'rect' }, { id: 'b3', kind: 'text', text: 'x' }, { id: 'b4', kind: 'hatch', pts: 'no' },
+    { id: 'b5', kind: 'picture' }, { id: 'b6', kind: 'ink', pts: 'abc' }, { id: 'ok', kind: 'line', a: [0, 0], b: [0, -20] }];
+  const p = table(broken), out = V.package.sheet(p, p.A);
+  assert.deepStrictEqual(out.strokes.map((s) => s.stroke), ['ok']);
+  assert.ok(!JSON.stringify(out).includes('NaN') && !JSON.stringify(out).includes('null,null'));
+});

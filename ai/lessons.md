@@ -183,3 +183,5 @@
 - **A change begun inside another is part of it.** Nothing nests today; if something does, it is one Undo step under the outer name and a failed action leaves nothing behind.
 - Still not measured: a frame while panning a sheet in use, on a real iPad.
 - **Pace saving by size.** On a big project the quiet pause before a save grows by a second for each 500 records waiting, up to 10 s, and a save still goes within a minute of the first change.
+- **More tests found more than the audit did.** Five test builders (pencil input, sheets and the model, saving and Undo, bad and huge data, coverage) added about 170 cases and fixed about 30 bugs, among them: a finger landing mid-line left the line half drawn; lifting one of three pinching fingers made the table jump; Undo put back whole records, undoing a later fold; a clock set back stopped pulls; a 50,000-point line ran DXF and hatches out of stack; one 100,000-letter word took 9 s to wrap. `tools/test_all.sh --coverage` now shows which lines any test reaches.
+- Still open: making an empty print set the sheet in use throws in `features/prints.js`; textured hatches are slow past a few thousand corners.
