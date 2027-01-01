@@ -11,7 +11,7 @@
    A feature may paint: under(ctx, sheet, how) and over(ctx, sheet, how), below and above a sheet's lines, and
    table(ctx, how), last, over all the sheets. how: { box, win, px, dpr, level: 'card' | 'preview' | 'live' }.
    stamp(sheet) gives a value that changes when a sheet it paints on must be painted again. redraw() then looks.
-   It may also take part in gestures: grab, onto, twice, pick and bare (pointers.js). partAt(view sheet, [x, y]) -> part id. */
+   It may also take part in gestures: grab, onto (gesture.js), twice, pick and bare (taps.js). partAt(view sheet, [x, y]) -> part id. */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});

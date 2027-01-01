@@ -120,7 +120,7 @@ async function device(browser, o) {
       for (let i = 1; i < list.length; i++) for (let k = 1; k <= how.steps; k++) await send('mouseMoved', list[i].map((n, j) => list[i - 1][j] + (n - list[i - 1][j]) * k / how.steps));
       await send('mouseReleased', list[list.length - 1]);
     },
-    async done() { assert.deepStrictEqual(errors, [], 'errors on the page'); assert.deepStrictEqual(database.problems, [], 'what the database refused'); await context.close(); },
+    async done() { assert.deepStrictEqual(errors, [], `errors on the page:\n${errors.join('\n')}`); assert.deepStrictEqual(database.problems, [], `what the database refused: ${database.problems.join('; ')}`); await context.close(); },
   };
   return d;
 }
