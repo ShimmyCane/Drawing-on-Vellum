@@ -3,31 +3,19 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-
-  // n points evenly spaced along a stroke, so the pen's speed does not matter.
-  function even(p, n) {
-    const along = [0];
-    for (let i = 1; i < p.length; i++) along.push(along[i - 1] + dist(p[i - 1], p[i]));
-    const total = along[along.length - 1];
-    let j = 1;
-    return Array.from({ length: n }, (_, k) => {
-      const s = total * k / n;
-      while (j < p.length - 1 && along[j] < s) j++;
-      const f = (s - along[j - 1]) / (along[j] - along[j - 1] || 1);
-      return [p[j - 1][0] + (p[j][0] - p[j - 1][0]) * f, p[j - 1][1] + (p[j][1] - p[j - 1][1]) * f];
-    });
-  }
+  if (typeof module !== 'undefined' && module.exports) require('./geometry.js');
+  const G = V.geo;
 
   // What shape a stroke is: a mark, a line, a circle, a box, another closed shape, or freehand.
   // unit is 1% of the sheet's width, so small inventions and big ones are read alike.
   function classify(p, unit) {
     const u = unit || 1;
+    if (!p || !p.length) return { shape: 'mark', a: null, b: null, bbox: null, length: 0 };      // an empty stroke, as 1.7.0 may keep
     const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
     const bbox = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     let path = 0;
-    for (let i = 1; i < p.length; i++) path += dist(p[i - 1], p[i]);
-    const a = p[0], b = p[p.length - 1], chord = dist(a, b);
+    for (let i = 1; i < p.length; i++) path += G.dist(p[i - 1], p[i]);
+    const a = p[0], b = p[p.length - 1], chord = G.dist(a, b);
     const w = bbox[2] - bbox[0], h = bbox[3] - bbox[1];
     const out = { shape: 'freehand', a, b, bbox, length: path };
     if (path < 3 * u) out.shape = 'mark';
@@ -38,7 +26,8 @@
       out.direction = deg < 8 || deg > 172 ? 'level' : Math.abs(deg - 90) < 8 ? 'upright' : 'angled';
     } else if (chord < 0.25 * path && w > 2 * u && h > 2 * u) {
       const c = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
-      const radii = even(p, 48).map((q) => dist(q, c)), mean = radii.reduce((s, r) => s + r, 0) / radii.length;
+      // 48 points evenly spaced, so the pen's speed does not matter; the last (the end) is left out
+      const radii = G.even(p, 48).slice(0, -1).map((q) => G.dist(q, c)), mean = radii.reduce((s, r) => s + r, 0) / radii.length;
       const spread = Math.sqrt(radii.reduce((s, r) => s + (r - mean) * (r - mean), 0) / radii.length) / mean;
       if (spread < 0.075 && Math.min(w, h) / Math.max(w, h) > 0.75) out.shape = 'circle';
       else out.shape = Math.abs(path - 2 * (w + h)) < 0.25 * 2 * (w + h) ? 'box' : 'closed shape';

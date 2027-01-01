@@ -72,7 +72,9 @@
   // The closed area round p as a polygon, or null where it is open. runs: every line as a list of points. Looked for over
   // the whole window, then on a finer grid where the lines are close together, as in a thin wall on a wide drawing.
   function around(runs, p, win) {
+    if (!(win.w > 0 && win.h > 0)) return null;                  // a window with no size has nothing round anything
     for (const n of [240, 720, 1600]) {
+      if (n * n * win.h / win.w > 4e7) return null;              // a window so tall that the grid would not fit in memory
       const g = lay(runs, win, n), sx = g.x(p[0]), sy = g.y(p[1]);
       if (sx < 1 || sy < 1 || sx >= g.W - 1 || sy >= g.H - 1) return null;
       if (g.wall[sy * g.W + sx]) continue;

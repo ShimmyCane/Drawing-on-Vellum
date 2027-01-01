@@ -40,6 +40,7 @@
   }
   // Gives what to change to have the sheets where the layout had them: [[id, fields], ...]. Archived sheets stay away.
   function restore(list, layout) {
+    if (!layout || !Array.isArray(layout.sheets)) return [];      // a layout with no sheets list says nothing to move
     const present = list.filter(S.shown), was = new Map(present.map((s) => [s.id, s]));
     const saved = new Map(layout.sheets.map((q) => [q.id, q])), now = new Map(), fresh = new Set();
     for (const s of present) {
