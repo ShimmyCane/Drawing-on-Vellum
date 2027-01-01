@@ -29,7 +29,11 @@
     if (!(long > 0) || blob.size < end) refuse('This copy is cut short, so it cannot be opened.');
     const text = await bytesOf(blob.slice(HEAD, HEAD + long));
     if (crc(text) !== Number(await blob.slice(HEAD + long, end).text())) refuse('This copy is damaged, so it cannot be opened.');
-    const all = JSON.parse(new TextDecoder().decode(text)), files = new Map();
+    let all;
+    try { all = JSON.parse(new TextDecoder().decode(text)); } catch (e) { refuse('This copy is damaged, so it cannot be opened.'); }
+    const listed = (f) => !!f && typeof f.id === 'string' && Number.isInteger(f.size) && f.size >= 0;
+    if (!all || !Array.isArray(all.files) || !all.files.every(listed)) refuse('This copy does not hold a whole project.');
+    const files = new Map();
     let at = end;
     if (blob.size !== all.files.reduce((n, f) => n + f.size, end)) refuse('This copy is cut short, so it cannot be opened.');
     for (const f of all.files) {

@@ -11,6 +11,10 @@
   const TYPES = { section: 'front', detail: 'sketch', rcp: 'top' };       // a kind, and what 1.7.0 drew it as
   const list = (x) => (Array.isArray(x) ? x.filter(Boolean) : []);
   const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  const things = (x) => list(x).filter((o) => typeof o === 'object' && !Array.isArray(o));      // a line, picture or page: never a bare number or word
+  const named = (x) => things(x).filter((o) => o.id !== undefined && o.id !== null);             // a file is found by its id: with none there is no file
+  const pt = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+  const isWin = (w) => !!w && ['u0', 'v0'].every((k) => Number.isFinite(w[k])) && w.w > 0 && w.h > 0;
   const xy = (p) => [p[0], p[1]];
   const yes = (x) => x || undefined;
   const number = (x) => (Number.isFinite(x) ? x : undefined);
@@ -46,7 +50,7 @@
   const MADE = { note: [2, note], dim: [3, dimension], scale: [2, measure], hatch: [3, hatch] };
   // wide: the width of what the sheet shows, for a measurement, which had no size of its own.
   function item(s, sheet, z, wide) {
-    const [least, make] = MADE[s.tool] || [], made = make && list(s.pts).length >= least ? make(s, wide) : null;
+    const [least, make] = MADE[s.tool] || [], made = make && list(s.pts).length >= least && list(s.pts).every(pt) ? make(s, wide) : null;
     const pts = list(s.pts), own = made || { kind: 'ink', pts, pen: make ? undefined : s.tool, straight: yes(pts.length > 2 && pts.length < 20) };
     return Object.assign(own, {
       id: itemId(sheet, s.id), z, color: s.c, weight: s.weight, group: s.g, take: s.take, built: yes(s.built), at: own.at || number(s.t),
@@ -60,8 +64,13 @@
   });
   const BACK = new Set(['id', 'pts', 'c', 'w']);
   const shade = (b, sheet, z) => ({ kind: 'ink', back: true, id: itemId(sheet, b.id), z, pts: list(b.pts), color: b.c, width: b.w, from17: rest(b, BACK) });
-  const drawnOn = (row, wide) => [].concat(list(row.rect.back).map((b, i) => shade(b, row.id, i - 2000)),
-    list(row.rect.pics).map((p, i) => picture(p, row.id, i - 1000)), list(row.strokes).map((s, i) => item(s, row.id, i, wide)));
+  // Two with one id (a shade and a line, or a line saved twice) both arrive: the later ones are given ids of their own.
+  function drawnOn(row, wide) {
+    const all = [].concat(things(row.rect.back).map((b, i) => shade(b, row.id, i - 2000)),
+      things(row.rect.pics).map((p, i) => picture(p, row.id, i - 1000)), things(row.strokes).map((s, i) => item(s, row.id, i, wide))), seen = new Set();
+    for (const it of all) { if (seen.has(it.id)) it.id = `${it.id}~${it.z}`; seen.add(it.id); }
+    return all;
+  }
 
   // ---------- a sheet ---------------------------------------------------------------------------------
   const RECT = new Set(['x', 'y', 'w', 'h', 'z', 'type', 'set', 'folded', 'archived', 'archAt', 'deleted', 'on', 'see', 'fade', 'hand', 'scaled', 'lock', 'paper',
@@ -69,12 +78,12 @@
   const kindOf = (s) => (s.rect.set ? 'prints' : TYPES[s.rect.type] === s.kind ? s.rect.type : KINDS[s.kind] || 'blank');
   const cut = (c) => c && some({ at: number(c.pos), depth: c.depth > 0 ? c.depth : undefined, flip: yes(c.flip) });
   const wear = (w) => w && some({ rubbed: w.e, moved: w.m, ghosts: list(w.g).length ? w.g : undefined });
-  const prints = (q) => q && { name: q.name, at: q.at || 0, pages: list(q.pages).map(({ id, w, h, k }) => ({ id, w, h, k })) };
+  const prints = (q) => q && { name: q.name, at: q.at || 0, pages: things(q.pages).map(({ id, w, h, k }) => ({ id, w, h, k })) };
   const snip = (q) => q && is({ from: q.from, page: q.leaf, box: q.box });
   // Where it lies and what shows in it. A sheet laid on another has the place and window of the one below.
   function place(row, on) {
     const r = (on || row).rect, w = r.w || 640, h = r.h || 460, shared = on && on.kind !== 'view' && row.kind !== 'view';
-    const win = (shared && on.win) || row.win || { u0: -20, v0: -20 * h / w, w: 40, h: 40 * h / w };
+    const win = (shared && isWin(on.win) && on.win) || (isWin(row.win) && row.win) || { u0: -20, v0: -20 * h / w, w: 40, h: 40 * h / w };
     return { x: r.x || 0, y: r.y || 0, w, h, window: win, folded: yes(r.folded), liesOn: on ? on.id : undefined };
   }
   function sheet(row, live) {
@@ -99,14 +108,14 @@
       const old = `${row.id}/${id}`;
       return sent ? { id, kind, mime, path: old, shared: true, sent: true, ms } : { id, kind, mime, path: `2/${project}/${id}`, ms, from17: { path: old } };
     };
-    const pages = row.rect.set ? list(row.rect.set.pages).flatMap((p) => ['', '-s', '-t'].map((k) => at(p.id + k, 'page', p.type || 'image/jpeg', p.sent !== false))) : [];
-    return [].concat(list(row.rect.pics).map((p) => at(p.id, 'picture', p.type || 'image/png', p.sent)), pages,
-      list(row.takes).map((t) => at(t.id, 'recording', t.type || 'audio/webm', t.sent, t.ms)));
+    const pages = row.rect.set ? named(row.rect.set.pages).flatMap((p) => ['', '-s', '-t'].map((k) => at(p.id + k, 'page', p.type || 'image/jpeg', p.sent !== false))) : [];
+    return [].concat(named(row.rect.pics).map((p) => at(p.id, 'picture', p.type || 'image/png', p.sent)), pages,
+      named(row.takes).map((t) => at(t.id, 'recording', t.type || 'audio/webm', t.sent, t.ms)));
   }
   const SAID = new Set(['t', 'take', 'text']);
   function said(row, items) {
     const near = (s) => items.filter((i) => s.take && i.take === s.take && Number.isFinite(i.at) && Math.abs(i.at - s.t) <= NEAR).map((i) => i.id);
-    return list(row.speech).map((s) => ({
+    return things(row.speech).map((s) => ({
       id: `${row.id}.w.${s.take || 0}.${s.t || 0}.${hash(s.text)}`, text: s.text || '', at: s.t || 0, take: s.take, items: near(s), from17: rest(s, SAID) }));
   }
 
@@ -115,15 +124,15 @@
   // Which item each line of 1.7.0 became. Its own sheet is asked first: a copied sheet may have the same line ids.
   function strokeMap(rows) {
     const any = new Map(), on = new Set();
-    for (const s of rows) for (const q of list(s.strokes)) { on.add(itemId(s.id, q.id)); if (!any.has(q.id)) any.set(q.id, itemId(s.id, q.id)); }
+    for (const s of rows) for (const q of things(s.strokes)) { on.add(itemId(s.id, q.id)); if (!any.has(q.id)) any.set(q.id, itemId(s.id, q.id)); }
     return (id, from) => (on.has(itemId(from, id)) ? itemId(from, id) : any.get(id));
   }
   function part(row, item17, live) {
-    const o = Object.assign({}, row.op), lost = list(o.strokes).filter((id) => !item17(id, row.sheet_id)), here = live.has(row.sheet_id);
+    const o = Object.assign({}, obj(row.op)), lost = list(o.strokes).filter((id) => !item17(id, row.sheet_id)), here = live.has(row.sheet_id);
     if (o.strokes) o.strokes = list(o.strokes).map((id) => item17(id, row.sheet_id)).filter(Boolean);
     return {
       id: row.id, seq: row.seq, status: row.status, rev: row.rev, batch: yes(row.batch), author: row.author || 'ai', sheet: here ? row.sheet_id : undefined, op: o,
-      note: yes(row.note), from17: some({ strokes: lost.length ? lost : undefined, sheet: here ? undefined : row.sheet_id }) };
+      note: yes(row.note), from17: some({ strokes: lost.length ? lost : undefined, sheet: here ? undefined : row.sheet_id, op: obj(row.op) === row.op ? undefined : row.op }) };
   }
   function remark(n, live) {
     const here = live.has(n.sheet_id), known = ['new', 'done'].includes(n.status);
@@ -151,13 +160,15 @@
     return { project: stamped(made, then), records: out, untouched: EXAMPLES.has(id) && !drawn, left: all.length - kept.length };
   }
   // Every project in 1.7.0's rows: [{ project, records, untouched, left }]. Deleted ones are not brought.
+  // Rows with no id, or with the id of one before them, are not brought: a table holds each id once.
+  const once = (l) => { const seen = new Set(); return things(l).filter((r) => r.id !== undefined && r.id !== null && !seen.has(r.id) && seen.add(r.id)); };
   function convert(rows) {
-    const boards = list(rows.boards).filter((b) => !obj(b.view).deleted), known = new Set(boards.map((b) => b.id));
-    const sheets = list(rows.sheets).map((s) => Object.assign({}, s, { rect: obj(s.rect) })), home = new Map(sheets.map((s) => [s.id, s.board_id]));
+    const boards = once(rows.boards).filter((b) => !obj(b.view).deleted), known = new Set(boards.map((b) => b.id));
+    const sheets = once(rows.sheets).map((s) => Object.assign({}, s, { rect: obj(s.rect) })), home = new Map(sheets.map((s) => [s.id, s.board_id]));
     // A note about no sheet we know goes with the first project; one of a deleted project stays behind with it.
     const first = (boards[0] || {}).id, of = (n) => (home.has(n.sheet_id) ? (known.has(home.get(n.sheet_id)) ? home.get(n.sheet_id) : null) : first);
-    return boards.map((b) => project(b, sheets.filter((s) => s.board_id === b.id), list(rows.ops).filter((o) => o.model_id === b.id),
-      list(rows.notes).filter((n) => of(n) === b.id)));
+    return boards.map((b) => project(b, sheets.filter((s) => s.board_id === b.id), once(rows.ops).filter((o) => o.model_id === b.id),
+      once(rows.notes).filter((n) => of(n) === b.id)));
   }
 
   // ---------- shortcut profiles --------------------------------------------------------------------------
