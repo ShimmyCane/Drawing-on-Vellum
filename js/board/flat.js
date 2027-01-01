@@ -21,12 +21,18 @@
   const PICKED = (w) => ({ fill: 'rgba(77, 166, 224, .6)', ink: '#14557d', w: Math.max(2.5, w * 1.4) });
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
   const gridStep = (w) => (w <= 24 ? 1 : w <= 60 ? 2 : w <= 150 ? 6 : [12, 24, 60, 120, 240, 600].find((n) => w <= n * 25) || 1200);
-  // The outlines a sheet shows, kept while the model and the cut stay the same.
+  // The outlines a sheet shows, kept while the model and the cut stay the same. Dragging a cut makes a new key each step,
+  // so each sheet keeps only its own latest: a key no sheet uses now is dropped. At most one for each sheet.
   const seen = new WeakMap();
   function shapesOf(model, sheet) {
-    if (!seen.has(model)) seen.set(model, new Map());
-    const had = seen.get(model),
-      key = `${sheet.kind}|${JSON.stringify(sheet.cut || null)}`;
+    if (!seen.has(model)) seen.set(model, { shapes: new Map(), by: new Map() });
+    const { shapes: had, by } = seen.get(model),
+      key = `${sheet.kind}|${JSON.stringify(sheet.cut || null)}`,
+      was = by.get(sheet.id);
+    if (sheet.id !== undefined && was !== key) {
+      by.set(sheet.id, key);
+      if (was !== undefined && ![...by.values()].includes(was)) had.delete(was);
+    }
     if (!had.has(key)) {
       const list = V.views.shapes(model, sheet).sort((a, b) => a.near - b.near),
         all = list.flatMap((s) => s.pts),

@@ -74,14 +74,30 @@
     const b = base(list, s) || s;
     return b.liesOn && b !== s ? [b] : [b].concat(byHeight(list.filter((q) => q !== b && shown(q) && q.liesOn === b.id)));
   }
-  const pageOf = (s) => (s.set ? s.set.pages[clamp(s.set.at || 0, 0, s.set.pages.length - 1)] : null);
-  // What is on the table: not archived or deleted, and no trace whose page is turned.
+  // Every stack at once, as stack() gives each: a Map from each sheet in the list to its stack, one array for a whole stack.
+  // For painting every sheet on the table, where stack() for each would look through the list for each.
+  function stacks(list) {
+    const bases = new Map(), kids = new Map(), out = new Map(), made = new Map();
+    for (const q of list) {
+      if (shown(q) && !q.liesOn && !bases.has(q.id)) bases.set(q.id, q);
+      if (shown(q)) { if (!kids.has(q.liesOn)) kids.set(q.liesOn, []); kids.get(q.liesOn).push(q); }
+    }
+    for (const s of list) {
+      const b = (s.liesOn && bases.get(s.liesOn)) || s;
+      if (!made.has(b)) made.set(b, [b].concat(byHeight((kids.get(b.id) || []).filter((q) => q !== b))));
+      out.set(s, made.get(b));
+    }
+    return out;
+  }
+  // The page a print set shows, or null when it has none.
+  const pageOf = (s) => (s.set && s.set.pages && s.set.pages.length ? s.set.pages[clamp(s.set.at || 0, 0, s.set.pages.length - 1)] : null);
+  // What is on the table: not archived or deleted, and no trace whose page is turned (or whose set has no pages).
   function visible(list) {
     const out = list.filter(shown);
     return out.filter((s) => {
       if (!s.page || !s.liesOn) return true;
       const b = out.find((q) => q.id === s.liesOn);
-      return !!b && (!b.set || pageOf(b).id === s.page);
+      return !!b && (!b.set || (pageOf(b) || {}).id === s.page);
     });
   }
   // Fields that belong to the whole stack: changed on one, changed on all.
@@ -129,7 +145,7 @@
 
   V.sheets = {
     BAR, TAB, W, H, LEAST, MOST, KINDS, SHARED, kindOf, isDrawing, shown, size, room, byHeight, topZ, title, overlaps, freeSpot, make, aspect,
-    shape, cover, shift, base, stack, pageOf, visible, together, canLay, lay, lift, raise, reorder,
+    shape, cover, shift, base, stack, stacks, pageOf, visible, together, canLay, lay, lift, raise, reorder,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

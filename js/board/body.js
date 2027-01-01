@@ -107,11 +107,16 @@
         own = app.doc.items(s.id);
       return from && from.id !== s.id ? app.doc.items(from.id).concat(own) : own;
     }
-    const hooks = (name) =>
-      V.commands
-        .features()
-        .map((f) => f.paint && f.paint[name])
-        .filter(Boolean);
+    // The features' paint hooks of one name, in the order the features came. Worked out again only when a feature is added.
+    const hooked = new Map();
+    function hooks(name) {
+      const all = V.commands.features(),
+        had = hooked.get(name);
+      if (had && had.n === all.length) return had.list;
+      const list = all.map((f) => f.paint && f.paint[name]).filter(Boolean);
+      hooked.set(name, { n: all.length, list });
+      return list;
+    }
     function hook(name, c, ...what) {
       for (const run of hooks(name)) {
         c.save();
