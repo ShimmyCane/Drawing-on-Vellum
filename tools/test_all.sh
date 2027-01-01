@@ -8,7 +8,7 @@ shots=${1:-$(mktemp -d)}
 export NODE_PATH=${NODE_PATH:-$(npm root -g)}
 passed=0; failed=()
 run() {
-  if out=$(timeout 600 node "$@" 2>&1); then passed=$((passed + 1)); else failed+=("$1"); printf '== FAIL %s\n%s\n' "$1" "$(echo "$out" | tail -8)"; fi
+  if out=$(timeout 600 node "$@" 2>&1); then passed=$((passed + 1)); else failed+=("$1"); printf '== FAIL %s\n%s\n' "$1" "$(echo "$out" | tail -40)"; fi
 }
 for f in tests/test_*.js; do run "$f"; done
 if [ $logic_only = 0 ]; then for f in tests/smoke*.js; do run "$f" "$shots"; done; fi
