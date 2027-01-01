@@ -13,7 +13,7 @@
 - He asked to review the lessons and make the code easy to read and extend, with tests, edge cases, memory and speed, using agents.
 - **Done on a branch:** 12 bug fixes (model, AI package angles, eraser on long lines, empty print sets, emoji wrap, zero fractions, hangs on bad sizes, listeners, usage counts, patch ids, drag steps after Undo), the model and stacks worked out once, a cheap count of what waits to save, 68 new test cases, rules loaded first, unused code removed, the contract updated.
 - **His idea:** slow the pace of saving on a big project. The pause grows with what is waiting (up to 10 s), still within a minute. Not tried on a real iPad.
-- **Not run:** the browser tests (none could run where it was built). Run `tools/test_all.sh` before merging.
+- **Then (he asked to resolve the open items):** page tests run on GitHub for each pull request (77 of 77 passed), `board/pointers.js` split into `taps.js` and `hover.js`, one canvas budget (`core/budget.js`), a change inside another is part of it. Not tried on a real iPad.
 
 ## Camera angles (2026-12-31, he asked for it)
 - **Add camera** on a plan makes a linked 3-D view (`sheet.shot`): eye and target dots drag on the plan and elevations, Lens, Eye height and Target height on the view; upright lines stay upright. Code: `features/camera.js`, `core/camera.js`. Not tried on a real iPad.
