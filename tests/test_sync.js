@@ -119,3 +119,15 @@ test('the changes waiting are counted from their keys alone, usage rows left out
     assert.strictEqual(n, 50);
   }
 });
+test('a big project waits for a longer pause, and still sends within a minute', async () => {
+  const { pause, MOST } = V.syncRules;
+  assert.deepStrictEqual([0, 1, MOST, MOST + 1, 3 * MOST, 100 * MOST, NaN].map(pause), [3000, 3000, 3000, 4000, 5000, 10000, 3000]);
+  const b = await bench();
+  await b.sync.run(false);
+  b.sync.sized(3 * MOST);
+  await put(b, rec('a', 1)); b.sync.changed();
+  await b.pass(4000); assert.deepStrictEqual(b.sent, [], 'three lots waiting: 5 s of quiet first');
+  await b.pass(1500); assert.deepStrictEqual(b.sent, ['a']);
+  for (let i = 0; i < 40 && b.sent.length < 2; i++) { await put(b, rec('b', 10 + i)); b.sync.sized(100 * MOST); b.sync.changed(); await b.pass(5000); }
+  assert.ok(b.sent.length === 2 && b.clock < 1.8e12 + 80000, 'someone who never stops drawing on a big project is saved too');
+});

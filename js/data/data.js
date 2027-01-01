@@ -60,7 +60,7 @@
       if (list.some((e) => e.table !== 'usage')) { say(out.taken); sync.changed(); }
       await count();
     }
-    async function count() { waiting = await device.waitingCount(); told(); }
+    async function count() { waiting = await device.waitingCount(); sync.sized(waiting); told(); }
     function touch(list) {
       let any = false;
       for (const { table, record } of list) {

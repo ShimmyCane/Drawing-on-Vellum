@@ -169,3 +169,14 @@
 - **`game/index.html` loads board files without the rest of the app.** A board file that calls a new `V.*` part must check that it is there.
 - **The version is bumped by the workflow on merge.** Do not bump it by hand.
 - **Built and tested is not tried.** The camera has not been used on a real iPad, and nothing limits how far its picture slides up or down.
+
+## 2027-01-01 (cleanup: bugs, speed, tests, rules load first)
+- **Read first, then build.** Three read-only reviewers (speed and memory, edge cases, structure) ran before any builder. Their findings became four builders' lists, each with its own files and worktree; the merges had no conflict.
+- **Probe an edge case before calling it a bug.** Each of the 12 was shown by a small script first. Two that looked wrong (a ring of sheets in the tree, a listener removing itself) were fine.
+- **A cache that counts keys beats one that reads records.** The save light counted what waits by reading every waiting record; signed out, nothing is ever sent, so each stroke read the device's whole history. Counting keys gives the same number in about a thousandth of the time.
+- **Ask whether something changed before working it out again.** `app.model()` rebuilt its key from every operation on every paint; it now looks at `doc.version()` first.
+- **One listener that throws must not silence the others.** Saving listens for 'change'; an error in an earlier listener meant a change was on the Undo list and never saved.
+- **A step after Undo is a new step.** Join keys are per record, so a drag after an Undo could fold into a step made before it.
+- **Load the rules before anything else.** `geometry.js` loaded after the board, so three rule files kept their own copies of its helpers. `tests/test_loads.js` now loads every script in page order in node and pins the order commands, tools and features register in, which decides who gets a touch first.
+- **No browser here, so page tests did not run.** Changes were kept to what the quick tests can check. Still to do with a browser: free canvases when they are dropped and count close-ups in the picture budget (the budgets may add up past an iPad's canvas limit), split `board/pointers.js`, and time a frame while panning a sheet in use.
+- **Pace saving by size.** On a big project the quiet pause before a save grows by a second for each 500 records waiting, up to 10 s, and a save still goes within a minute of the first change.

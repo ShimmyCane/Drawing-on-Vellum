@@ -39,7 +39,7 @@ Projects → **About** shows the open project's size, when it was last changed a
 
 ## The code
 
-About 18,400 lines in 145 files (`node tools/check_architecture.js` counts them). The rules, records and who gives what: **`rewrite/contract.md`**. The pictures: `rewrite/schematics.md`. What it must do: `rewrite/features/`.
+About 18,500 lines in 146 files (`node tools/check_architecture.js` counts them). The rules, records and who gives what: **`rewrite/contract.md`**. The pictures: `rewrite/schematics.md`. What it must do: `rewrite/features/`.
 
 | Folder | What | Uses |
 |---|---|---|
