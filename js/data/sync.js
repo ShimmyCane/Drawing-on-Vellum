@@ -36,6 +36,8 @@
     const state = { error: '', refused: [], since: 0, at: 0, pulled: false, busy: false, left: 0 };
     let timer = 0, due = Infinity, tries = 0, running = null, more = false, lastPull = 0;
     const reached = new Set();                       // projects with something just sent
+    // A clock put back (by hand, or a laptop that slept) counts as time gone by, so nothing waits an hour for it to catch up.
+    const ago = (t) => (now() < t ? Infinity : now() - t), stale = () => ago(lastPull) >= EVERY - 5000;
 
     // ---------- down ----------
     async function pull() {
@@ -74,7 +76,7 @@
     }
     async function push(all) {
       const list = await device.waiting(), bad = [];
-      const ready = (e) => all || !e.refused || now() - e.refused.at > AGAIN;
+      const ready = (e) => all || !e.refused || ago(e.refused.at) > AGAIN;
       // A deleted sheet or project goes last: who sees it gone has seen what was deleted with it, so what is left is new work.
       const last = (e) => ['sheets', 'projects'].includes(e.table) && !!e.record.deleted;
       for (const [table, late] of NAMES.map((t) => [t, false]).concat([['sheets', true], ['projects', true]])) {
@@ -92,7 +94,7 @@
     async function round(all) {
       const began = now();
       if (o.flush) await o.flush();
-      if (all || !state.pulled || now() - lastPull >= EVERY - 5000) await pull();
+      if (all || !state.pulled || stale()) await pull();
       await push(all);
       if (o.files && await o.files.send()) { if (o.flush) await o.flush(); await push(false); }
       if (o.files) await o.files.tidy();
@@ -134,7 +136,7 @@
       // Something here changed and is on the device now.
       changed() {
         if (!cloud.signedIn()) return;
-        if (!state.since) state.since = now();
+        if (!state.since || state.since > now()) state.since = now();
         if (tries) { at(EVERY); return; }              // not getting through: the next try is already set
         stop(timer); due = Infinity;
         at(Math.max(0, Math.min(pause(state.left), state.since + EVERY - now())));
@@ -142,7 +144,7 @@
       // How many records wait here, as the device last counted them: sets the length of the pause.
       sized(n) { state.left = +n || 0; },
       soon: () => { tries = 0; stop(timer); due = Infinity; at(0); },
-      tick() { if (cloud.signedIn() && !tries && now() - lastPull >= EVERY - 5000) return run(false); return Promise.resolve(false); },
+      tick() { if (cloud.signedIn() && !tries && stale()) return run(false); return Promise.resolve(false); },
       // Read everything again from the start, after signing in. What is here stays, and what is only here goes up.
       async fresh() { for (const t of NAMES) await device.setPref(`cursor:${t}`, undefined); state.pulled = false; lastPull = 0; tries = 0; },
       async load() { state.pulled = !!(await device.pref('pulled')); },
