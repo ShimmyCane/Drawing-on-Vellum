@@ -17,6 +17,9 @@ run('offline', async ({ open, shot }) => {
   await d.page.waitForTimeout(400);
 
   // offline: drawn, kept here, not sent, and said
+  // Chromium's offline mode does not stop requests that the stand-in database answers, so those are cut here too.
+  const cut = (r) => r.abort('internetdisconnected');
+  await d.context.route(/\.supabase\.co\//, cut);
   await d.context.setOffline(true);
   await until(d, () => navigator.onLine === false);
   await light(d, 'On this device');
@@ -42,6 +45,7 @@ run('offline', async ({ open, shot }) => {
   }
 
   // back online: it goes by itself, and the light turns
+  await d.context.unroute(/\.supabase\.co\//, cut);
   await d.context.setOffline(false);
   await until(d, () => { const s = window.vellum.data.status(); return s.level === 'saved' && !s.waiting; });
   await light(d, 'Saved');
