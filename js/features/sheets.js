@@ -331,8 +331,5 @@
     byNumber,
     setNumber,
     add,
-    askSoon: () => {
-      askAgain = 0;
-    },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

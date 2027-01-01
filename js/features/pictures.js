@@ -242,6 +242,5 @@
       }
     });
   }
-  V.pictures = { prepare, insert, under, box, isPicture };
   V.feature({ id: 'pictures', start });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,13 +1,13 @@
 # 2.1.0: the contract
 
-For everyone building it. Read this, then `js/core/*.js` and `js/state/*.js` in full (about 1,300 lines): they are the foundation and belong to the lead. The archive (1.7.0, in the ShimmyCane/Index history) is the reference for how a thing should feel. It is not in this repo.
+For everyone building it. Read this, then `js/core/*.js` and `js/state/*.js` in full (about 3,700 lines): they are the foundation and belong to the lead. The archive (1.7.0, in the ShimmyCane/Index history) is the reference for how a thing should feel. It is not in this repo.
 
 ## Rules
 1. **Write new code.** Read 1.7.0 for behaviour and for maths that is hard to get right; do not carry over its structure (hooks passed around, shared variables, one long wire-up).
 2. **Layers.** `core` < `data`, `state` < `board` < `tools` < `ui` < `features`. A file uses only its own layer and those below. Upward: events (`doc.on`, `session.on`) or a method on `app` at run time.
 3. **Classic scripts** on `window.VL`, no build, no modules. The page must work from `file://` and from GitHub Pages under a sub-path.
 4. **Sizes:** file 400 lines, function 60, line 180 characters. `node tools/check_architecture.js` must pass.
-5. **Only your own files.** Script tags: only inside your marked block in `index.html`. Styles: only your own css file. Need a change to the foundation, or to someone else's file? Say so in your report, or message the lead if it blocks you. Do not work round it. **Do not commit, push or touch the database.**
+5. **Only your own files.** Script tags: a new file goes in `index.html` in the block it belongs with (each block is named for what it holds); a `js/core` file goes in the first block, which loads before every other layer. Styles: only your own css file. Need a change to the foundation, or to someone else's file? Say so in your report, or message the lead if it blocks you. Do not work round it. **Do not commit, push or touch the database.**
 6. **Every change to a drawing** goes through `app.doc.change('Plain name', (tx) => ...)`. Never alter a record. A drag uses `{ join: key }`, so it is one step of Undo. Sheets that lie together: `app.setSheet(...)`.
 7. **Every action is a `V.command`,** every held tool a `V.tool`: name, icon, help words (one or two plain sentences). No button is wired by hand to a function. That is what makes Undo, keys, tutorial mode, search and the usage tracker work for all of them.
 8. **Plain words** on screen, short, sentence case, no exclamation marks. Errors go to `app.fail(err)` in words a person can act on.
@@ -47,17 +47,88 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 
 **Words:** `{ id, sheet, text, at (ms), take, items: [ids], from, to }`. **Ops:** as in `core/model.js`, with `sheet` for `sheet_id`. A part may also have `skin` (wall stripes) or `light` (a rope light), shown by `board/skins.js` when the view sheet has `skins: true`.
 
-## Who builds what
+## The folders
 
-| | Files | Gives |
+Each folder is a layer (rule 2). `index.html` loads `js/core` first, then `js/state`, then one block for each part of the page (saving, the table, tools, the screen, inspect, lessons, talk and AI), each named for what it holds. In a block, the files of lower layers come before the features.
+
+| Folder | What it holds | Gives |
 |---|---|---|
-| **Lead** | `core/{records,units,sheets,views,items,model,numbers}`, `state/`, `start.js`, `index.html`, `css/base.css`, `features/{ai,talk}.js`, docs | The foundation |
-| **A. Saving** | `data/`, `core/import_17.js`, `features/{projects,backup,cloudfiles,linked}.js`, `css/files.css` | `app.data` |
-| **B. Board** | `board/`, `features/{prints,view3d}.js`, `vendor/`, `css/board.css` | `app.board` |
-| **C. Drafting** | `tools/`, `core/{drafting,hatches,snap,select,dxf}.js`, `features/{sections,lenses,stacks}.js`, `core/{lens,stacks}.js`, `css/tools.css` | The tools |
-| **D. Screen** | `ui/`, `features/{help,keys,usage,find,notes,sheet,pictures}.js`, `css/ui.css` | `app.ui` |
+| `js/core/` | The rules: pure, no screen, most with tests. Loads first, `geometry.js` before the rest | `V.geo`, `V.sheets`, `V.items` and the others below |
+| `js/state/` | The open project: one way to change it, one Undo, what is picked, the one list of commands, tools and features, the usage counts | `V.createApp`, `V.command`, `V.tool`, `V.feature` |
+| `js/data/` | Saving: the device, the database, syncing, files, share links | `app.data` |
+| `js/board/` | The table: camera, touch and gestures, painting, kept pictures, PDF pages, 3-D | `app.board` |
+| `js/tools/` | Every tool held in the hand | the tools |
+| `js/ui/` | The screen: bars, strip, panels, dialogs, icons (`icons.js` is the one file to swap for your own set) | `app.ui` |
+| `js/features/` | What the page can do, each as commands, a tool, a panel or paint hooks | commands, panels |
+| `js/start.js` | Puts the parts together and opens the last project. Loads last | |
+| `css/` | `base.css` (the colours and sizes), then one file each for the board, tools, screen, files, inspect and lessons | |
+| `vendor/` | three.js and pdf.js, loaded when first needed | |
 
-### `app.data` = `V.createData(app)` (A)
+### `js/core/`
+
+| File | What |
+|---|---|
+| `geometry` | Points, lines and closed shapes on a sheet: clipping, crossings, straightening, smoothing, rubbing out part of a line |
+| `build` | The build number, changed by `tools/bump_version.js` |
+| `records` | Every saved thing is a record, and which table it is in |
+| `model` | The model: parts built by replaying operations |
+| `units` | Lengths as people write them, kept in inches |
+| `numbers` | Sheet numbers and the stacks they make |
+| `sheets` | What a sheet is: a new one, its frame and window, how sheets lie on each other |
+| `layouts` | A saved layout: where the sheets lie, three for each project |
+| `views` | The model seen flat, and sections at any angle |
+| `camera` | A camera standing in the model, for a 3-D view (`V.camshot`) |
+| `items` | What lies on a sheet: each kind says once how it is drawn, touched, moved and snapped to |
+| `reading` | What a line drawn by hand looks like: a line, a circle, a box, a mark, freehand |
+| `definition` | What a sheet is, from what was said ("this is a plan") |
+| `package` | What was drawn and said, for an AI to build from, and reading its reply |
+| `ask` | The words that go to an AI with the drawings |
+| `wall`, `wallcheck` | A wood stud wall as parts that know what they are, and whether an opening is framed |
+| `import_17` | What 1.7.0 saved, as records of today |
+| `annotate` | How words, leaders, dimensions and section marks are laid out |
+| `hatches` | Materials: the hatch patterns |
+| `drafting` | The drafting items: line, polyline, rectangle, circle, arc, text, dimension, hatch, measure, cut line |
+| `region` | The closed area round a point, for a hatch or a bubble |
+| `select` | What a touch picks, and what is done to what is picked |
+| `snap` | Where a point jumps to |
+| `lens` | A call-out bubble that shows a detail sheet inside it |
+| `stacks` | Stacks: the sheets under a number, lifted apart, a new order, live copies |
+| `hidden` | The lines of the model that can be seen, for files that have lines only |
+| `dxf` | A sheet as a DXF file |
+| `shield`, `plates` | The erasing shield and the other plates laid on a sheet: triangles, a French curve |
+| `desk` | The measures of the drafting table: where each tool lies, what is under a finger |
+| `lessons` | The framing lessons as data |
+
+### `js/features/`
+
+| File | What |
+|---|---|
+| `projects`, `backup`, `linked`, `cloudfiles` | Projects; a project as a file; a window into another project; a PDF from Dropbox, Google Drive or Box |
+| `open_link`, `share`, `about` | A link to a project; Share project and the page a share link opens; About under Projects |
+| `sheet_quick` | Hide, show and rename a sheet from the list, the bar and a stack |
+| `look` | Moving about the table: all of it, closer, one sheet over the whole page |
+| `prints`, `prints_import` | Print sets: turning, tracing, snipping pages; bringing a PDF in |
+| `view3d` | The 3-D views: a new one, its version, its angle, the model saved as a file |
+| `sections`, `camera`, `lenses` | A cut line makes a section; camera angles on a plan; details in their bubbles |
+| `dxf_file` | A sheet or its stack saved for a CAD program |
+| `lifted`, `stacks` | A stack with its sheets lifted apart; sheets laid over each other like tracing paper |
+| `sheets`, `layouts` | What can be done with whole sheets; Save layout and Restore layout |
+| `empty` | What an empty table says |
+| `sheetlist`, `sheet` | The Sheets panel; the panel about the sheet in use |
+| `favourites` | The favourite commands on the name bar of the sheet in use |
+| `find` | Find: numbers, names, notes, words, tools and commands |
+| `detail_convert`, `details` | The sketch detail library, read only, and a detail turned into items at its true size |
+| `pictures`, `notes` | Pictures under the lines; notes for improvement |
+| `keys`, `help`, `welcome`, `usage` | Shortcuts; tutorial mode; the first visit; What I use |
+| `settings` | Settings behind the gear: how the page looks and works, signing in, starting over |
+| `desk` | Working at the drafting table: picking up a tool, putting it back, the toolchest |
+| `inspect` | One part of the model, picked on a 3-D view and looked at |
+| `lessons` | The framing lessons, each a project of its own |
+| `talk`, `ai` | Talk while you draw; working with an AI |
+
+## What each part gives
+
+### `app.data` = `V.createData(app)`
 - `start()`: device storage, the signed-in session, usage (`app.usage.open(deviceId, rows)`), then `openProject(last)` or the example.
 - `projects()` list of `{ id, name, archived, updated }`; `openProject(id)`, `newProject(name)`, `rename(id, name)`, `archive(id, on)`, `remove(id)`; `readProject(id)` → `{ project, records }` without opening it (for linked windows).
 - `signedIn()`, `signIn(email, password)`, `signOut()`, `syncNow()`, `on('status' | 'projects' | 'signed', fn)`, `status()` → `{ level: 'saved' | 'local' | 'issue', text, waiting }`.
@@ -68,7 +139,7 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 - After a push, `vl2_touch` notes which device sent each project's records (`data/about.js`; shown under Projects → About). A session that writes drawings straight into the database gives each new sheet `by: 'ai'` in `data`, so About counts it.
 - Its own IndexedDB, `vl.drawing-on-vellum.2`. It reads 1.7.0's (`vl.drawing-on-vellum`) and never writes to it. The session key `vl.session` is shared, so signing in once is enough.
 
-### `app.board` = `V.createBoard(app)` (B)
+### `app.board` = `V.createBoard(app)`
 - `camera()` `{ x, y, zoom }`, `look(camera, { ease })`, `fit(sheets | null)`, `zoomBy(k, at)`, `full(sheet | null)`.
 - `frame(sheet)` → its place on screen `{ x, y, w, h, bar, body: { x, y, w, h } }`; `toSheet(sheet, x, y)` → `[u, v]`; `toScreen(sheet, u, v)` → `[x, y]`; `px(sheet)` inches on one screen pixel; `hit(x, y)` → `{ sheet, part: 'bar' | 'fold' | 'body' } | null`. Screen numbers are CSS pixels from the board's upper left; `el` is its element.
 - `draft(list | null, { sheet, hide: [ids] })`: items shown while a tool works, not saved. `mark(fn | null)`: `fn(ctx, helpers)` paints over everything (handles, snap marks, a box). `redraw()`.
@@ -78,7 +149,7 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 
 **Added while building.** `app.board`: `paintSheet(ctx, sheet, box, { win, bare, behind })`. three.js loads when a 3-D view first needs it. A feature may also have: `paint.stamp(sheet)` (a key that changes when what it paints does), `onto(app, sheet, p)` (a touch here belongs on another sheet, as in an open bubble), `grab(app, p, { sheet, part, touch, pen, tool })` (takes the gesture before anything else), `twice(app, sheet, at)` (a double tap). `session.mode` is null, `'talking'`, `'window'` or `'snip'`. `app.data`: `startOver`, `openExample`, `examples`, `add`, `exists`, `from17.list/bring`, `ready()`, `on('ready')`. `app.ui`: `room()`, `pop`, `copy`, `pref`, `keep`, `phone`, `control`. A tool's `key(app, e)` is asked before any shortcut.
 
-### A tool (C), `tools/tool.js`
+### A tool, `tools/tool.js`
 ```js
 V.tool({ id: 'rect', name: 'Rectangle', icon: 'rect', group: 'draft', keys: [], help: '...',
   on: 'drawing',                       // 'drawing', 'any', 'table'
@@ -89,7 +160,7 @@ V.tool({ id: 'rect', name: 'Rectangle', icon: 'rect', group: 'draft', keys: [], 
 ```
 `g` = `{ app, sheet, p: [u, v, pressure], raw, first, at: [x, y], px, pen, shift, alt, time, points }`. `p` is snapped when snap is on and the tool has `snap: true`; `raw` is not. `g.data` is the tool's own scratch.
 
-### `app.ui` = `V.createUI(app)` (D)
+### `app.ui` = `V.createUI(app)`
 - `start()` builds everything from the command, tool and feature lists.
 - `toast(text)`, `fail(err)` (kept in the list behind "Show errors"), `ask({ text, yes, no, more })` → Promise, `prompt({ text, value, hint })` → Promise of text or null, `menu(at, items)`, `dialog({ title, make })`, `pickFile({ accept, many })` → Promise of files, `icon(name)` → SVG element, `el(tag, attrs, ...kids)`.
 - **Tools down the side.** Left edge by default, right in settings: Pencil, Move, Erase, Talk, Undo, Fit, and Tools, which opens the chest with every tool and command in groups. Up to ten of the person's own tools under them.
@@ -98,7 +169,7 @@ V.tool({ id: 'rect', name: 'Rectangle', icon: 'rect', group: 'draft', keys: [], 
 - **A phone** (under 600 px wide): look, flip prints, talk, leave a note. Commands with `phone: true`. No drawing tools.
 - `V.panel` fields: `{ icon, name, order, make(app, el) }` returning `refresh()`, called when the document, session or data changes while it is open.
 
-Icon names are drawn by D in `ui/icons.js` (24 by 24, one stroke style). Use a clear name; D draws every name that commands and tools ask for, and a test lists any that are missing.
+Icon names are drawn in `ui/icons.js` (24 by 24, one stroke style). Use a clear name; every name that commands and tools ask for is drawn there, and `tests/smoke_screen.js` fails on any that is missing.
 
 ## Left out of 2.1.0
 Rain and sag, skating and the other animations, splats. Notes of them in imported data are kept in the record and not shown. Printing to PDF was not picked. The link to V0.12 stays in ⚙️, next to one for V1.7.0.
