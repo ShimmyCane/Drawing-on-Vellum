@@ -1,5 +1,5 @@
 /* Drawing on Vellum: points, lines and closed shapes on a sheet, [u, v] in inches, v down. What every drafting file
-   shares: clipping, crossings, straightening, smoothing, thinning, and rubbing out part of a line. Pure
+   shares: clipping, crossings, straightening, even steps, thinning, and rubbing out part of a line. Pure
    (tests/test_drafting.js). */
 (function (root) {
   'use strict';
@@ -86,8 +86,10 @@
   }
   // Straight across or straight up, whichever is nearer, as an ortho lock does.
   const square = (a, b) => (Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]) ? [b[0], a[1]] : [a[0], b[1]]);
-  // Even steps along a line.
+  // Even steps along a line: n + 1 points from end to end. One point stays where it is; none gives none.
   function even(pts, n) {
+    if (!pts.length) return [];
+    if (pts.length === 1 || !(n >= 1)) return Array.from({ length: n >= 1 ? n + 1 : 1 }, () => pts[0].slice(0, 2));
     const run = [0];
     for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + dist(pts[i - 1], pts[i]));
     const all = run[run.length - 1];
@@ -98,14 +100,6 @@
       const t = Math.min(1, (d - run[j]) / (run[j + 1] - run[j] || 1)), a = pts[j], b = pts[j + 1];
       return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     });
-  }
-  // A shaky line made fair, as along a French curve: each point is averaged with its neighbours. The ends stay.
-  function smooth(pts) {
-    if (pts.length < 4) return pts.map((p) => p.slice());
-    let out = even(pts, Math.min(64, Math.max(12, pts.length)));
-    for (let k = 0; k < 14; k++) out = out.map((p, i) => (i && i < out.length - 1
-      ? [(out[i - 1][0] + 2 * p[0] + out[i + 1][0]) / 4, (out[i - 1][1] + 2 * p[1] + out[i + 1][1]) / 4] : p));
-    return out.map((p) => [p[0], p[1], 0.5]);
   }
   // Fewer points for the same line (Douglas and Peucker): none is further than `off` from where it was.
   function thin(pts, off) {
@@ -130,8 +124,11 @@
     if (distance(p, pts) >= r) return null;
     const away = (q) => dist(q, p) < r && (!only || only(q)), fine = [], grain = Math.min(r / 4, step || r);
     pts.forEach((b, i) => {
-      const a = pts[i - 1], n = a ? Math.min(400, Math.ceil(dist(a, b) / grain)) : 0;
-      if (a && toSegment(p, a, b) < r) for (let k = 1; k < n; k++) fine.push({ p: [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n].concat(b.slice(2)), made: true });
+      const a = pts[i - 1], l = a ? dist(a, b) : 0, n = Math.ceil(l / grain), f = a && foot(p, a, b), off = f ? dist(p, f.p) : r;
+      if (off < r) {        // only the steps within r of p, and one more each side: the others are never rubbed, and never kept
+        const half = Math.sqrt(r * r - off * off) / l, lo = Math.max(1, Math.floor((f.t - half) * n) - 1), hi = Math.min(n - 1, Math.ceil((f.t + half) * n) + 1);
+        for (let k = lo; k <= hi; k++) fine.push({ p: [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n].concat(b.slice(2)), made: true });
+      }
       fine.push({ p: b });
     });
     if (!fine.some((q) => away(q.p))) return null;
@@ -154,7 +151,7 @@
 
   V.geo = {
     TAU, add, sub, mul, dot, cross, dist, mid, unit, angle, at, spin, turnOf, r4, round, foot, toSegment, distance, crossing, boxOf, area, inside,
-    spans, clipRun, straight, square, even, smooth, thin, thinRing, rub, arcThrough, onArc,
+    spans, clipRun, straight, square, even, thin, thinRing, rub, arcThrough, onArc,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

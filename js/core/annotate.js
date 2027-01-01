@@ -19,10 +19,11 @@
       for (const word of para.split(' ')) {
         const next = line ? `${line} ${word}` : word;
         if (!width || !line || wide(next, h, bold) <= width) line = next; else { out.push(line); line = word; }
-        while (width && Array.from(line).length > 1 && wide(line, h, bold) > width) {      // one long word
-          let n = 1;
-          while (wide(line.slice(0, n + 1), h, bold) <= width) n++;
-          out.push(line.slice(0, n)); line = line.slice(n);
+        while (width && Array.from(line).length > 1 && wide(line, h, bold) > width) {      // one long word, cut between letters
+          const cs = Array.from(line), k = h * (bold ? 1.13 : 1.06);      // letters, not halves of an emoji
+          let n = 1, sum = letter(cs[0]);
+          while (n < cs.length - 1 && (sum + letter(cs[n])) * k <= width) sum += letter(cs[n++]);
+          out.push(cs.slice(0, n).join('')); line = cs.slice(n).join('');
         }
       }
       out.push(line);
@@ -113,7 +114,8 @@
   }
   // Which way a section looks, on the plan. Standing at a and facing b it looks to the left.
   const lookOf = (it) => { const d = G.unit(G.sub(it.b, it.a)), k = it.flip ? -1 : 1; return [d[1] * k, -d[0] * k]; };
-  const cutSize = (it) => it.h || Math.max(G.dist(it.a, it.b) / 40, 0.01);
+  // Its size: h when that is over 0, never so small that the dashes would be more than a few thousand.
+  const cutSize = (it) => { const l = G.dist(it.a, it.b); return it.h > 0 ? Math.max(it.h, l / 20000) : Math.max(l / 40, 0.01); };
   // A long and short dashed line between two bubbles, each with a solid point on the side it looks to.
   function cutPrims(it) {
     const h = cutSize(it), r = 1.7 * h, d = G.unit(G.sub(it.b, it.a)), look = lookOf(it), out = [], l = G.dist(it.a, it.b);

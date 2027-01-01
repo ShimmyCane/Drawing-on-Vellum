@@ -19,8 +19,9 @@
   const fin = (n) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 10000;
   const point = (p, n) => Array.isArray(p) && p.length === n && p.every(fin);
 
-  // Feet and inches, to the nearest 1/8 in: 10'-4 1/2"
+  // Feet and inches, to the nearest 1/8 in: 10'-4 1/2". Empty when it is not a number
   function formatLength(inches) {
+    if (!Number.isFinite(+inches)) return '';
     const units = Math.round(Math.abs(inches) * 8);
     const feet = Math.floor(units / 96);
     const rem = units - feet * 96;
@@ -94,9 +95,10 @@
     if (i < 0) throw new Error(`there is no "${op.id}"`);
     if (op.op === 'delete') { m.parts.splice(i, 1); return m; }
     if (op.op === 'modify') {
-      m.parts[i] = Object.assign({}, m.parts[i], clone(op.set || {}), { id: op.id });
-      const bad = problemsWith(m.parts[i]);
-      if (bad.length) throw new Error(bad.join('; '));
+      const part = Object.assign({}, m.parts[i], clone(op.set || {}), { id: op.id });
+      const bad = problemsWith(part);
+      if (bad.length) throw new Error(bad.join('; '));       // checked before it goes in, so a refused change leaves the part
+      m.parts[i] = part;
       return m;
     }
     throw new Error(`unknown operation "${op.op}"`);

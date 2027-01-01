@@ -19,6 +19,14 @@ test('lines are read in model inches, up is positive', () => {
   assert.strictEqual(out.strokes[0].drawn_with, '0.70 pen');
   assert.deepStrictEqual([out.strokes[1].to, out.strokes[1].length, out.strokes[1].exact], [{ x: 0, z: 20 }, 20, true]);
 });
+test('a turned rectangle says its turn in degrees, and a stroke with no points is left out', () => {
+  const p = table([{ id: 'r', kind: 'rect', at: [0, -10], w: 8, h: 4, angle: 30 }, { id: 'e', kind: 'ink', pts: [] }, { id: 'i', kind: 'ink', pts: [[0, 0]] }]);
+  const out = V.package.sheet(p, p.A);
+  assert.strictEqual(out.strokes[0].turned, -30);
+  assert.deepStrictEqual(out.strokes.map((s) => s.stroke), ['r', 'i']);
+  assert.strictEqual(out.strokes[1].shape, 'mark');
+  assert.ok(V.package.whole(p).sheets.length > 0, 'the whole package still reads');
+});
 test('words stay with the lines drawn as they were said', () => {
   const p = table([{ id: 'i1', kind: 'ink', pts: ring }], [{ id: 'w', sheet: 'example-birdfeeder-A', text: 'a round window', at: 5, items: ['i1', 'gone'] }]);
   assert.deepStrictEqual(V.package.sheet(p, p.A).said, [{ said: 'a round window', while_drawing: ['i1'] }]);
