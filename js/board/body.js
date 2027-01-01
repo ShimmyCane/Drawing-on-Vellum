@@ -9,6 +9,11 @@
   V.createBody = function (parts) {
     const { app, images, solid } = parts,
       stills = new Map();
+    // A still is drawn at once where it is asked for and never handed out, so its memory can be given back when it goes.
+    const drop = (id) => {
+      V.budget.free(stills.get(id).canvas);
+      stills.delete(id);
+    };
     const modelOf = (s) => app.model(s.version);
 
     // ---------- 3-D: a picture for each view, made again only when its angle, its parts or its size step changes ---------
@@ -229,10 +234,13 @@
       modelOf,
       spec,
       forget(seen) {
-        for (const [id, q] of stills) if (q.seen < seen) stills.delete(id);
-      }, // stills that have left the screen
+        for (const [id, q] of stills) if (q.seen < seen) drop(id);
+        const now = Math.max(0, ...[...stills.values()].map((q) => q.seen)), // the painting that is ending
+          list = [...stills].map(([key, q]) => ({ key, seen: q.seen, bytes: V.budget.bytes(q.canvas.width, q.canvas.height) }));
+        V.budget.evict(list, now, V.budget.SHARE.stills, 0).forEach(drop);
+      }, // stills that have left the screen, and the longest unused while they hold more than their share
       clear() {
-        stills.clear();
+        [...stills.keys()].forEach(drop);
       },
     };
   };

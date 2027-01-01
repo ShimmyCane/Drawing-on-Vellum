@@ -16,6 +16,7 @@
   async function prepare(file) {
     const url = URL.createObjectURL(file),
       img = new Image();
+    let c = null; // the working canvas, up to 2000 px: its memory is given back when the picture is kept
     try {
       img.src = url;
       await img.decode().catch(() => {
@@ -23,8 +24,8 @@
       });
       const w0 = img.naturalWidth || 1000,
         h0 = img.naturalHeight || 1000,
-        k = Math.min(1, MOST / Math.max(w0, h0)),
-        c = root.document.createElement('canvas');
+        k = Math.min(1, MOST / Math.max(w0, h0));
+      c = root.document.createElement('canvas');
       c.width = Math.max(1, Math.round(w0 * k));
       c.height = Math.max(1, Math.round(h0 * k));
       const ctx = c.getContext('2d'),
@@ -42,6 +43,7 @@
       return { blob, w: c.width, h: c.height, name: nameOf(file) };
     } finally {
       URL.revokeObjectURL(url);
+      V.budget.free(c);
     }
   }
 

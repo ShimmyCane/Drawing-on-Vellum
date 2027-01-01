@@ -80,16 +80,14 @@
       }));
   }
   const SAID = { note: 'Note', 'on it': 'Written on it', said: 'Said' };
-  function sheetRow(app, r) {
+  // pics: the pictures of this Find (V.sheetPictures, features/sheetlist.js), kept from one key to the next.
+  function sheetRow(app, r, pics) {
     const { ui } = app,
       h = ui.el,
       s = r.sheet,
       pic = h('span', { class: 'pic', style: { aspectRatio: `${s.w} / ${s.h}` } });
-    const c = !s.archived && app.board.picture(s, 176);
-    if (c) {
-      c.setAttribute('aria-hidden', 'true');
-      pic.append(c);
-    }
+    const c = !s.archived && pics.get(s);
+    if (c) pic.append(c);
     const more = [SAID[r.as] ? `${SAID[r.as]}: ${r.text}` : V.sheets.kindOf(s).name, s.archived ? 'archived' : s.folded ? 'folded' : null].filter(Boolean).join(' · ');
     return { el: [pic, h('span', null, h('b', null, V.sheets.title(s)), h('small', null, more))], run: () => V.sheetWork.go(app, s.id), help: 'Goes to this sheet.' };
   }
@@ -104,17 +102,17 @@
       },
     };
   }
-  function results(app, typed, sheets) {
+  function results(app, typed, sheets, pics) {
     const words = plain(typed).split(' ').filter(Boolean),
       here = app.session.get().sheet;
     if (!words.length) {
-      const all = V.sheetWork.inOrder(app).map((s) => sheetRow(app, { sheet: s, as: 'name' }));
-      return [{ name: all.length ? 'All sheets' : 'No sheets yet', rows: all.slice(0, MOST) }];
+      const all = V.sheetWork.inOrder(app); // pictures for the rows shown only
+      return [{ name: all.length ? 'All sheets' : 'No sheets yet', rows: all.slice(0, MOST).map((s) => sheetRow(app, { sheet: s, as: 'name' }, pics)) }];
     }
     const found = search(sheets, typed)
       .filter((r) => r.sheet.id !== here || r.n > 0)
       .slice(0, MOST)
-      .map((r) => sheetRow(app, r));
+      .map((r) => sheetRow(app, r, pics));
     const tools = V.things
       .all(app)
       .filter((t) => !ownPhone(app, t))
@@ -140,7 +138,7 @@
     autocomplete: 'off',
     enterkeyhint: 'go',
   };
-  function fillFind(app, el, close) {
+  function fillFind(app, el, close, pics) {
     const h = app.ui.el,
       sheets = collect(app),
       list = h('div', { class: 'found', role: 'listbox', id: 'found', 'aria-label': 'What was found' }),
@@ -159,7 +157,7 @@
       rows[at].at.scrollIntoView({ block: 'nearest' });
     }
     function fill() {
-      const groups = results(app, box.value, sheets);
+      const groups = results(app, box.value, sheets, pics);
       rows = groups.flatMap((g) => g.rows);
       rows.forEach((r, i) => {
         r.at = h('button', { class: 'row', role: 'option', id: `found${i}`, tabIndex: -1, 'aria-disabled': !!r.off, click: () => take(r) }, r.el);
@@ -181,7 +179,11 @@
     el.append(h('div', { class: 'look' }, box), list);
     fill();
   }
-  const open = (app) => app.ui.dialog({ title: 'Find', make: (el, close) => fillFind(app, el, close) });
+  // The pictures are kept while Find is open, and given back when it closes.
+  function open(app) {
+    const pics = V.sheetPictures(app, 176);
+    app.ui.dialog({ title: 'Find', make: (el, close) => fillFind(app, el, close, pics), closed: () => pics.clear() });
+  }
 
   V.command({
     id: 'app.find',

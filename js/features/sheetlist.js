@@ -4,21 +4,38 @@
   'use strict';
   const V = root.VL || (root.VL = {});
   const WIDE = 88;
-  const pictures = new Map(); // sheet id -> { of: [what it was made from], canvas }
 
-  // The picture of a sheet, made when it comes into sight and kept until the sheet changes.
+  // Small pictures of sheets for a list, here and in Find, each kept until its sheet, what is on it or the model changes.
+  // One keeper for each list, as a canvas shows in one place only. What it lets go is in no list any more, so it is freed.
+  V.sheetPictures = function (app, width) {
+    const kept = new Map(); // sheet id -> { of: [what it was made from], canvas }
+    const drop = (id) => {
+      V.budget.free(kept.get(id).canvas);
+      kept.delete(id);
+    };
+    return {
+      get(s) {
+        const of = [s, app.doc.items(s.id), s.model || s.kind === 'view' ? app.model() : null],
+          had = kept.get(s.id);
+        if (had && had.of.every((q, i) => q === of[i])) return had.canvas;
+        if (had) drop(s.id);
+        const c = app.board.picture(s, width);
+        if (!c) return null;
+        c.setAttribute('aria-hidden', 'true');
+        kept.set(s.id, { of, canvas: c });
+        return c;
+      },
+      clear: () => [...kept.keys()].forEach(drop),
+      size: () => kept.size,
+    };
+  };
+  let pictures = null;
+  const keeper = (app) => pictures || (pictures = V.sheetPictures(app, WIDE * 2));
+
+  // The picture of a sheet, made when it comes into sight.
   function small(app, sheet, into) {
-    const of = [sheet, app.doc.items(sheet.id), sheet.model || sheet.kind === 'view' ? app.model() : null],
-      had = pictures.get(sheet.id);
-    if (had && had.of.every((q, i) => q === of[i])) {
-      into.replaceChildren(had.canvas);
-      return;
-    }
-    const c = app.board.picture(sheet, WIDE * 2);
-    if (!c) return;
-    c.setAttribute('aria-hidden', 'true');
-    pictures.set(sheet.id, { of, canvas: c });
-    into.replaceChildren(c);
+    const c = keeper(app).get(sheet);
+    if (c) into.replaceChildren(c);
   }
   function said(app, s) {
     const n = app.doc.items(s.id).length,
@@ -27,17 +44,28 @@
     return [s.name === kind ? null : kind, s.kind === 'view' ? null : what, s.folded ? 'folded' : null, s.hidden ? 'contents hidden' : null].filter(Boolean).join(' · ') || kind;
   }
 
-  // Pictures are made only for the rows in sight.
+  // Pictures are made only for the rows in sight. A list is watched by its own eye, which is shut when the list is made
+  // again, when the panel is made again, or when it is seen to be closed, so no row that has gone is watched.
   function watcher(app, el) {
-    const seen = (e) => {
+    let eye = null;
+    const seen = (e, by) => {
       const s = e.isIntersecting && app.doc.sheet(e.target.dataset.sheet);
       if (!s) return;
-      eye.unobserve(e.target);
+      by.unobserve(e.target);
       small(app, s, e.target);
     };
-    const eye = new root.IntersectionObserver((list) => list.forEach(seen), { root: el, rootMargin: '200px' });
-    return eye;
+    const shut = () => {
+      if (eye) eye.disconnect();
+      eye = null;
+    };
+    const fresh = () => {
+      shut();
+      eye = new root.IntersectionObserver((list, by) => (el.isConnected ? list.forEach((e) => seen(e, by)) : by.disconnect()), { root: el, rootMargin: '200px' });
+      return eye;
+    };
+    return { fresh, shut };
   }
+  let shutLast = () => {};
   function row(app, eye, s, depth, away) {
     const { ui } = app,
       h = ui.el,
@@ -84,13 +112,15 @@
       list = h('div', { class: 'sheetlist' }),
       old = h('div'),
       bar = h('div', { class: 'acts' }),
-      eye = watcher(app, el);
+      eyes = [watcher(app, el), watcher(app, el)];
+    shutLast();
+    shutLast = () => eyes.forEach((w) => w.shut());
     const key = () => [app.session.get().sheet, app.doc.sheets().map((s) => [s.id, s.updated, app.doc.items(s.id).length])];
-    const paint = ui.live(list, key, () => rows(app, eye));
+    const paint = ui.live(list, key, () => rows(app, eyes[0].fresh()));
     const paintOld = ui.live(
       old,
       () => inArchive(app).map((s) => [s.id, s.updated]),
-      () => archive(app, eye)
+      () => archive(app, eyes[1].fresh())
     );
     const paintBar = ui.live(
       bar,
@@ -121,7 +151,7 @@
   });
   V.feature({
     id: 'sheets',
-    start: (app) => app.doc.on('open', () => pictures.clear()),
+    start: (app) => app.doc.on('open', () => keeper(app).clear()),
     panel: { icon: 'sheets', name: 'Sheets', order: 10, make: panel, help: 'Every sheet in the project, with a small picture.' },
   });
 })(typeof window !== 'undefined' ? window : globalThis);
