@@ -169,3 +169,19 @@
 - **`game/index.html` loads board files without the rest of the app.** A board file that calls a new `V.*` part must check that it is there.
 - **The version is bumped by the workflow on merge.** Do not bump it by hand.
 - **Built and tested is not tried.** The camera has not been used on a real iPad, and nothing limits how far its picture slides up or down.
+
+## 2027-01-01 (cleanup: bugs, speed, tests, rules load first)
+- **Read first, then build.** Three read-only reviewers (speed and memory, edge cases, structure) ran before any builder. Their findings became four builders' lists, each with its own files and worktree; the merges had no conflict.
+- **Probe an edge case before calling it a bug.** Each of the 12 was shown by a small script first. Two that looked wrong (a ring of sheets in the tree, a listener removing itself) were fine.
+- **A cache that counts keys beats one that reads records.** The save light counted what waits by reading every waiting record; signed out, nothing is ever sent, so each stroke read the device's whole history. Counting keys gives the same number in about a thousandth of the time.
+- **Ask whether something changed before working it out again.** `app.model()` rebuilt its key from every operation on every paint; it now looks at `doc.version()` first.
+- **One listener that throws must not silence the others.** Saving listens for 'change'; an error in an earlier listener meant a change was on the Undo list and never saved.
+- **A step after Undo is a new step.** Join keys are per record, so a drag after an Undo could fold into a step made before it.
+- **Load the rules before anything else.** `geometry.js` loaded after the board, so three rule files kept their own copies of its helpers. `tests/test_loads.js` now loads every script in page order in node and pins the order commands, tools and features register in, which decides who gets a touch first.
+- **No browser here? Run the page tests on GitHub.** `.github/workflows/tests.yml` runs every test, the browser ones in headless Chromium, on each pull request. The first run passed 75 of 76; the pictures test failed once and passed on the next run, and the log did not say why. A browser test now prints the errors it saw, so the next failure names its cause.
+- **One canvas budget for the whole page.** The picture caches were sized one by one and could add up past the 384 MB an iPad allows for all canvases. `core/budget.js` splits one figure among them, counts close-ups, and frees a canvas when it is dropped, except pictures handed to the Sheets panel and Find.
+- **A change begun inside another is part of it.** Nothing nests today; if something does, it is one Undo step under the outer name and a failed action leaves nothing behind.
+- Still not measured: a frame while panning a sheet in use, on a real iPad.
+- **Pace saving by size.** On a big project the quiet pause before a save grows by a second for each 500 records waiting, up to 10 s, and a save still goes within a minute of the first change.
+- **More tests found more than the audit did.** Five test builders (pencil input, sheets and the model, saving and Undo, bad and huge data, coverage) added about 170 cases and fixed about 30 bugs, among them: a finger landing mid-line left the line half drawn; lifting one of three pinching fingers made the table jump; Undo put back whole records, undoing a later fold; a clock set back stopped pulls; a 50,000-point line ran DXF and hatches out of stack; one 100,000-letter word took 9 s to wrap. `tools/test_all.sh --coverage` now shows which lines any test reaches.
+- Still open: making an empty print set the sheet in use throws in `features/prints.js`; textured hatches are slow past a few thousand corners.

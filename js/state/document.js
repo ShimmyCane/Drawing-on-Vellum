@@ -14,6 +14,7 @@
     const now = (opts && opts.now) || (() => new Date().toISOString());
     const events = V.events();
     let project = null, tables = blank(), bySheet = new Map(), past = [], undone = [], count = 0, listCache = null;
+    let joinable = false;                           // after an Undo or Redo the next change starts a step of its own
     function blank() { return Object.fromEntries(R.IN_PROJECT.map((t) => [t, new Map()])); }
 
     // ---------- reading: deleted records are not given ----------
@@ -45,16 +46,19 @@
       const t = now(), was = before && Date.parse(before.updated);
       return was && was >= Date.parse(t) ? new Date(was + 1).toISOString() : t;
     }
-    // run gets { put, patch, remove, get, items, sheets }. o: { join: 'key' } adds to the last step when it has the same
-    // key (a drag); { undo: false } leaves it out of Undo (a fold, a move of the view).
-    function change(name, run, o) {
-      const changes = new Map();
+    // Put a record back as it was: `was` null takes it away.
+    function putBack(table, id, was) { if (was) store(table, was); else { tables[table].delete(id); bySheet.clear(); listCache = null; } }
+    // The change whose run function is running now. A change begun inside it is part of it: no step or event of its own.
+    let running = null;
+    function begin() {
+      const t = { changes: new Map(), marks: [] };   // marks: what each change begun inside had found, to put back if it throws
       const write = (table, id, after) => {
-        const key = `${table}:${id}`, had = changes.get(key);
-        changes.set(key, { table, id, before: had ? had.before : raw(table, id), after });
+        const key = `${table}:${id}`, had = t.changes.get(key);
+        for (const m of t.marks) if (!m.has(key)) m.set(key, { table, id, had, was: raw(table, id) });
+        t.changes.set(key, { table, id, before: had ? had.before : raw(table, id), after });
         store(table, after);
       };
-      const tx = {
+      t.tx = {
         get, items, sheets,
         put(table, record) {
           if (!record || !record.id) throw new Error(`a record in ${table} needs an id`);
@@ -64,6 +68,7 @@
         patch(table, id, fields) {                   // null takes a field away
           const was = get(table, id);
           if (!was) return null;
+          if (fields && 'id' in fields && fields.id !== id) throw new Error(`a record in ${table} keeps its id`);
           const next = Object.assign({}, was, fields, { updated: stamp(was) });
           for (const k of Object.keys(next)) if (next[k] === null || next[k] === undefined) delete next[k];
           write(table, id, Object.freeze(next));
@@ -71,25 +76,54 @@
         },
         remove(table, id) { const was = get(table, id); if (was) write(table, id, Object.freeze(R.tombstone(table, was, stamp(was)))); },
       };
-      let out;
-      try { out = run(tx); } catch (err) {           // all or nothing
-        for (const c of changes.values()) if (c.before) store(c.table, c.before); else { tables[c.table].delete(c.id); bySheet.clear(); listCache = null; }
+      return t;
+    }
+    // Inside another change: its writes are the outer one's. If it throws, only its own writes are put back.
+    function within(t, run) {
+      const mark = new Map();
+      t.marks.push(mark);
+      try { return run(t.tx); } catch (err) {
+        for (const m of mark.values()) { putBack(m.table, m.id, m.was); if (m.had) t.changes.set(`${m.table}:${m.id}`, m.had); else t.changes.delete(`${m.table}:${m.id}`); }
         throw err;
-      }
-      if (!changes.size) return out;
-      const list = [...changes.values()], last = past[past.length - 1];
-      if (!o || o.undo !== false) {
-        if (o && o.join && last && last.join === o.join) {
-          for (const c of list) {
-            const had = last.changes.find((q) => q.table === c.table && q.id === c.id);
-            if (had) had.after = c.after; else last.changes.push(Object.assign({}, c));
-          }
-        } else past.push({ name, join: o && o.join, changes: list.map((c) => Object.assign({}, c)) });
-        if (past.length > MOST) past.shift();
-        undone = [];
-      }
+      } finally { t.marks.splice(t.marks.indexOf(mark), 1); }
+    }
+    // run gets { put, patch, remove, get, items, sheets }. o: { join: 'key' } adds to the last step when it has the same
+    // key (a drag); { undo: false } leaves it out of Undo (a fold, a move of the view). Begun inside another change's run
+    // function, it is part of that one (its name and o are not used); begun by a listener after a change, it is its own.
+    function change(name, run, o) {
+      if (running) return within(running, run);
+      const t = running = begin();
+      let out;
+      try { out = run(t.tx); } catch (err) {         // all or nothing
+        for (const c of t.changes.values()) putBack(c.table, c.id, c.before);
+        throw err;
+      } finally { running = null; }
+      if (!t.changes.size) return out;
+      const list = [...t.changes.values()];
+      if (!o || o.undo !== false) keep(name, list, o && o.join);
       count++;
       events.tell('change', { name, changes: list, source: 'local' });
+      return out;
+    }
+    // One step of Undo, or more of the last one when it is a drag with the same key.
+    function keep(name, list, join) {
+      const last = past[past.length - 1];
+      if (join && joinable && last && last.join === join) {
+        const had = new Map(last.changes.map((q) => [`${q.table}:${q.id}`, q]));
+        for (const c of list) { const q = had.get(`${c.table}:${c.id}`); if (q) q.after = c.after; else last.changes.push(Object.assign({}, c)); }
+      } else past.push({ name, join, changes: list.map((c) => Object.assign({}, c)) });
+      if (past.length > MOST) past.shift();
+      undone = []; joinable = true;
+    }
+    // The record as it is now, with the fields that one step changed (from -> want) set to want. Fields changed since by
+    // a change left out of Undo (a fold, a turn of the view) stay as they are now.
+    function over(is, from, want) {
+      if (!is || is.deleted || !from || from.deleted) return Object.assign({}, want);
+      const out = Object.assign({}, is);
+      for (const k of new Set(Object.keys(from).concat(Object.keys(want)))) {
+        if (k === 'updated' || from[k] === want[k]) continue;
+        if (want[k] === undefined) delete out[k]; else out[k] = want[k];
+      }
       return out;
     }
     // Put one step back, or do it again.
@@ -99,12 +133,12 @@
       if (!s) return null;
       const list = s.changes.map((c) => {
         const is = raw(c.table, c.id), want = back ? c.before : c.after, updated = stamp(is);
-        const next = Object.freeze(want && !want.deleted ? Object.assign({}, want, { updated }) : R.tombstone(c.table, is, updated));
+        const next = Object.freeze(want && !want.deleted ? Object.assign(over(is, back ? c.after : c.before, want), { updated }) : R.tombstone(c.table, is, updated));
         store(c.table, next);
         return { table: c.table, id: c.id, before: is, after: next };
       });
       to.push(s);
-      count++;
+      count++; joinable = false;
       events.tell('change', { name: s.name, changes: list, source: back ? 'undo' : 'redo' });
       return s.name;
     }
@@ -113,7 +147,7 @@
     // ---------- opening, and what arrives from the database ----------
     function open(p, records) {                     // records: { sheets: [...], items: [...], ... }
       if (project) events.tell('leaving', { project });      // what was begun is finished while its project is still here
-      project = p; tables = blank(); bySheet = new Map(); listCache = null; past = []; undone = []; count++;
+      project = p; tables = blank(); bySheet = new Map(); listCache = null; past = []; undone = []; joinable = false; count++;
       for (const t of R.IN_PROJECT) for (const r of (records && records[t]) || []) tables[t].set(r.id, Object.freeze(r));
       events.tell('open', { project });
     }

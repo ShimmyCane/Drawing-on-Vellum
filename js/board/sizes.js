@@ -1,14 +1,17 @@
 /* Drawing on Vellum: kept pictures of drawings, so that what does not change is not painted again. A drawing is kept
    at the smallest of a few widths that looks sharp, or, close up, exactly as it shows on the screen. A line added on top
-   is painted onto the picture there is. The choices are pure (tests/test_board.js). */
+   is painted onto the picture there is. All of them, close-ups too, keep to one share of the page's budget
+   (core/budget.js), and a picture let go gives its memory back at once. The choices are pure (tests/test_board.js,
+   tests/test_budget.js). */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
+  if (typeof module !== 'undefined' && module.exports) require('../core/budget.js');
+  const B = V.budget;
   const STEPS = [320, 800, 1600],
     LEVEL = ['card', 'preview', 'preview'],
-    MB = 1024 * 1024,
-    BUDGET = 96 * MB,
-    LIVE = 5,
+    BUDGET = B.SHARE.sheets,
+    LIVE = 3,
     TIME = 9;
   // The step for a sheet so many device pixels wide; -1: paint it as it shows.
   const stepFor = (wide) => STEPS.findIndex((n) => n >= wide * 0.85);
@@ -19,7 +22,21 @@
     return now.slice(was.length).some((it) => it.back || it.kind === 'picture') ? -1 : now.length - was.length;
   }
   const same = (a, b) => a.length === b.length && a.every((n, i) => n === b[i]);
-  V.sizes = { STEPS, BUDGET, stepFor, grown, same };
+  // Which kept pictures to let go: [{ w, h, seen, live }] -> their places in the list, steps listed before close-ups.
+  // A close-up unused for 30 paintings goes, and so do all but the `most` last used; then the longest unused of all,
+  // close-ups counted, until they fit the budget. Nothing shown in this painting (seen >= clock) goes.
+  function toDrop(list, clock, budget, most) {
+    const lives = list.map((e, at) => ({ e, at })).filter((q) => q.e.live),
+      out = new Set();
+    lives.sort((a, b) => a.e.seen - b.e.seen);
+    lives.forEach((q, i) => {
+      if (q.e.seen < clock - 30 || (q.e.seen < clock && lives.length - i > most)) out.add(q.at);
+    });
+    const left = list.map((e, at) => ({ key: at, seen: e.seen, bytes: B.bytes(e.w, e.h) })).filter((q) => !out.has(q.key));
+    for (const at of B.evict(left, clock, budget, 0)) out.add(at);
+    return [...out];
+  }
+  V.sizes = { STEPS, BUDGET, LIVE, stepFor, grown, same, toDrop };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = V;
     return;
@@ -155,27 +172,29 @@
       ctx.restore();
     }
 
+    const drop = (k) => k.steps.concat(k.live || []).forEach((e) => e && B.free(e.canvas));
+    // The sheets no longer on the table go; of the rest, what toDrop picks. Nothing here is handed out, so all can be freed.
     function trim(list) {
       const ids = new Set(list.map((s) => s.id)),
-        all = [];
+        steps = [],
+        lives = [];
       for (const [id, k] of kept) {
         if (!ids.has(id)) {
+          drop(k);
           kept.delete(id);
           continue;
         }
         k.steps.forEach((e, i) => {
-          if (e) all.push({ k, i, e });
+          if (e) steps.push({ k, i, e });
         });
+        if (k.live) lives.push({ k, e: k.live });
       }
-      const lives = [...kept.values()].filter((k) => k.live).sort((a, b) => a.live.seen - b.live.seen);
-      lives.forEach((k, i) => {
-        if (k.live.seen < clock - 30 || (k.live.seen < clock && lives.length - i > LIVE)) k.live = null;
-      });
-      let held = all.reduce((n, q) => n + q.e.w * q.e.h * 4, 0);
-      for (const q of all.sort((a, b) => a.e.seen - b.e.seen)) {
-        if (held <= BUDGET || q.e.seen >= clock) break;
-        held -= q.e.w * q.e.h * 4;
-        delete q.k.steps[q.i];
+      const all = steps.concat(lives);
+      for (const at of toDrop(all.map((q) => ({ w: q.e.w, h: q.e.h, seen: q.e.seen, live: q.i === undefined })), clock, BUDGET, LIVE)) {
+        const q = all[at];
+        B.free(q.e.canvas);
+        if (q.i === undefined) q.k.live = null;
+        else delete q.k.steps[q.i];
       }
     }
     return {
@@ -203,6 +222,7 @@
         return out;
       },
       clear() {
+        kept.forEach(drop);
         kept.clear();
       },
       stats: () => ({ made, held: [...kept.values()].reduce((n, k) => n + k.steps.concat(k.live || []).reduce((m, e) => m + (e ? e.w * e.h * 4 : 0), 0), 0) }),

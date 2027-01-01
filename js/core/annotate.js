@@ -6,6 +6,8 @@
   const V = root.VL || (root.VL = {});
   if (typeof module !== 'undefined' && module.exports) { require('./geometry.js'); require('./units.js'); }
   const G = V.geo, LINE = 1.65, PAD = 0.6;          // from one line of words to the next; from words to their leader
+  // The height of a capital, and a width to wrap at: a number over 0, else 1 and none, so a broken record still reads.
+  const hOf = (it) => (Number.isFinite(it.h) && it.h > 0 ? it.h : 1), widthOf = (it) => (Number.isFinite(it.width) && it.width > 0 ? it.width : 0);
 
   // ---------- words. Widths are of an ordinary sans serif letter, in capital heights, so every device wraps alike -----
   const WIDE = { ' ': 0.39, i: 0.32, j: 0.33, l: 0.32, I: 0.4, f: 0.42, t: 0.42, r: 0.5, m: 1.2, w: 1.02, M: 1.18, W: 1.36, '-': 0.48, "'": 0.3, '"': 0.52, '.': 0.39, ',': 0.39,
@@ -19,10 +21,16 @@
       for (const word of para.split(' ')) {
         const next = line ? `${line} ${word}` : word;
         if (!width || !line || wide(next, h, bold) <= width) line = next; else { out.push(line); line = word; }
-        while (width && Array.from(line).length > 1 && wide(line, h, bold) > width) {      // one long word
-          let n = 1;
-          while (wide(line.slice(0, n + 1), h, bold) <= width) n++;
-          out.push(line.slice(0, n)); line = line.slice(n);
+        if (width && Array.from(line).length > 1 && wide(line, h, bold) > width) {      // one long word, cut between letters
+          const cs = Array.from(line), k = h * (bold ? 1.13 : 1.06);      // letters, not halves of an emoji
+          let from = 0;      // read once from end to end, so a word of many thousand letters is quick
+          while (cs.length - from > 1) {
+            let n = from + 1, sum = letter(cs[from]);
+            while (n < cs.length - 1 && (sum + letter(cs[n])) * k <= width) sum += letter(cs[n++]);
+            if (n === cs.length - 1 && wide(cs.slice(from).join(''), h, bold) <= width) break;      // the rest fits
+            out.push(cs.slice(from, n).join('')); from = n;
+          }
+          line = cs.slice(from).join('');
         }
       }
       out.push(line);
@@ -32,8 +40,8 @@
   const alignOf = (it) => ({ center: 'middle', middle: 'middle', right: 'end', end: 'end' }[it.align] || 'start');
   // { lines, box: [u0, v0, u1, v1], width, leader: the whole run from the tip to the words, or null }
   function words(it) {
-    const h = it.h || 1, said = it.caps ? String(it.text || '').toUpperCase() : it.text, lines = wrap(said, it.width, h, it.bold),
-      width = it.width || Math.max(h, ...lines.map((l) => wide(l, h, it.bold)));
+    const h = hOf(it), said = it.caps ? String(it.text || '').toUpperCase() : it.text, lines = wrap(said, widthOf(it), h, it.bold),
+      width = widthOf(it) || Math.max(h, ...lines.map((l) => wide(l, h, it.bold)));
     const [u, v] = it.at, high = h * (1 + LINE * (lines.length - 1)), box = [u, v, u + width, v + high];
     if (!it.leader || !it.leader.length) return { lines, box, width, leader: null };
     const last = it.leader[it.leader.length - 1], left = last[0] < u + width / 2;      // from the left it meets the first line; from the right, the last
@@ -45,7 +53,7 @@
   const arrow = (tip, from, h) => { const d = G.unit(G.sub(tip, from)), n = [-d[1], d[0]], b = G.sub(tip, G.mul(d, h * 1.35));
     return { k: 'path', pts: [tip, G.add(b, G.mul(n, h * 0.24)), G.sub(b, G.mul(n, h * 0.24))], closed: true, fill: true }; };
   function textPrims(it) {
-    const h = it.h || 1, w = words(it), align = alignOf(it), u = it.at[0] + (align === 'middle' ? w.width / 2 : align === 'end' ? w.width : 0), out = [];
+    const h = hOf(it), w = words(it), align = alignOf(it), u = it.at[0] + (align === 'middle' ? w.width / 2 : align === 'end' ? w.width : 0), out = [];
     w.lines.forEach((text, i) => { if (text.trim()) out.push({ k: 'text', at: [u, it.at[1] + h + i * LINE * h], text, h, align, angle: 0, bold: !!it.bold }); });
     if (w.leader) out.push({ k: 'path', pts: w.leader, width: 0.6 }, arrow(w.leader[0], w.leader[1], h));
     return out;
@@ -83,7 +91,7 @@
   const extension = (p, q, h) => { const l = G.dist(p, q), d = G.unit(G.sub(q, p));
     return l > h * 0.7 ? [{ k: 'path', pts: [G.add(p, G.mul(d, h * 0.6)), G.add(q, G.mul(d, h * 0.9))], width: 0.7 }] : []; };
   function dimPrims(d) {
-    const h = d.h || 1, text = reads(d);
+    const h = hOf(d), text = reads(d);
     if (d.mode === 'angular') return anglePrims(d, h, text);
     const [A, B] = dimLine(d), way = G.unit(G.sub(B, A)), turn = upright(Math.atan2(way[1], way[0])), up = [Math.sin(turn), -Math.cos(turn)];
     const long = G.dist(A, B), w = wide(text, h), tight = w > long - h * 0.6;
@@ -105,15 +113,16 @@
   // ---------- a kept measurement, and the line of a section -------------------------------------------------
   const BROWN = '#8a5a12';
   function measurePrims(it) {
-    const l = G.dist(it.a, it.b), h = it.h || l / 14 || 1, d = G.unit(G.sub(it.b, it.a)), n = [-d[1], d[0]], turn = upright(Math.atan2(d[1], d[0])),
-      up = [Math.sin(turn), -Math.cos(turn)];
+    const l = G.dist(it.a, it.b), h = Number.isFinite(it.h) && it.h > 0 ? it.h : l / 14 || 1, d = G.unit(G.sub(it.b, it.a)), n = [-d[1], d[0]],
+      turn = upright(Math.atan2(d[1], d[0])), up = [Math.sin(turn), -Math.cos(turn)];
     const end = (p) => ({ k: 'path', pts: [G.sub(p, G.mul(n, h * 0.6)), G.add(p, G.mul(n, h * 0.6))], color: BROWN, width: 1.6 });
     return [{ k: 'path', pts: [it.a, it.b], color: BROWN, width: 1.6 }, end(it.a), end(it.b),
       { k: 'text', at: G.add(G.mid(it.a, it.b), G.mul(up, h * 0.6)), text: V.units.format(l), h, align: 'middle', angle: turn, color: BROWN, bold: true }];
   }
   // Which way a section looks, on the plan. Standing at a and facing b it looks to the left.
   const lookOf = (it) => { const d = G.unit(G.sub(it.b, it.a)), k = it.flip ? -1 : 1; return [d[1] * k, -d[0] * k]; };
-  const cutSize = (it) => it.h || Math.max(G.dist(it.a, it.b) / 40, 0.01);
+  // Its size: h when that is over 0, never so small that the dashes would be more than a few thousand.
+  const cutSize = (it) => { const l = G.dist(it.a, it.b); return Number.isFinite(it.h) && it.h > 0 ? Math.max(it.h, l / 20000) : Math.max(l / 40, 0.01); };
   // A long and short dashed line between two bubbles, each with a solid point on the side it looks to.
   function cutPrims(it) {
     const h = cutSize(it), r = 1.7 * h, d = G.unit(G.sub(it.b, it.a)), look = lookOf(it), out = [], l = G.dist(it.a, it.b);
@@ -125,13 +134,16 @@
     for (const c of bubbles(it)) {
       out.push({ k: 'path', pts: [G.add(c, G.mul(look, r * 1.75)), G.add(c, G.mul(d, r * 1.1)), G.add(c, G.mul(d, -r * 1.1))], closed: true, fill: true });
       out.push({ k: 'arc', c, r, from: 0, to: G.TAU, fill: '#fffefa', width: 1.4 });
-      if (it.label) { const n = Math.min(h * 1.15, r * 1.5 / wide(it.label, 1, true));
-        out.push({ k: 'text', at: [c[0], c[1] + n / 2], text: it.label, h: n, align: 'middle', angle: 0, bold: true }); }
+      const label = it.label === undefined || it.label === null ? '' : String(it.label);
+      if (label) { const n = Math.min(h * 1.15, r * 1.5 / wide(label, 1, true));
+        out.push({ k: 'text', at: [c[0], c[1] + n / 2], text: label, h: n, align: 'middle', angle: 0, bold: true }); }
     }
     return out;
   }
   const bubbles = (it) => { const d = G.unit(G.sub(it.b, it.a)), r = 1.7 * cutSize(it); return [G.sub(it.a, G.mul(d, r)), G.add(it.b, G.mul(d, r))]; };
 
-  V.annotate = { LINE, wide, wrap, alignOf, words, textPrims, orientOf, dimLine, dimArc, measured, reads, dimPrims, measurePrims, cutPrims, cutSize, bubbles, lookOf, arrow };
+  V.annotate = {
+    LINE, hOf, widthOf, wide, wrap, alignOf, words, textPrims, orientOf, dimLine, dimArc, measured, reads, dimPrims, measurePrims, cutPrims, cutSize, bubbles, lookOf, arrow,
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

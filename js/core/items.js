@@ -19,6 +19,7 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
+  if (typeof module !== 'undefined' && module.exports) require('./geometry.js');     // V.geo: read when used, so either may load first
   const COLORS = {
     pencil: '#b5402f', black: '#14171a', red: '#d1342b', blue: '#2456c7', green: '#1f8a4c', orange: '#e8741c', purple: '#6a3bb5', magenta: '#c81e8c', grey: '#808080',
   };
@@ -27,20 +28,6 @@
   const none = { name: 'Something newer', layer: '0', points: () => [], map: () => ({}), prims: () => [], snaps: () => [] };
   const of = (it) => kinds.get(it.kind) || none;      // an item from a later version is kept, and not shown
 
-  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  function toSegment(p, a, b) {
-    const du = b[0] - a[0], dv = b[1] - a[1], len = du * du + dv * dv;
-    const t = len ? Math.max(0, Math.min(1, ((p[0] - a[0]) * du + (p[1] - a[1]) * dv) / len)) : 0;
-    return Math.hypot(p[0] - a[0] - t * du, p[1] - a[1] - t * dv);
-  }
-  function inside(p, poly) {
-    let on = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const a = poly[i], b = poly[j];
-      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) on = !on;
-    }
-    return on;
-  }
   // An arc as points close enough for `px` inches a pixel.
   function arcPoints(q, px) {
     const run = q.to - q.from, n = Math.max(6, Math.min(180, Math.ceil(Math.abs(run) * Math.sqrt(q.r / Math.max(px || q.r / 200, 1e-6)) / 2)));
@@ -65,23 +52,32 @@
     if (own) areas.push(own);
     return { paths, areas };
   }
-  const cache = new WeakMap();                       // items never change, so what is worked out from one is kept
+  const cache = new WeakMap(), boxes = new WeakMap();   // items never change, so what is worked out from one is kept
   const shapeOf = (it) => { let s = cache.get(it); if (!s) { s = shape(it); cache.set(it, s); } return s; };
-  // [u0, v0, u1, v1], or null for nothing.
+  // [u0, v0, u1, v1], or null for nothing. The same frozen array each time for the same item: read it, never change it.
   function box(it) {
+    if (boxes.has(it)) return boxes.get(it);
     const s = shapeOf(it), out = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const p of s.paths.concat(s.areas).flat()) {
+    for (const run of [s.paths, s.areas]) for (const pts of run) for (const p of pts) {
       out[0] = Math.min(out[0], p[0]); out[1] = Math.min(out[1], p[1]);
       out[2] = Math.max(out[2], p[0]); out[3] = Math.max(out[3], p[1]);
     }
-    return out[0] === Infinity ? null : out;
+    const b = out.every(Number.isFinite) ? Object.freeze(out) : null;      // nothing, or a point that is not a number
+    boxes.set(it, b);
+    return b;
   }
+  // The box round them all: a new array, which the caller may keep or change.
   function bounds(list) {
-    return list.map(box).filter(Boolean).reduce((a, b) => (a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b), null);
+    let a = null;
+    for (const it of list) {
+      const b = box(it);
+      if (b) a = a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b.slice();
+    }
+    return a;
   }
   // Inches from p to the item: 0 inside its words or its area.
   function near(it, p) {
-    const s = shapeOf(it);
+    const s = shapeOf(it), { inside, dist, toSegment } = V.geo;
     if (s.areas.some((a) => inside(p, a))) return 0;
     let least = Infinity;
     for (const run of s.paths) {
@@ -108,23 +104,29 @@
     kind(id, o) { if (kinds.has(id)) throw new Error(`there are two kinds ${id}`); kinds.set(id, Object.assign({ snaps: () => [] }, o)); },
     of, known: (id) => kinds.has(id), kinds: () => [...kinds.keys()], prims: (it, px) => of(it).prims(it, px || 0), snaps: (it) => of(it).snaps(it),
     grips: (it) => (of(it).grips ? of(it).grips(it) : []),
-    shape: shapeOf, box, bounds, near, transform, layerOf, colorOf, arcPoints, textBox, inside, dist, toSegment,
+    shape: shapeOf, box, bounds, near, transform, layerOf, colorOf, arcPoints, textBox,
   };
 
   // ---------- the two that everything needs; the rest are in core/drafting.js -------------------------------
+  // A record that lacks what it needs, or holds something that is not a number where one belongs, is kept and shows
+  // nothing, as in core/drafting.js. What an ink line is checked for is kept, as it is looked at every time it is painted.
+  const pt = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]), fine = new WeakMap();
+  const inked = (it) => { let ok = fine.get(it); if (ok === undefined) { ok = Array.isArray(it.pts) && it.pts.every(pt); fine.set(it, ok); } return ok; };
+  const only = (ok, fn, none) => (it, ...more) => (ok(it) ? fn(it, ...more) : none);
   // A drawn line: { pts: [[u, v, pressure]], pen, at (ms), take, straight (its corners are not rounded) }.
   V.items.kind('ink', {
     name: 'Line drawn by hand', layer: 'V-SKETCH',
-    points: (it) => it.pts, map: (it, at) => ({ pts: it.pts.map(at) }),
-    prims: (it) => [{ k: 'path', pts: it.pts, ink: true }],
-    snaps: (it) => (it.pts.length > 1 ? [{ p: it.pts[0].slice(0, 2), as: 'end' }, { p: it.pts[it.pts.length - 1].slice(0, 2), as: 'end' }] : []),
+    points: only(inked, (it) => it.pts, []), map: only(inked, (it, at) => ({ pts: it.pts.map(at) }), {}),
+    prims: only(inked, (it) => [{ k: 'path', pts: it.pts, ink: true }], []),
+    snaps: only(inked, (it) => (it.pts.length > 1 ? [{ p: it.pts[0].slice(0, 2), as: 'end' }, { p: it.pts[it.pts.length - 1].slice(0, 2), as: 'end' }] : []), []),
   });
   // A picture under the lines: { u, v, w, h, media, opacity, name, scale }. Painted by board/, not as a primitive.
+  const placed = (it) => [it.u, it.v, it.w, it.h].every(Number.isFinite);
   V.items.kind('picture', {
     name: 'Picture', layer: 'X-IMAGE',
-    points: (it) => [[it.u, it.v], [it.u + it.w, it.v + it.h]],
-    map: (it, at, k) => { const [u, v] = at([it.u, it.v]); return { u, v, w: r4(it.w * k), h: r4(it.h * k) }; },
-    prims: () => [], area: (it) => [[it.u, it.v], [it.u + it.w, it.v], [it.u + it.w, it.v + it.h], [it.u, it.v + it.h]],
+    points: only(placed, (it) => [[it.u, it.v], [it.u + it.w, it.v + it.h]], []),
+    map: only(placed, (it, at, k) => { const [u, v] = at([it.u, it.v]); return { u, v, w: r4(it.w * k), h: r4(it.h * k) }; }, {}),
+    prims: () => [], area: only(placed, (it) => [[it.u, it.v], [it.u + it.w, it.v], [it.u + it.w, it.v + it.h], [it.u, it.v + it.h]], null),
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

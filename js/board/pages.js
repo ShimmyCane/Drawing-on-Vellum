@@ -63,6 +63,7 @@
   // The set's frame on the table for a first page: 900 on its long side.
   function frameFor(page) {
     const a = page.w / page.h;
+    if (!(a > 0 && a < Infinity)) return { w: 900, h: 900 };           // a page of no size: a square, not NaN
     return a >= 1 ? { w: 900, h: Math.round(900 / a) } : { w: Math.round(900 * a), h: 900 };
   }
   const title = (s) => (s.set.pages.length > 1 ? `${s.set.name}, page ${(s.set.at || 0) + 1} of ${s.set.pages.length}` : s.set.name);

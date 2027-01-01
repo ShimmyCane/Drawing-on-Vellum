@@ -19,6 +19,14 @@ test('lines are read in model inches, up is positive', () => {
   assert.strictEqual(out.strokes[0].drawn_with, '0.70 pen');
   assert.deepStrictEqual([out.strokes[1].to, out.strokes[1].length, out.strokes[1].exact], [{ x: 0, z: 20 }, 20, true]);
 });
+test('a turned rectangle says its turn in degrees, and a stroke with no points is left out', () => {
+  const p = table([{ id: 'r', kind: 'rect', at: [0, -10], w: 8, h: 4, angle: 30 }, { id: 'e', kind: 'ink', pts: [] }, { id: 'i', kind: 'ink', pts: [[0, 0]] }]);
+  const out = V.package.sheet(p, p.A);
+  assert.strictEqual(out.strokes[0].turned, -30);
+  assert.deepStrictEqual(out.strokes.map((s) => s.stroke), ['r', 'i']);
+  assert.strictEqual(out.strokes[1].shape, 'mark');
+  assert.ok(V.package.whole(p).sheets.length > 0, 'the whole package still reads');
+});
 test('words stay with the lines drawn as they were said', () => {
   const p = table([{ id: 'i1', kind: 'ink', pts: ring }], [{ id: 'w', sheet: 'example-birdfeeder-A', text: 'a round window', at: 5, items: ['i1', 'gone'] }]);
   assert.deepStrictEqual(V.package.sheet(p, p.A).said, [{ said: 'a round window', while_drawing: ['i1'] }]);
@@ -54,4 +62,11 @@ test('defining a sheet keeps its own name and shows the model', () => {
   const f = V.defineAs(blank, 'plan', 'picked', m, true);
   assert.deepStrictEqual([f.kind, f.name, f.model, !!f.window], ['plan', 'Plan', true, true]);
   assert.strictEqual(V.defineAs(Object.assign({}, blank, { name: 'Porch' }), 'plan', 'picked', m, false).name, 'Porch');
+});
+test('a broken item is left out, and the rest of the sheet is still sent', () => {
+  const broken = [{ id: 'b1', kind: 'line' }, { id: 'b2', kind: 'rect' }, { id: 'b3', kind: 'text', text: 'x' }, { id: 'b4', kind: 'hatch', pts: 'no' },
+    { id: 'b5', kind: 'picture' }, { id: 'b6', kind: 'ink', pts: 'abc' }, { id: 'ok', kind: 'line', a: [0, 0], b: [0, -20] }];
+  const p = table(broken), out = V.package.sheet(p, p.A);
+  assert.deepStrictEqual(out.strokes.map((s) => s.stroke), ['ok']);
+  assert.ok(!JSON.stringify(out).includes('NaN') && !JSON.stringify(out).includes('null,null'));
 });

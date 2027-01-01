@@ -5,9 +5,8 @@
   'use strict';
   const V = root.VL || (root.VL = {});
   const TAP = 6,
-    TWICE = 380,
     PALM = 70,
-    REST = 350; // pixels, ms, how wide a palm is, how long a palm is left out after the pen
+    REST = 350; // pixels a tap may wander, how wide a palm is, ms a palm is left out after the pen. What a tap does: taps.js
 
   // hands: what board.js lets a gesture do (see there). fingerDraws(): a finger draws too.
   V.createPointers = function (app, el, hands) {
@@ -17,15 +16,15 @@
       pen = null,
       penSeen = false,
       penUp = -1e9,
-      last = { t: 0, id: null },
       space = false,
       told = false,
       kept = null;
-    const at = (e) => {
-      const b = el.getBoundingClientRect();
-      return [e.clientX - b.left, e.clientY - b.top];
-    };
-    const { ground, follow, gesture } = V.createGestures(app);
+    // b: the board's rectangle. toolMove takes it once for all the events that one move brings, which share a frame.
+    const at = (e, b = el.getBoundingClientRect()) => [e.clientX - b.left, e.clientY - b.top];
+    const gestures = V.createGestures(app),
+      { ground, follow, gesture } = gestures,
+      { tapped, onBare } = V.createTaps(app, hands, gestures),
+      hover = V.createHover(el, hands, gestures);
     const board = () => app.board,
       away = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const two = () => {
@@ -57,9 +56,10 @@
     }
     function toolMove(e) {
       const { g, tool } = now,
-        all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+        all = e.getCoalescedEvents ? e.getCoalescedEvents() : [],
+        b = el.getBoundingClientRect();
       for (const q of all.length ? all : [e]) {
-        const p = at(q);
+        const p = at(q, b);
         if (!g.moved && away(p, g.from) > (e.pointerType === 'mouse' ? 3 : 4)) g.moved = true;
         follow(g, q, p);
         g.points.push(g.p);
@@ -156,6 +156,7 @@
         now = { kind: 'window2', sheet: s, from };
         hands.window.begin(s);
       } else now = { kind: 'pinch', from, camera: board().camera() };
+      now.ids = [...touches.keys()].slice(0, 2); // the two that two() reads
     }
     // Ends what is going on. drop: it does not count.
     function stop(drop, e) {
@@ -171,39 +172,6 @@
       if (g.kind === 'orbit' || g.kind === 'orbit2') hands.orbit.end(g.sheet);
       if (g.kind === 'slide' || g.kind === 'pinch') hands.settle();
       if (!drop && !g.moved && e) tapped(g, e);
-    }
-    // Something lying on the bare table that a tap takes: V.feature({ bare(app, [x, y]) -> function | null })
-    const onBare = (p) => V.commands.features().reduce((got, f) => got || (f.bare && f.bare(app, p)), null);
-    function tapped(g, e) {
-      const { h, tool } = g;
-      if (g.kind === 'corner') return;
-      if (h && (h.part === 'fold' || h.part === 'quick')) {
-        h.part === 'fold' ? hands.fold(h.sheet) : app.run(h.command.id); // a favourite acts on the sheet in use, whose bar it is
-        return;
-      }
-      const t = performance.now(),
-        id = h ? h.sheet.id : null,
-        again = id !== null && last.id === id && t - last.t < TWICE;
-      last = { t: again ? 0 : t, id };
-      // a tap on a 3-D view (not a drag that turned it): V.feature({ pick(app, sheet, at) })
-      if (h && h.part === 'body' && h.sheet.kind === 'view') for (const feature of V.commands.features()) if (feature.pick) feature.pick(app, h.sheet, g.from);
-      if (tool && h && h.part === 'body' && !again) {
-        const on = ground(tool, h, g.from, false);
-        if (on) {
-          app.usage.touch(tool.id);
-          const q = gesture(on, e, g.from);
-          q.points.push(q.p);
-          if (tool.tap(q) !== false) return;
-        }
-      }
-      if (!h) {
-        (onBare(g.from) || (() => hands.choose(null)))();
-        return;
-      }
-      if (again && V.commands.features().some((f) => f.twice && f.twice(app, h.sheet, g.from))) return;
-      hands.choose(h.sheet);
-      app.usage.clicked(); // what is done next counts toward the favourites on the sheet's bar
-      if (again) hands.close(h.sheet, h.part, g.from);
     }
 
     // ---------- the events ---------------------------------------------------------------------------------
@@ -247,7 +215,8 @@
           return;
         }
         if (touches.size > 2) return;
-      } else if (now) stop(true);
+      }
+      if (now) stop(true); // a mouse line, or one whose end was never heard: the new pointer does not begin on top of it
       begin(e, p);
     }
     // A tap may wander a little. Past that it is a drag, from where the tap ended: so nothing jumps, and little lags.
@@ -265,7 +234,7 @@
       if (touches.has(e.pointerId)) touches.set(e.pointerId, p);
       const g = now;
       if (!g) {
-        if (e.pointerType !== 'touch' && !e.buttons) hover(e, p);
+        if (e.pointerType !== 'touch' && !e.buttons) hover(e, p, toolFor(e), space, kept);
         return;
       }
       if (g.kind === 'pinch') {
@@ -321,33 +290,10 @@
           for (const id of touches.keys()) ignored.add(id);
           touches.clear();
           stop(true);
-        }
+        } else if (was && now.ids.includes(e.pointerId)) pair(); // one of the two lifted and a third still down: go on from there
         return;
       }
       if (now.id === e.pointerId) stop(drop, e);
-    }
-    // A pen or a mouse with nothing pressed.
-    function hover(e, p) {
-      const corner = hands.corner(p[0], p[1], 16),
-        h = corner ? null : hands.hit(p),
-        tool = toolFor(e);
-      let cursor = 'grab';
-      el.title = (h && h.command && h.command.name) || '';
-      if (corner) cursor = corner.side[0] < 0 ? 'nesw-resize' : 'nwse-resize';
-      else if (h && (h.part === 'fold' || h.part === 'quick')) cursor = 'pointer';
-      else if (h && h.part === 'bar') cursor = 'move';
-      else if (tool && tool.down && !space) {
-        const on = ground(tool, h, p, false);
-        if (on) {
-          cursor = tool.cursor || 'crosshair';
-          if (tool.hover) {
-            const g = gesture(on, e, p);
-            if (tool.many && kept && kept.tool === tool) g.data = kept.g.data;
-            tool.hover(g);
-          }
-        }
-      }
-      if (el.style.cursor !== cursor) el.style.cursor = cursor;
     }
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);

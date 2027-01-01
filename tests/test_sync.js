@@ -77,3 +77,57 @@ test('lots are small enough to arrive', () => {
   assert.deepStrictEqual(V.syncRules.lots(big).map((l) => l.length), [500, 500, 200]);
   assert.strictEqual(V.syncRules.lots(fat).length, 3);
 });
+
+// A very small IndexedDB, enough for device.js. It counts the records it reads back, as the browser copies each one out.
+function fakeIdb() {
+  const stores = new Map(), read = { records: 0 };
+  const later = (fn) => { const r = {}; queueMicrotask(() => { r.result = fn(); if (r.onsuccess) r.onsuccess(); }); return r; };
+  const out = (name, list) => { if (name === 'records') read.records += list.length; return list.map((v) => structuredClone(v)); };
+  function store(name) {
+    const { rows, keyPath, indexes } = stores.get(name), where = (i, v) => [...rows].filter(([, r]) => indexes.has(i) && r[i] === v);
+    return {
+      keyPath,
+      get: (k) => later(() => (rows.has(k) ? out(name, [rows.get(k)])[0] : undefined)),
+      getAll: () => later(() => out(name, [...rows.values()])), getAllKeys: () => later(() => [...rows.keys()]),
+      put: (v, k) => { rows.set(keyPath ? v[keyPath] : k, structuredClone(v)); }, delete: (k) => { rows.delete(k); },
+      index: (i) => ({ getAll: (v) => later(() => out(name, where(i, v).map(([, r]) => r))), count: (v) => later(() => where(i, v).length),
+        getAllKeys: (v) => later(() => where(i, v).map(([k]) => k)) }),
+    };
+  }
+  const db = {
+    createObjectStore: (name, o) => {
+      const indexes = new Set();
+      stores.set(name, { rows: new Map(), keyPath: o && o.keyPath, indexes });
+      return { createIndex: (i) => indexes.add(i) };
+    },
+    transaction: (name) => { const t = { objectStore: store }; setTimeout(() => t.oncomplete(), 0); return t; },
+    close() {},
+  };
+  return { read, open: () => { const r = { result: db }; queueMicrotask(() => { r.onupgradeneeded(); r.onsuccess(); }); return r; } };
+}
+test('the changes waiting are counted from their keys alone, usage rows left out, as the full list would count them', async () => {
+  for (const idb of [fakeIdb(), null]) {
+    const device = V.createDevice({ idb, name: 'test' });
+    await device.open();
+    const many = Array.from({ length: 50 }, (_, i) => ({ table: 'items', record: rec(`i${i}`, i) }));
+    await device.save(many.concat([{ table: 'usage', record: rec('u1', 1) }, { table: 'sheets', record: rec('s1', 1) }]));
+    await device.receive([{ table: 'items', record: rec('from-there', 1) }]);
+    await device.sent([{ key: 'items/i0', record: rec('i0', 0) }]);
+    const before = idb && idb.read.records, n = await device.waitingCount();
+    if (idb) assert.strictEqual(idb.read.records, before, 'no record is read to count them');
+    assert.strictEqual(n, (await device.waiting()).filter((e) => e.table !== 'usage').length);
+    assert.strictEqual(n, 50);
+  }
+});
+test('a big project waits for a longer pause, and still sends within a minute', async () => {
+  const { pause, MOST } = V.syncRules;
+  assert.deepStrictEqual([0, 1, MOST, MOST + 1, 3 * MOST, 100 * MOST, NaN].map(pause), [3000, 3000, 3000, 4000, 5000, 10000, 3000]);
+  const b = await bench();
+  await b.sync.run(false);
+  b.sync.sized(3 * MOST);
+  await put(b, rec('a', 1)); b.sync.changed();
+  await b.pass(4000); assert.deepStrictEqual(b.sent, [], 'three lots waiting: 5 s of quiet first');
+  await b.pass(1500); assert.deepStrictEqual(b.sent, ['a']);
+  for (let i = 0; i < 40 && b.sent.length < 2; i++) { await put(b, rec('b', 10 + i)); b.sync.sized(100 * MOST); b.sync.changed(); await b.pass(5000); }
+  assert.ok(b.sent.length === 2 && b.clock < 1.8e12 + 80000, 'someone who never stops drawing on a big project is saved too');
+});

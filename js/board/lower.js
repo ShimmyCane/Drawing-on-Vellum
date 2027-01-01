@@ -9,7 +9,8 @@
     const { app, ctx: c, body, sizes, images, hold } = b,
       S = V.sheets;
     let table = null,
-      paintMs = 0;
+      paintMs = 0,
+      stacked = { list: null, of: null }; // every stack, worked out once for each list of sheets
     const covers = (a, z) => a.x <= z.x && a.y <= z.y && a.x + a.w >= z.x + z.w && a.y + a.h >= z.y + z.h;
     function nameOf(s) {
       if (s.set) return V.pages.title(s);
@@ -46,7 +47,7 @@
     }
     function one(q, o) {
       const { s, f, covered } = q,
-        stack = o.full ? [] : S.stack(o.all, s),
+        stack = o.full ? [] : o.stacks.get(s) || S.stack(o.all, s),
         chosen = stack.find((t) => t.id === o.use),
         top = stack[stack.length - 1],
         z = b.camera().zoom;
@@ -89,7 +90,8 @@
         { cover: b.pref('cover', 'green'), held: app.session.get().tool, bare: b.phone() });
       const seen = all.map((s) => ({ s, f: V.camera.frame(camera, s, dpr, !!full) })).filter((q) => V.camera.seen(q.f, size));
       const solid = seen.map((q, i) => ({ f: q.f, i, on: !q.f.folded && V.paper.paperAlpha(q.s) >= 0.99 })).filter((q) => q.on);
-      const o = { all, full: !!full, slow, use, clock, hooks: V.commands.features().some((f) => f.paint && f.paint.over) };
+      if (!full && stacked.list !== all) stacked = { list: all, of: S.stacks(all) };
+      const o = { all, stacks: stacked.of, full: !!full, slow, use, clock, hooks: V.commands.features().some((f) => f.paint && f.paint.over) };
       seen.forEach((q, i) => {
         q.covered = solid.some((t) => t.i > i && covers(t.f, q.f));
         one(q, o);

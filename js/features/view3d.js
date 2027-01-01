@@ -164,5 +164,4 @@
     help: 'Puts another 3-D view of the model on the table, with its own angle and version.',
     run: make,
   });
-  V.view3d = { stepped, save };
 })(window);

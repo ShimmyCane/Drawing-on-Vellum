@@ -118,5 +118,4 @@
     run: open,
     help: 'Puts a detail from your sketch library on the sheet, at its true size. You need to be signed in.',
   });
-  V.placeDetail = place;
 })(typeof window !== 'undefined' ? window : globalThis);

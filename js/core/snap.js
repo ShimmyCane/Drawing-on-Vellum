@@ -15,10 +15,10 @@
   const least = (list) => list.reduce((m, q) => (q.d < m.d ? q : m));
 
   function runOf(it) {                               // the straight lines of an item, as one run of points
-    if (['line', 'measure', 'cutline'].includes(it.kind)) return it.a && it.b ? [it.a, it.b] : [];
-    if (it.kind === 'ink') return it.pts.length === 2 ? it.pts : [];      // drawn along the triangle
-    if (!['poly', 'rect', 'hatch'].includes(it.kind)) return [];
-    const pts = I.of(it).points(it);
+    if (!['line', 'measure', 'cutline', 'ink', 'poly', 'rect', 'hatch'].includes(it.kind)) return [];
+    const pts = I.of(it).points(it);                  // none when the record is broken
+    if (it.kind === 'ink') return pts.length === 2 ? pts : [];      // drawn along the triangle
+    if (it.kind !== 'poly' && it.kind !== 'rect' && it.kind !== 'hatch') return pts;
     return !pts.length || (it.kind === 'hatch' && pts.length > 40) ? [] : it.closed || it.kind !== 'poly' ? pts.concat([pts[0]]) : pts;
   }
   // more: closed runs of points that are not items, such as the model's outlines under the drawing.

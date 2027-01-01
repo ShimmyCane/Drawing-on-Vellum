@@ -1,4 +1,5 @@
-/* Drawing on Vellum: what the board hands to a tool. One gesture is one object from the first touch to the last.
+/* Drawing on Vellum: what the board hands to a tool. One gesture is one object from the first touch to the last; it is
+   made in board/gesture.js. This file only says what is in it.
 
    A tool may have: down(g), move(g), up(g), cancel(g), tap(g), hover(g), key(app, event), start(app), stop(app),
    options(app), and: on ('drawing', 'any' or 'table'; default 'drawing'), snap (true: g.p is snapped), group, keys,
@@ -14,8 +15,3 @@
    g.points          every [u, v, pressure] so far, with the ones between two frames (coalesced)
    g.moved           true once it has gone further than a tap may
    g.data            the tool's own scratch                                                                          */
-(function (root) {
-  'use strict';
-  const V = root.VL || (root.VL = {});
-  V.gesture = (app, sheet, o) => Object.assign({ app, sheet, points: [], moved: false, data: {} }, o);
-})(typeof window !== 'undefined' ? window : globalThis);

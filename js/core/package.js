@@ -3,10 +3,9 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  if (typeof module !== 'undefined' && module.exports) for (const f of ['model', 'units', 'numbers', 'sheets', 'views', 'items', 'reading']) require(`./${f}.js`);
-  const UNITS = 'inches, x width, y depth (front to back), z up';
+  if (typeof module !== 'undefined' && module.exports) for (const f of ['geometry', 'model', 'units', 'numbers', 'sheets', 'views', 'items', 'reading']) require(`./${f}.js`);
+  const G = V.geo, UNITS = 'inches, x width, y depth (front to back), z up';
   const r1 = (n) => Math.round(n * 10) / 10 + 0;
-  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const WHERE = {
     front: 'x is across, z is up. Depth (y) is not shown.', side: 'y is across (back is larger), z is up. Width (x) is not shown.',
     top: 'seen from above: x is across, y is up the sheet. Height (z) is not shown.',
@@ -43,8 +42,8 @@
   }
   // Shapes drafted with a tool: sizes are exact.
   const DRAFTED = {
-    line: (it, w) => ({ shape: 'line', from: w.at(it.a), to: w.at(it.b), length: r1(dist(it.a, it.b)) }),
-    rect: (it, w, mid) => ({ shape: 'box', center: w.at(mid), size: w.size(it.w, it.h), turned: it.angle ? r1(-it.angle * 180 / Math.PI) : undefined }),
+    line: (it, w) => ({ shape: 'line', from: w.at(it.a), to: w.at(it.b), length: r1(G.dist(it.a, it.b)) }),
+    rect: (it, w, mid) => ({ shape: 'box', center: w.at(mid), size: w.size(it.w, it.h), turned: it.angle ? r1(-it.angle) : undefined }),
     circle: (it, w) => ({ shape: 'circle', center: w.at(it.c), d: r1(it.r * 2) }),
     arc: (it, w) => ({ shape: 'arc', center: w.at(it.c), radius: r1(it.r) }),
     poly: (it, w) => ({ shape: it.closed ? 'closed shape' : 'bent line', points: it.pts.map(w.at) }),
@@ -60,7 +59,7 @@
       const sweep = round(turn(it.b) - turn(it.a)), deg = (round(turn(it.at) - turn(it.a)) <= sweep ? sweep : 2 * Math.PI - sweep) * 180 / Math.PI;
       return { id: it.id, kind: 'dimension', degrees: r1(deg), corner: w.at(it.vertex) };
     }
-    const long = it.mode === 'ortho' ? Math.abs(it.orient === 'v' ? it.b[1] - it.a[1] : it.b[0] - it.a[0]) : dist(it.a, it.b);
+    const long = it.mode === 'ortho' ? Math.abs(it.orient === 'v' ? it.b[1] - it.a[1] : it.b[0] - it.a[0]) : G.dist(it.a, it.b);
     return { id: it.id, kind: 'dimension', reads: V.units.format(long), length: r1(long), from: w.at(it.a), to: w.at(it.b) };
   }
 
@@ -70,8 +69,9 @@
     const w = words(sheet), items = project.items(sheet.id).filter((it) => !LEFT_OUT(it)), shapes = V.views.viewOf(sheet) ? V.views.shapes(project.model, sheet) : [];
     const strokes = [], annotations = [], pictures = [];
     for (const it of items) {
+      if (!V.items.box(it) && it.kind !== 'ink') continue;             // a broken item (no place of its own) is left out, not sent
       const box = V.items.box(it), mid = box && [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
-      if (it.kind === 'ink') strokes.push(line(sheet, shapes, it));
+      if (it.kind === 'ink') { if (Array.isArray(it.pts) && it.pts.length) strokes.push(line(sheet, shapes, it)); }      // 1.7.0 may keep a stroke with no points
       else if (DRAFTED[it.kind]) strokes.push(Object.assign({ stroke: it.id, exact: true }, DRAFTED[it.kind](it, w, mid)));
       else if (['text', 'dim', 'hatch'].includes(it.kind)) annotations.push(annotation(it, w, box));
       else if (it.kind === 'picture') pictures.push({ name: it.name, middle: w.at(mid), size: w.size(it.w, it.h) });

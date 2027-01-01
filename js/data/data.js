@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const SOON = 350, PIECE = 200, LATE = 90000, LEFT = 'vl2.unsaved.', PREFS = 'vl2.prefs';
+  const SOON = 350, PIECE = 200, LEFT = 'vl2.unsaved.', PREFS = 'vl2.prefs';
   const { IN_PROJECT, newer, tombstone } = V.records;
   const EXAMPLE = /^example-(birdfeeder|bike)(-|$)/;
   const iso = (after) => new Date(Math.max(Date.now(), (Date.parse(after) || 0) + 1)).toISOString();
@@ -60,7 +60,7 @@
       if (list.some((e) => e.table !== 'usage')) { say(out.taken); sync.changed(); }
       await count();
     }
-    async function count() { waiting = (await device.waiting()).filter((e) => e.table !== 'usage').length; told(); }
+    async function count() { waiting = await device.waitingCount(); sync.sized(waiting); told(); }
     function touch(list) {
       let any = false;
       for (const { table, record } of list) {
@@ -273,21 +273,13 @@
       return (await device.table('notes')).filter((n) => !n.deleted).sort((a, b) => String(b.at || b.updated).localeCompare(String(a.at || a.updated)));
     }
 
-    // ---------- the light ----------
+    // ---------- the light (data/light.js) ----------
     function status() {
-      const shared = doc.project() && doc.project().shared;
-      if (shared) return { level: 'view', text: 'VIEW ONLY', why: 'A shared copy. Nothing you do here is saved or sent.' };
-      const s = sync.state, bad = s.refused.reduce((n, r) => n + r.count, 0), more = { waiting: waiting + pending.size, busy: s.busy, saved: s.at };
-      const say = (level, text, why) => Object.assign({ level, text, why }, more);
-      if (started && !device.ok) return say('issue', 'ISSUES', 'This browser keeps nothing after you close it (a private window?). Save a copy, or sign in, before you leave.');
-      if (trouble || media.trouble()) return say('issue', 'ISSUES', trouble || media.trouble());
-      if (!cloud.signedIn()) return say('local', 'LOCAL ONLY', 'Your work is kept on this device. Sign in to save it to the database.');
-      if (bad) return say('issue', 'ISSUES', `${bad} ${bad === 1 ? 'change is' : 'changes are'} on this device only. The database said: ${s.refused[0].why}`);
-      if (root.navigator.onLine === false) return say('local', 'LOCAL ONLY', 'You are offline. Your work is kept on this device and is sent when you are back.');
-      if (s.error) return say('local', 'LOCAL ONLY', `${s.error} It is tried again every minute.`);
-      if (!s.pulled) return say('local', 'LOCAL ONLY', 'Bringing your projects down.');
-      if (s.since && Date.now() - s.since > LATE) return say('local', 'LOCAL ONLY', 'The newest changes have not reached the database yet.');
-      return say('saved', 'AUTOSAVE ON', s.at ? `Last checked with the database at ${new Date(s.at).toLocaleTimeString()}.` : 'Connecting to the database.');
+      const s = sync.state, p = doc.project();
+      return V.saveLight({
+        shared: !!(p && p.shared), started, deviceOk: device.ok, trouble: trouble || media.trouble(), signedIn: cloud.signedIn(), refused: s.refused,
+        online: root.navigator.onLine, error: s.error, pulled: s.pulled, since: s.since, at: s.at, now: Date.now(), waiting: waiting + pending.size, busy: s.busy,
+      });
     }
 
     // ---------- signing in and out ----------

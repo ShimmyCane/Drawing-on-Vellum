@@ -9,6 +9,11 @@
   V.createBody = function (parts) {
     const { app, images, solid } = parts,
       stills = new Map();
+    // A still is drawn at once where it is asked for and never handed out, so its memory can be given back when it goes.
+    const drop = (id) => {
+      V.budget.free(stills.get(id).canvas);
+      stills.delete(id);
+    };
     const modelOf = (s) => app.model(s.version);
 
     // ---------- 3-D: a picture for each view, made again only when its angle, its parts or its size step changes ---------
@@ -107,11 +112,16 @@
         own = app.doc.items(s.id);
       return from && from.id !== s.id ? app.doc.items(from.id).concat(own) : own;
     }
-    const hooks = (name) =>
-      V.commands
-        .features()
-        .map((f) => f.paint && f.paint[name])
-        .filter(Boolean);
+    // The features' paint hooks of one name, in the order the features came. Worked out again only when a feature is added.
+    const hooked = new Map();
+    function hooks(name) {
+      const all = V.commands.features(),
+        had = hooked.get(name);
+      if (had && had.n === all.length) return had.list;
+      const list = all.map((f) => f.paint && f.paint[name]).filter(Boolean);
+      hooked.set(name, { n: all.length, list });
+      return list;
+    }
     function hook(name, c, ...what) {
       for (const run of hooks(name)) {
         c.save();
@@ -224,10 +234,13 @@
       modelOf,
       spec,
       forget(seen) {
-        for (const [id, q] of stills) if (q.seen < seen) stills.delete(id);
-      }, // stills that have left the screen
+        for (const [id, q] of stills) if (q.seen < seen) drop(id);
+        const now = Math.max(0, ...[...stills.values()].map((q) => q.seen)), // the painting that is ending
+          list = [...stills].map(([key, q]) => ({ key, seen: q.seen, bytes: V.budget.bytes(q.canvas.width, q.canvas.height) }));
+        V.budget.evict(list, now, V.budget.SHARE.stills, 0).forEach(drop);
+      }, // stills that have left the screen, and the longest unused while they hold more than their share
       clear() {
-        stills.clear();
+        [...stills.keys()].forEach(drop);
       },
     };
   };

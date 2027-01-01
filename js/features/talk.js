@@ -130,13 +130,25 @@
     run: (app) => (take ? stop(app) : start(app)) });
 
   // ---------- the panel: what was said about the sheet in use, and a box to type in ----------
+  // One recording plays at a time. Its address is let go when it ends, is stopped or cannot play; pressing it again
+  // makes a new one, so it plays again from the start.
   const player = { audio: null, id: null };
+  function hush(a) {
+    if (!a || player.audio !== a) return;
+    a.pause();
+    URL.revokeObjectURL(a.src);
+    Object.assign(player, { audio: null, id: null });
+  }
   async function play(app, id) {
-    if (player.audio) { player.audio.pause(); URL.revokeObjectURL(player.audio.src); player.audio = null; if (player.id === id) { player.id = null; return; } }
+    const was = player.id;
+    if (player.audio) { hush(player.audio); if (was === id) return; }
     const blob = await app.data.media.get(id);
     if (!blob) { app.toast('That recording is on the device that made it.'); return; }
-    Object.assign(player, { id, audio: new Audio(URL.createObjectURL(blob)) });
-    await player.audio.play();
+    hush(player.audio);                                // another press while this one was read
+    const a = new Audio(URL.createObjectURL(blob));
+    Object.assign(player, { id, audio: a });
+    a.addEventListener('ended', () => hush(a), { once: true });
+    await a.play().catch((err) => { hush(a); throw err; });
   }
   function panel(app, el) {
     const { el: h } = app.ui, box = h('textarea', { rows: 3, id: 'say', 'aria-label': 'Type what you mean', placeholder: 'Type what you mean, or use the keyboard’s microphone' });

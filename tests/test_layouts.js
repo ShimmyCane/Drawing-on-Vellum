@@ -24,3 +24,8 @@ t('archived sheets stay away, and there are three slots', () => {
   assert.deepStrictEqual(V.layouts.restore([sheet('a', 0), sheet('b', 9, { archived: true })], layout), []);
   assert.strictEqual(V.layouts.slots({}).length, 3);
 });
+t('a layout with no sheets list moves nothing', () => {
+  const list = [sheet('a', 0)];
+  for (const layout of [null, {}, { at: 'now' }]) assert.deepStrictEqual(V.layouts.restore(list, layout), []);
+  assert.deepStrictEqual(V.layouts.restore([], V.layouts.snapshot([], 'now')), []);
+});

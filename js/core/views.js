@@ -185,11 +185,11 @@
     const rings = [-part.t / 2, part.t / 2].flatMap((k) => [part.d / 2, part.d / 2 - part.t].map((r) => circle(move(part.center, a, k), a, r, n)));
     return Array.from({ length: n }, (_, i) => rings.flatMap((c) => [c[i], c[(i + 1) % n]]));
   }
-  // Where the lines between points on either side of a level cross it. For a convex shape their hull is its cut face.
+  // Where the lines between points on either side of a level cross it, and the points that lie on it. For a convex
+  // shape their hull is its cut face (a ring cut through its middle has corners right on the level).
   function crossings(pts, levels, at) {
-    const under = [], over = [];
-    pts.forEach((p, i) => { if (levels[i] < at - 1e-6) under.push(i); else if (levels[i] > at + 1e-6) over.push(i); });
-    const out = [];
+    const under = [], over = [], out = [];
+    pts.forEach((p, i) => { if (levels[i] < at - 1e-6) under.push(i); else if (levels[i] > at + 1e-6) over.push(i); else out.push(p); });
     for (const i of under) {
       for (const j of over) {
         const k = (at - levels[i]) / (levels[j] - levels[i]);

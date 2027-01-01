@@ -1,0 +1,51 @@
+# On every pull request and push to main: the logic tests, the size checker and the browser tests, in headless Chromium.
+# A failing test's last lines are in the log; the browser tests' screenshots are kept as an artifact for a week.
+# Coverage: what share of js/ the tests reach is in the job's summary; the raw ranges are kept as an artifact (tools/coverage.js reads them).
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: ${{ !startsWith(github.event.head_commit.message, 'Bump version') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install -g playwright@1
+          npx -y playwright@1 install --with-deps chromium
+      - name: Size and layer rules
+        run: node tools/check_architecture.js
+      - name: All tests
+        run: bash tools/test_all.sh --coverage shots
+        env:
+          VELLUM_COVERAGE: coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/summary.md ]; then cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+          retention-days: 7
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 7
+          if-no-files-found: ignore

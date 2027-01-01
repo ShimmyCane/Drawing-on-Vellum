@@ -38,6 +38,9 @@ for (const f of files.filter((q) => q.startsWith(only))) {
   if (/\bconsole\.log\b/.test(text[f])) say(1, 'has a console.log');
   if (/\binnerHTML\s*=/.test(text[f])) say(1, 'sets innerHTML; use ui.el or textContent');
 }
+// The rules (js/core) load before everything else, so any file may use them while it loads.
+const order = [...html.matchAll(/src="(js\/[^"?]+)/g)].map((m) => m[1]), firstOther = order.findIndex((f) => layer(f) !== 'core');
+for (const f of order.slice(firstOther)) if (layer(f) === 'core') wrong.push(`index.html loads ${f} after ${order[firstOther]}: js/core loads first`);
 const builds = new Set([...html.matchAll(/\?b=([\d.]+)/g)].map((m) => m[1]));
 if (builds.size !== 1) wrong.push(`index.html links to ${[...builds].join(' and ')}: one build only`);
 for (const m of html.matchAll(/(?:src|href)="((?:js|css|vendor)\/[^"?]+)/g)) if (!fs.existsSync(path.join(root, m[1]))) wrong.push(`index.html asks for ${m[1]}, which is not there`);

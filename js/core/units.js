@@ -3,13 +3,15 @@
   'use strict';
   const V = root.VL || (root.VL = {});
   if (typeof module !== 'undefined' && module.exports) require('./model.js');      // formatLength lives with the model
-  // "4'", "4'-6 1/2\"", "54\"", "-6". A bare number is feet, or inches when asked. null when it is not a length.
+  // "4'", "4'-6 1/2\"", "54\"", "-6". A bare number is feet, or inches when asked. null when it is not a length
+  // (nor is a fraction with 0 under the line: "1/0").
   function parseLength(text, bare) {
     const t = String(text).trim().replace(/[’′]/g, "'").replace(/[”″]/g, '"');
     const m = /^(-)?\s*(?:(\d+(?:\.\d+)?)\s*(?:'|ft\b))?\s*-?\s*(?:(\d+(?:\.\d+)?)?\s*(?:(\d+)\/(\d+))?\s*(?:"|in\b)?)?$/.exec(t);
     let n = null;
     if (/^-?\d+(\.\d+)?$/.test(t)) n = Number(t) * (bare === 'in' ? 1 : 12);
-    else if (m && (m[2] || m[3] || m[4])) n = (m[1] ? -1 : 1) * ((Number(m[2]) || 0) * 12 + (Number(m[3]) || 0) + (m[4] && Number(m[5]) ? m[4] / m[5] : 0));
+    else if (m && (m[2] || m[3] || m[4]) && !(m[4] && !Number(m[5])))
+      n = (m[1] ? -1 : 1) * ((Number(m[2]) || 0) * 12 + (Number(m[3]) || 0) + (m[4] ? m[4] / m[5] : 0));
     return Number.isFinite(n) && Math.abs(n) <= 100000 ? n : null;
   }
   // "4' x 8'" or "48 x 96": two lengths; a single length gives [n, null]. null when neither is one.
