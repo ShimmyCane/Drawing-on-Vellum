@@ -111,7 +111,7 @@
   function replay(entries, upTo) {
     let model = emptyModel();
     const skipped = [];
-    for (const e of entries.filter((x) => x.status === 'accepted' && (upTo === undefined || x.rev <= upTo)).sort(order)) {
+    for (const e of entries.filter((x) => x.status === 'accepted' && (upTo === undefined || (x.rev || 0) <= upTo)).sort(order)) {
       try { model = change(model, e.op); } catch (err) { skipped.push({ id: e.id, reason: err.message }); }
     }
     model.skipped = skipped;
