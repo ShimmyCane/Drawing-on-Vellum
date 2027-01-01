@@ -115,6 +115,17 @@
       if (past.length > MOST) past.shift();
       undone = []; joinable = true;
     }
+    // The record as it is now, with the fields that one step changed (from -> want) set to want. Fields changed since by
+    // a change left out of Undo (a fold, a turn of the view) stay as they are now.
+    function over(is, from, want) {
+      if (!is || is.deleted || !from || from.deleted) return Object.assign({}, want);
+      const out = Object.assign({}, is);
+      for (const k of new Set(Object.keys(from).concat(Object.keys(want)))) {
+        if (k === 'updated' || from[k] === want[k]) continue;
+        if (want[k] === undefined) delete out[k]; else out[k] = want[k];
+      }
+      return out;
+    }
     // Put one step back, or do it again.
     function step(from, to, back) {
       let s = from.pop();
@@ -122,7 +133,7 @@
       if (!s) return null;
       const list = s.changes.map((c) => {
         const is = raw(c.table, c.id), want = back ? c.before : c.after, updated = stamp(is);
-        const next = Object.freeze(want && !want.deleted ? Object.assign({}, want, { updated }) : R.tombstone(c.table, is, updated));
+        const next = Object.freeze(want && !want.deleted ? Object.assign(over(is, back ? c.after : c.before, want), { updated }) : R.tombstone(c.table, is, updated));
         store(c.table, next);
         return { table: c.table, id: c.id, before: is, after: next };
       });

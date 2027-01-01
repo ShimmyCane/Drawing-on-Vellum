@@ -89,7 +89,11 @@
     // Keeps the later of two copies. `waiting`: these are changes made here, which the database has yet to take.
     // Returns { taken: [...], newer: [...] }: the ones kept, and the later copies that were here already.
     async function keep(list, waiting) {
-      const by = new Map(list.map((e) => [keyOf(e.table, e.record.id), e])), taken = [], had = [];
+      const by = new Map(), taken = [], had = [];
+      for (const e of list) {                          // one with no id cannot be kept; of two copies in one list, the later
+        const id = e && e.record && e.record.id, key = keyOf(e && e.table, id), other = by.get(key);
+        if (id !== undefined && id !== null && id !== '' && (!other || newer(other.record, e.record) === e.record)) by.set(key, e);
+      }
       await disk.update('records', by.keys(), (key, was) => {
         const { table, record } = by.get(key);
         if (was && was.record.updated === record.updated && !!was.record.deleted === !!record.deleted) return undefined;      // the same one
