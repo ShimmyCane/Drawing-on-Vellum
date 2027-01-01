@@ -112,7 +112,9 @@ run('pictures', async ({ open, shot }) => {
   // the library: a detail drawn at 3" = 1'-0", 12 inches wide in truth
   const row = { id: 'd1', name: 'Test jamb', scale: '3" = 1\'-0"', tags: ['wood'], updated_at: '2026-01-01T00:00:00Z', items: [
     { kind: 'line', pts: [[0, 0], [12, 0]], weight: 'w3' }, { kind: 'rect', x: 0, y: 0, w: 12, h: 6 }, { kind: 'note', at: [3, 8], text: 'cedar' }] };
-  const d = await open({ size: 'pc', signedIn: true, database: fakeDatabase({ sketch_details: [row] }) }), { page } = d;
+  // The real database also has 1.7.0's tables; without them the offer to bring 1.7.0 projects over fails when it asks.
+  const old = { vl_boards: [], vl_sheets: [], vl_ops: [], vl_notes: [], vl_key_profiles: [] };
+  const d = await open({ size: 'pc', signedIn: true, database: fakeDatabase(Object.assign({ sketch_details: [row] }, old)) }), { page } = d;
   await d.app(() => { vellum.run('detail.insert'); });
   await page.locator('.details .detail').first().click();
   await page.waitForFunction(() => vellum.session.get().items.length > 0);
