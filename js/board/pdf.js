@@ -27,9 +27,7 @@
   const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
   const jpeg = (c, q) =>
     new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('This page is too big for this device.'))), 'image/jpeg', q));
-  const free = (c) => {
-    c.width = c.height = 1;
-  }; // gives the memory back now
+  const free = V.budget.free; // gives the memory back now
 
   // What went wrong, in plain words.
   function said(err) {

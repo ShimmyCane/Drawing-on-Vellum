@@ -1,36 +1,27 @@
 /* Drawing on Vellum: files read as pictures, for the pages of a print set and for pictures on a sheet. Two are read at a
-   time, the one asked for last first; what is decoded is kept to a budget, and the longest unused goes first. The rules
-   are pure (tests/test_prints.js). */
+   time, the one asked for last first; what is decoded is kept to its share of the page's budget (core/budget.js), and
+   the longest unused goes first, its memory given back at once. The rules are pure (tests/test_prints.js). */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const MB = 1024 * 1024,
-    BUDGET = 200 * MB,
-    TINY = 500,
-    AT_ONCE = 2,
-    AGAIN = 15000;
+  if (typeof module !== 'undefined' && module.exports) require('../core/budget.js');
+  const B = V.budget;
   // A print page is kept in three sizes: [suffix, long side in pixels, JPEG quality], the smallest first.
   const TIERS = [
     ['-t', 320, 0.7],
     ['-s', 1200, 0.78],
     ['', 4500, 0.82],
   ];
+  // The share for prints holds TINY of the smallest pages, counted, and the larger ones, weighed, in what is left.
+  const TINY = 100,
+    TINY_BYTES = B.bytes(TIERS[0][1], TIERS[0][1]),
+    BUDGET = B.SHARE.prints - TINY * TINY_BYTES,
+    AT_ONCE = 2,
+    AGAIN = 15000;
   // The smallest that is sharp at this many screen pixels on its long side.
   const tierFor = (px) => (px <= 420 ? 0 : px <= 1500 ? 1 : 2);
-  // Which to forget, the longest unused first: [{ key, bytes, seen, tiny }] -> keys. Nothing in use now (seen >= now) goes.
-  function evict(list, now, budget, tinyMost) {
-    let held = list.reduce((n, e) => n + (e.tiny ? 0 : e.bytes), 0),
-      tiny = list.filter((e) => e.tiny).length;
-    const out = [];
-    for (const e of list.slice().sort((a, b) => a.seen - b.seen)) {
-      if (e.seen >= now || (e.tiny ? tiny <= tinyMost : held <= budget)) continue;
-      if (e.tiny) tiny--;
-      else held -= e.bytes;
-      out.push(e.key);
-    }
-    return out;
-  }
-  V.tiers = { TIERS, BUDGET, tierFor, evict };
+  const evict = B.evict;
+  V.tiers = { TIERS, BUDGET, TINY, TINY_BYTES, tierFor, evict };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = V;
     return;
@@ -56,7 +47,7 @@
       c = small.getContext('2d');
     c.imageSmoothingQuality = 'high';
     c.drawImage(src, 0, 0, small.width, small.height);
-    if (src.close) src.close();
+    B.free(src);
     return small;
   }
 
@@ -94,10 +85,7 @@
           })
           .then(
             (src) => {
-              if (all.get(e.key) !== e) {
-                if (src.close) src.close();
-                return;
-              }
+              if (all.get(e.key) !== e) return B.free(src);
               Object.assign(e, { src, state: 'ready', bytes: src.width * src.height * 4 });
               trim();
             },
@@ -113,7 +101,7 @@
     function forget(key) {
       const e = all.get(key);
       all.delete(key);
-      if (e && e.src && e.src.close) e.src.close();
+      if (e) B.free(e.src); // what page() and picture() give is drawn at once and not kept, so it can go now
     }
     const trim = () =>
       evict(
