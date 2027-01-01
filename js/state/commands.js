@@ -25,12 +25,15 @@
   V.commands = {
     get: (id) => commands.get(id) || null, tool: (id) => tools.get(id) || null, feature: (id) => features.get(id) || null,
     list: () => [...commands.values()], tools: () => [...tools.values()], features: () => [...features.values()],
-    can(app, id, arg) { const c = commands.get(id); return !!c && (!c.when || !!c.when(app, arg)); },
+    // A `when` that throws counts as no, so a broken one never takes a bar down with it.
+    can(app, id, arg) { const c = commands.get(id); try { return !!c && (!c.when || !!c.when(app, arg)); } catch (err) { return false; } },
     // Runs a command, or picks up a tool ('tool:pencil'). Counts it. Says so if it cannot be done now.
     run(app, id, arg) {
+      if (typeof id !== 'string') return false;
       if (id.startsWith('tool:')) { const t = tools.get(id.slice(5)); if (t) { app.session.set({ tool: t.id }); app.usage.count(id, 'pick'); } return !!t; }
       const c = commands.get(id);
-      if (!c || (c.when && !c.when(app, arg))) return false;       // arg: what it acts on, if not what is in use
+      if (!c) return false;
+      try { if (c.when && !c.when(app, arg)) return false; } catch (err) { app.fail(err); return false; }   // arg: what it acts on
       app.usage.count(id);
       if (!c.run) { app.ui.choices(c); return true; }      // it has choices of its own and nothing to do at once
       try { const out = c.run(app, arg); if (out && out.catch) out.catch(app.fail); } catch (err) { app.fail(err); }

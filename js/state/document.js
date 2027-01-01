@@ -14,6 +14,7 @@
     const now = (opts && opts.now) || (() => new Date().toISOString());
     const events = V.events();
     let project = null, tables = blank(), bySheet = new Map(), past = [], undone = [], count = 0, listCache = null;
+    let joinable = false;                           // after an Undo or Redo the next change starts a step of its own
     function blank() { return Object.fromEntries(R.IN_PROJECT.map((t) => [t, new Map()])); }
 
     // ---------- reading: deleted records are not given ----------
@@ -64,6 +65,7 @@
         patch(table, id, fields) {                   // null takes a field away
           const was = get(table, id);
           if (!was) return null;
+          if (fields && 'id' in fields && fields.id !== id) throw new Error(`a record in ${table} keeps its id`);
           const next = Object.assign({}, was, fields, { updated: stamp(was) });
           for (const k of Object.keys(next)) if (next[k] === null || next[k] === undefined) delete next[k];
           write(table, id, Object.freeze(next));
@@ -79,14 +81,12 @@
       if (!changes.size) return out;
       const list = [...changes.values()], last = past[past.length - 1];
       if (!o || o.undo !== false) {
-        if (o && o.join && last && last.join === o.join) {
-          for (const c of list) {
-            const had = last.changes.find((q) => q.table === c.table && q.id === c.id);
-            if (had) had.after = c.after; else last.changes.push(Object.assign({}, c));
-          }
+        if (o && o.join && joinable && last && last.join === o.join) {
+          const had = new Map(last.changes.map((q) => [`${q.table}:${q.id}`, q]));
+          for (const c of list) { const q = had.get(`${c.table}:${c.id}`); if (q) q.after = c.after; else last.changes.push(Object.assign({}, c)); }
         } else past.push({ name, join: o && o.join, changes: list.map((c) => Object.assign({}, c)) });
         if (past.length > MOST) past.shift();
-        undone = [];
+        undone = []; joinable = true;
       }
       count++;
       events.tell('change', { name, changes: list, source: 'local' });
@@ -104,7 +104,7 @@
         return { table: c.table, id: c.id, before: is, after: next };
       });
       to.push(s);
-      count++;
+      count++; joinable = false;
       events.tell('change', { name: s.name, changes: list, source: back ? 'undo' : 'redo' });
       return s.name;
     }
@@ -113,7 +113,7 @@
     // ---------- opening, and what arrives from the database ----------
     function open(p, records) {                     // records: { sheets: [...], items: [...], ... }
       if (project) events.tell('leaving', { project });      // what was begun is finished while its project is still here
-      project = p; tables = blank(); bySheet = new Map(); listCache = null; past = []; undone = []; count++;
+      project = p; tables = blank(); bySheet = new Map(); listCache = null; past = []; undone = []; joinable = false; count++;
       for (const t of R.IN_PROJECT) for (const r of (records && records[t]) || []) tables[t].set(r.id, Object.freeze(r));
       events.tell('open', { project });
     }

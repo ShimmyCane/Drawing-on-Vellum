@@ -50,3 +50,40 @@ test('a record goes to a row and back, and keeps fields it does not know', () =>
   assert.deepStrictEqual(Object.keys(row).sort(), ['data', 'deleted', 'id', 'kind', 'name', 'number', 'project_id', 'updated_at']);
   assert.deepStrictEqual(V.records.fromRow('sheets', JSON.parse(JSON.stringify(row))), s);
 });
+test('a listener that throws does not keep the change from the others', () => {
+  const doc = made(), heard = [];
+  doc.on('change', () => { throw new Error('painting broke'); }); doc.on('change', (c) => heard.push(c.name));
+  const warn = console.warn; console.warn = () => {};
+  try { assert.throws(() => doc.change('Name', (tx) => tx.patch('sheets', 's1', { name: 'Porch' })), /painting broke/); } finally { console.warn = warn; }
+  assert.deepStrictEqual(heard, ['Name'], 'saving still hears of it');
+  assert.strictEqual(doc.sheet('s1').name, 'Porch'); assert.strictEqual(doc.canUndo(), 'Name');
+});
+test('a patch keeps the record its id', () => {
+  const doc = made();
+  doc.change('Add', (tx) => tx.put('items', { id: 'i1', sheet: 's1', kind: 'ink', pts: [[0, 0]] }));
+  assert.throws(() => doc.change('Move', (tx) => tx.patch('items', 'i1', { id: 'zz', z: 2 })), /id/);
+  assert.strictEqual(doc.raw('items', 'zz'), null); assert.strictEqual(doc.item('i1').z, undefined);
+  doc.change('Same', (tx) => tx.patch('items', 'i1', Object.assign({}, doc.item('i1'), { z: 3 })));
+  assert.strictEqual(doc.item('i1').z, 3, 'its own id may be given');
+  doc.undo(); doc.undo(); assert.strictEqual(doc.raw('items', 'zz'), null); assert.strictEqual(doc.items('s1').length, 0);
+});
+test('after Undo or Redo, a drag with the same key is a step of its own', () => {
+  const doc = made();
+  doc.change('Move', (tx) => tx.patch('sheets', 's1', { x: 5 }), { join: 'k' });
+  doc.change('Name', (tx) => tx.patch('sheets', 's1', { name: 'Porch' }));
+  doc.undo();
+  doc.change('Move', (tx) => tx.patch('sheets', 's1', { y: 7 }), { join: 'k' });
+  doc.undo(); assert.deepStrictEqual([doc.sheet('s1').x, doc.sheet('s1').y], [5, 0], 'one Undo takes back only the second drag');
+  doc.redo(); doc.change('Move', (tx) => tx.patch('sheets', 's1', { y: 9 }), { join: 'k' });
+  doc.undo(); assert.strictEqual(doc.sheet('s1').y, 7, 'and after Redo too');
+  doc.change('Move', (tx) => tx.patch('sheets', 's1', { y: 1 }), { join: 'j' }); doc.change('Move', (tx) => tx.patch('sheets', 's1', { y: 2 }), { join: 'j' });
+  doc.undo(); assert.strictEqual(doc.sheet('s1').y, 7, 'a drag with no Undo between is still one step');
+});
+test('a long drag of many records stays one step and is quick', () => {
+  const doc = made(), n = 2000, list = Array.from({ length: n }, (_, i) => ({ id: `i${i}`, sheet: 's1', kind: 'ink', pts: [[0, 0]] }));
+  doc.change('Add', (tx) => list.forEach((r) => tx.put('items', r)));
+  const t = Date.now();
+  for (let x = 1; x <= 30; x++) doc.change('Move', (tx) => list.forEach((r) => tx.patch('items', r.id, { z: x })), { join: 'many' });
+  assert.ok(Date.now() - t < 3000, `took ${Date.now() - t} ms`);
+  assert.strictEqual(doc.item('i5').z, 30); doc.undo(); assert.strictEqual(doc.item('i5').z, undefined); assert.strictEqual(doc.canUndo(), 'Add');
+});
