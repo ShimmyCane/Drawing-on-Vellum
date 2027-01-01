@@ -93,6 +93,16 @@ function fakeDatabase(old) {
   }
   return { db, files, problems, asked, handle };
 }
+// With VELLUM_COVERAGE=<folder>: what ran of the app's js/ files on each page, one JSON file a page, for tools/coverage.js.
+const COVER = process.env.VELLUM_COVERAGE, covering = new Set();
+let kept = 0;
+async function keepCoverage(page) {
+  if (!covering.delete(page)) return;
+  const list = (await page.coverage.stopJSCoverage()).filter((e) => /\/js\/[^?#]+\.js([?#]|$)/.test(e.url)).map((e) => ({ url: e.url, length: e.source === undefined ? undefined : e.source.length, functions: e.functions.map((f) => ({ ranges: f.ranges })) }));
+  fs.mkdirSync(COVER, { recursive: true });
+  fs.writeFileSync(path.join(COVER, `${path.basename(process.argv[1] || 'test', '.js')}-${process.pid}-${++kept}.json`), JSON.stringify(list));
+}
+const keepAll = () => Promise.all([...covering].map((p) => keepCoverage(p).catch((e) => console.error(`coverage not kept: ${e.message}`))));
 // A browser of its own (its own storage). o: { size, database, touch, signedIn, url }
 async function device(browser, o) {
   const opt = Object.assign({ size: 'pc' }, o), database = opt.database || fakeDatabase();
@@ -100,6 +110,11 @@ async function device(browser, o) {
   await context.route(/^https?:/, (r) => (/\.supabase\.co\//.test(r.request().url()) ? database.handle(r) : /^http:\/\/localhost/.test(r.request().url()) ? r.continue() : r.abort()));
   if (opt.signedIn) await context.addInitScript(() => localStorage.setItem('vl.session', JSON.stringify({ access: 'a', refresh: 'r' })));
   const page = await context.newPage(), errors = [];
+  if (COVER) {                                     // kept however the device closes: d.done(), d.context.close() or the end of run()
+    await page.coverage.startJSCoverage({ resetOnNavigation: false }); covering.add(page);
+    const close = context.close.bind(context);
+    context.close = async (...a) => { await keepCoverage(page).catch((e) => console.error(`coverage not kept: ${e.message}`)); return close(...a); };
+  }
   page.on('pageerror', (e) => errors.push(e.stack || e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|WebGL/i.test(m.text())) errors.push(m.text()); });
   const ready = () => page.waitForFunction(() => document.documentElement.dataset.ready === 'yes', null, { timeout: 15000 }).catch((e) => { throw new Error(`the page did not start: ${errors.join('\n') || e.message}`); });
@@ -130,6 +145,7 @@ function run(name, test) {
   (async () => {
     const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     await test({ browser, open: (o) => device(browser, o), shot: async (d, what) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await d.page.screenshot({ path: path.join(shots, `${name}_${what}.png`) }); } }, sizes, fakeDatabase });
+    await keepAll();
     await browser.close();
     console.log(`ok ${name}`);
   })().catch((e) => { console.error(e); process.exit(1); });
