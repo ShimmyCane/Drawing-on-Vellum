@@ -76,6 +76,8 @@
     else throw new Error('This device could not be cleared from here. Clear the data of this site in the settings of the browser.');
   }
 
+  const MORE = 'https://shimmycane.github.io/Index/categories/architecture.html';
+
   // ---------- the version log ----------
   async function log(app) {
     const { ui } = app,
@@ -269,6 +271,7 @@
           ),
         ],
       }),
+      h('a', { class: 'btn', href: MORE, target: '_blank', rel: 'noopener', 'data-help': 'Other projects like this one, in a new tab.' }, 'See more projects'),
       h('p', { class: 'soft version' }, `Drawing on Vellum ${app.BUILD}`),
     ];
   }
