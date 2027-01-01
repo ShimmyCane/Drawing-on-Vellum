@@ -53,7 +53,7 @@
       get: (store, key) => run(store, 'readonly', (s) => s.get(key)),
       list: (store, index, value) => run(store, 'readonly', (s) => (index ? s.index(index).getAll(value) : s.getAll())),
       count: (store, index, value) => run(store, 'readonly', (s) => s.index(index).count(value)),
-      keys: (store) => run(store, 'readonly', (s) => s.getAllKeys()),
+      keys: (store, index, value) => run(store, 'readonly', (s) => (index ? s.index(index).getAllKeys(value) : s.getAllKeys())),
       update: (store, keys, fn) => run(store, 'readwrite', (s) => {
         for (const key of keys) {
           const req = s.get(key);
@@ -71,7 +71,8 @@
     const list = async (store, index, value) => [...data[store].values()].filter((r) => !index || r[index] === value);
     return {
       open: async () => {}, list, count: async (...a) => (await list(...a)).length,
-      get: async (store, key) => data[store].get(key), keys: async (store) => [...data[store].keys()],
+      get: async (store, key) => data[store].get(key),
+      keys: async (store, index, value) => [...data[store]].filter(([, r]) => !index || r[index] === value).map(([k]) => k),
       async update(store, keys, fn) {
         for (const key of keys) { const now = fn(key, data[store].get(key)); if (now === null) data[store].delete(key); else if (now !== undefined) data[store].set(key, now); }
       },
@@ -118,6 +119,8 @@
       // ---------- the outbox ----------
       waiting: () => disk.list('records', 'waiting', 1),
       count: () => disk.count('records', 'waiting', 1),
+      // How many changes made here wait, usage rows left out. Only the keys are read, never the records.
+      waitingCount: async () => (await disk.keys('records', 'waiting', 1)).filter((k) => !String(k).startsWith('usage/')).length,
       // The database has these. One changed again meanwhile goes on waiting.
       async sent(entries) {
         const at = new Map(entries.map((e) => [e.key, e.record.updated]));
