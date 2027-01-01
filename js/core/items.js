@@ -62,7 +62,7 @@
       out[0] = Math.min(out[0], p[0]); out[1] = Math.min(out[1], p[1]);
       out[2] = Math.max(out[2], p[0]); out[3] = Math.max(out[3], p[1]);
     }
-    const b = out[0] === Infinity ? null : Object.freeze(out);
+    const b = out.every(Number.isFinite) ? Object.freeze(out) : null;      // nothing, or a point that is not a number
     boxes.set(it, b);
     return b;
   }
@@ -108,19 +108,25 @@
   };
 
   // ---------- the two that everything needs; the rest are in core/drafting.js -------------------------------
+  // A record that lacks what it needs, or holds something that is not a number where one belongs, is kept and shows
+  // nothing, as in core/drafting.js. What an ink line is checked for is kept, as it is looked at every time it is painted.
+  const pt = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]), fine = new WeakMap();
+  const inked = (it) => { let ok = fine.get(it); if (ok === undefined) { ok = Array.isArray(it.pts) && it.pts.every(pt); fine.set(it, ok); } return ok; };
+  const only = (ok, fn, none) => (it, ...more) => (ok(it) ? fn(it, ...more) : none);
   // A drawn line: { pts: [[u, v, pressure]], pen, at (ms), take, straight (its corners are not rounded) }.
   V.items.kind('ink', {
     name: 'Line drawn by hand', layer: 'V-SKETCH',
-    points: (it) => it.pts, map: (it, at) => ({ pts: it.pts.map(at) }),
-    prims: (it) => [{ k: 'path', pts: it.pts, ink: true }],
-    snaps: (it) => (it.pts.length > 1 ? [{ p: it.pts[0].slice(0, 2), as: 'end' }, { p: it.pts[it.pts.length - 1].slice(0, 2), as: 'end' }] : []),
+    points: only(inked, (it) => it.pts, []), map: only(inked, (it, at) => ({ pts: it.pts.map(at) }), {}),
+    prims: only(inked, (it) => [{ k: 'path', pts: it.pts, ink: true }], []),
+    snaps: only(inked, (it) => (it.pts.length > 1 ? [{ p: it.pts[0].slice(0, 2), as: 'end' }, { p: it.pts[it.pts.length - 1].slice(0, 2), as: 'end' }] : []), []),
   });
   // A picture under the lines: { u, v, w, h, media, opacity, name, scale }. Painted by board/, not as a primitive.
+  const placed = (it) => [it.u, it.v, it.w, it.h].every(Number.isFinite);
   V.items.kind('picture', {
     name: 'Picture', layer: 'X-IMAGE',
-    points: (it) => [[it.u, it.v], [it.u + it.w, it.v + it.h]],
-    map: (it, at, k) => { const [u, v] = at([it.u, it.v]); return { u, v, w: r4(it.w * k), h: r4(it.h * k) }; },
-    prims: () => [], area: (it) => [[it.u, it.v], [it.u + it.w, it.v], [it.u + it.w, it.v + it.h], [it.u, it.v + it.h]],
+    points: only(placed, (it) => [[it.u, it.v], [it.u + it.w, it.v + it.h]], []),
+    map: only(placed, (it, at, k) => { const [u, v] = at([it.u, it.v]); return { u, v, w: r4(it.w * k), h: r4(it.h * k) }; }, {}),
+    prims: () => [], area: only(placed, (it) => [[it.u, it.v], [it.u + it.w, it.v], [it.u + it.w, it.v + it.h], [it.u, it.v + it.h]], null),
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

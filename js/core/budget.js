@@ -18,18 +18,21 @@
     sheets: 88 * MB, // kept pictures of drawings and their close-ups (sizes.js)
     stills: 40 * MB, // 3-D stills (body.js): two at the largest size
   };
-  const bytes = (w, h) => Math.max(0, w) * Math.max(0, h) * 4;
+  const side = (n) => (Number.isFinite(n) && n > 0 ? n : 0);      // a side that is not a number holds nothing
+  const bytes = (w, h) => side(w) * side(h) * 4;
 
   // Which to let go, the longest unused first: [{ key, bytes, seen, tiny }] -> keys. Tiny ones are counted, not weighed:
-  // at most tinyMost of them stay. Nothing in use now (seen >= now) goes, even over the budget.
+  // at most tinyMost of them stay. Nothing in use now (seen >= now) goes, even over the budget. An entry whose size is not a
+  // number weighs nothing, and one with no time it was seen is the oldest, so one broken entry never empties the cache.
   function evict(list, now, budget, tinyMost) {
-    let held = list.reduce((n, e) => n + (e.tiny ? 0 : e.bytes), 0),
+    const weigh = (e) => (e.tiny ? 0 : side(e.bytes)), when = (e) => (Number.isFinite(e.seen) ? e.seen : -Infinity);
+    let held = list.reduce((n, e) => n + weigh(e), 0),
       tiny = list.filter((e) => e.tiny).length;
     const out = [];
-    for (const e of list.slice().sort((a, b) => a.seen - b.seen)) {
-      if (e.seen >= now || (e.tiny ? tiny <= tinyMost : held <= budget)) continue;
+    for (const e of list.slice().sort((a, b) => when(a) - when(b) || 0)) {
+      if (when(e) >= now || (e.tiny ? tiny <= tinyMost : held <= budget)) continue;
       if (e.tiny) tiny--;
-      else held -= e.bytes;
+      else held -= weigh(e);
       out.push(e.key);
     }
     return out;

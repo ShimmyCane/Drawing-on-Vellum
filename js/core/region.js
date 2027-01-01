@@ -88,6 +88,18 @@
     }
     return null;
   }
+  // Whether a point of one list is within `near` of a point of the other. The second is put in squares `near` wide, so each
+  // point of the first looks only in the nine round it: a long line drawn by hand is read once, not once for each point.
+  function meet(first, last, near) {
+    if (!(near > 0)) return false;
+    const cells = new Map(), key = (i, j) => `${i},${j}`;
+    for (const z of last) { const k = key(Math.floor(z[0] / near), Math.floor(z[1] / near)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(z); }
+    return first.some((a) => {
+      const i = Math.floor(a[0] / near), j = Math.floor(a[1] / near);
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const z of cells.get(key(i + di, j + dj)) || []) if (G.dist(a, z) < near) return true;
+      return false;
+    });
+  }
   // The smallest line round p that comes back to where it began. A section's own lines run through its bubbles, so the
   // bubble is looked for as one line, not as a closed area.
   function loop(runs, p) {
@@ -95,8 +107,7 @@
     for (const pts of runs) {
       if (pts.length < 4) continue;
       const b = G.boxOf(pts), w = b[2] - b[0], h = b[3] - b[1], size = Math.max(w, h), ends = Math.max(1, Math.floor(pts.length / 4));
-      const meets = pts.slice(0, ends).some((a) => pts.slice(-ends).some((z) => G.dist(a, z) < size * 0.15));
-      if (Math.min(w, h) < size * 0.3 || !meets) continue;
+      if (Math.min(w, h) < size * 0.3 || !meet(pts.slice(0, ends), pts.slice(-ends), size * 0.15)) continue;
       const area = Math.abs(G.area(pts));
       if (G.inside(p, pts) && area > w * h * 0.4 && area < least) { least = area; best = pts; }
     }

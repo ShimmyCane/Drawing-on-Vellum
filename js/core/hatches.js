@@ -21,7 +21,8 @@
   // Straight lines at `deg`, s apart, over the area, starting `off` from its lower left corner.
   function rows(q, deg, s, off, width) {
     const a = deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], n = [-d[1], d[0]], all = q.poly.map((p) => G.dot(p, n));
-    const lo = Math.min(...all), hi = Math.max(...all), o = off || 0;
+    // not spread into Math.min: an area may have many thousand corners
+    const lo = all.reduce((m, x) => Math.min(m, x), Infinity), hi = all.reduce((m, x) => Math.max(m, x), -Infinity), o = off || 0;
     for (let k = Math.ceil((lo - o) / s + 1e-6); k * s + o < hi - 1e-6; k++) {
       const from = G.mul(n, k * s + o);
       for (const [t0, t1] of G.spans(q.poly, from, d)) q.out.push({ k: 'path', pts: [G.add(from, G.mul(d, t0)), G.add(from, G.mul(d, t1))], width });
@@ -211,7 +212,7 @@
     const p = of(it.pattern), s = spacingOf(it), b = G.boxOf(it.pts || []);
     if (!b || it.pts.length < 3) return [];
     if (p.tone !== undefined) return [flat(it, p.tone)];
-    const turn = (it.angle || 0) * Math.PI / 180, own = it.pts.map((q) => G.spin(q, -turn)), o = G.boxOf(own), at = [o[0], o[3]];
+    const turn = (Number.isFinite(it.angle) ? it.angle : 0) * Math.PI / 180, own = it.pts.map((q) => G.spin(q, -turn)), o = G.boxOf(own), at = [o[0], o[3]];
     const w = o[2] - o[0], h = o[3] - o[1], q = { w, h, poly: own.map((c) => G.sub(c, at)), out: [] };
     if (!(w > 0) || !(h > 0)) return [];
     if (!p.still && (Math.max(w, h) / s > MOST || (w / s) * (h / s) > 40000)) return [flat(it, 0.2)];

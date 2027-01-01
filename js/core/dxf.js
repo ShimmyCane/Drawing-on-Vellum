@@ -76,7 +76,7 @@
       out.push(0, kind); if (new_) out.push(5, hand(), 330, '1F', 100, 'AcDbEntity');
       out.push(8, a.layer); if (a.dash) out.push(6, dashName(a.dash)); if (a.color) out.push(62, a.color);
       if (new_) { if (a.weight) out.push(370, a.weight); out.push(100, sub); }
-      out.push(...body);
+      for (const v of body) out.push(v);      // one at a time: a line of many thousand points is too long to spread
     }
     const w = {
       line: (a, b, o) => add('LINE', 'AcDbLine', p3(a, 10).concat(p3(b, 11)), o),
@@ -88,7 +88,7 @@
       poly(pts, closed, o) {
         if (pts.length < 2) return;
         if (pts.length === 2) { w.line(pts[0], pts[1], o); return; }
-        if (new_) { add('LWPOLYLINE', 'AcDbPolyline', [90, pts.length, 70, closed ? 1 : 0].concat(...pts.map(p2)), o); return; }
+        if (new_) { add('LWPOLYLINE', 'AcDbPolyline', [90, pts.length, 70, closed ? 1 : 0].concat(pts.flatMap(p2)), o); return; }
         const { layer } = Object.assign({}, at, o);
         add('POLYLINE', '', [66, 1, 10, '0.0', 20, '0.0', 30, '0.0', 70, closed ? 1 : 0], o);
         for (const p of pts) out.push(0, 'VERTEX', 8, layer, ...p3(p, 10));
@@ -100,7 +100,7 @@
           add('SOLID', 'AcDbTrace', q.flatMap((p, i) => p3(p, 10 + i)), o); return; }
         if (!new_) { w.poly(pts, true, o); return; }
         add('HATCH', 'AcDbHatch', [10, '0.0', 20, '0.0', 30, '0.0', 210, '0.0', 220, '0.0', 230, '1.0', 2, 'SOLID', 70, 1, 71, 0, 91, 1, 92, 2, 72, 0, 73, 1, 93,
-          pts.length].concat(...pts.map(p2), [97, 0, 75, 0, 76, 1, 98, 0]), o);
+          pts.length].concat(pts.flatMap(p2), [97, 0, 75, 0, 76, 1, 98, 0]), o);
       },
     };
     w.text = (q, o) => words(q, (at2, line, how, turn) => add('TEXT', 'AcDbText',
@@ -110,7 +110,7 @@
     // One item. prefix: before the layer, when several sheets share a file.
     function item(it, prefix) {
       at = { layer: prefix + I.layerOf(it).replace(/[^\w$-]/g, '_'), color: aci(it.color || (it.kind === 'ink' ? { red: 'pencil' }[it.pen] || 'black' : 'black')),
-        weight: weight(it), dash: it.dash || null };
+        weight: weight(it), dash: V.drafting.dashOf(it) || null };
       const { dxf } = I.of(it);
       if (dxf) dxf(it, w); else w.prims(it);
     }
