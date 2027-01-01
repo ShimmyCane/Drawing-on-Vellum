@@ -156,6 +156,7 @@
         now = { kind: 'window2', sheet: s, from };
         hands.window.begin(s);
       } else now = { kind: 'pinch', from, camera: board().camera() };
+      now.ids = [...touches.keys()].slice(0, 2); // the two that two() reads
     }
     // Ends what is going on. drop: it does not count.
     function stop(drop, e) {
@@ -214,7 +215,8 @@
           return;
         }
         if (touches.size > 2) return;
-      } else if (now) stop(true);
+      }
+      if (now) stop(true); // a mouse line, or one whose end was never heard: the new pointer does not begin on top of it
       begin(e, p);
     }
     // A tap may wander a little. Past that it is a drag, from where the tap ended: so nothing jumps, and little lags.
@@ -288,7 +290,7 @@
           for (const id of touches.keys()) ignored.add(id);
           touches.clear();
           stop(true);
-        }
+        } else if (was && now.ids.includes(e.pointerId)) pair(); // one of the two lifted and a third still down: go on from there
         return;
       }
       if (now.id === e.pointerId) stop(drop, e);
