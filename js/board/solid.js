@@ -154,7 +154,13 @@
     if (picked) lines.renderOrder = 2;
     return lines;
   }
-  // spec: { parts, marked: the ids that are proposals, with red edges, red: fill them red too, cut: height or undefined,
+  // What a cut keeps, as three.js planes: spec.cut is a height, or a list of planes { n, d } that keep n . p <= d
+  // (core/slice.js), in the model. Scene [x, y, z] is model [x, -z, y]. null: nothing is cut.
+  function clips(T, cut) {
+    const list = Number.isFinite(cut) ? [{ n: [0, 0, 1], d: cut }] : Array.isArray(cut) ? cut : [];
+    return list.length ? list.map((q) => new T.Plane(new T.Vector3(-q.n[0], -q.n[2], q.n[1]), q.d)) : null;
+  }
+  // spec: { parts, marked: the ids that are proposals, with red edges, red: fill them red too, cut: a height, planes, or undefined,
   //         picked: a part id, hidden: ids not to show, skins: textures and lights on (board/skins.js) }
   function build(T, holder, spec) {
     for (const m of holder.children.slice()) {
@@ -162,7 +168,7 @@
       m.geometry.dispose();
       m.material.dispose();
     }
-    const cut = Number.isFinite(spec.cut) ? [new T.Plane(new T.Vector3(0, -1, 0), spec.cut)] : null;
+    const cut = clips(T, spec.cut);
     const add = (shape, material, like) => {
       const q = shape(material);
       q.position.copy(like.position);
@@ -216,8 +222,9 @@
     holder.updateMatrixWorld(true);
     camera.updateMatrixWorld(true);
     ray.setFromCamera(new T.Vector2(x, y), camera);
-    if (Number.isFinite(cut)) for (const m of meshes) m.material.side = T.DoubleSide;
-    const got = ray.intersectObjects(meshes, false).find((q) => !Number.isFinite(cut) || q.point.y <= cut + 1e-3);
+    const planes = clips(T, cut);
+    if (planes) for (const m of meshes) m.material.side = T.DoubleSide;
+    const got = ray.intersectObjects(meshes, false).find((q) => !planes || planes.every((k) => k.distanceToPoint(q.point) >= -1e-3));
     meshes.forEach((m, i) => {
       m.material.side = sides[i];
     });

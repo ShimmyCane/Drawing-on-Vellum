@@ -85,6 +85,7 @@
 
   // ---------- which way a sheet looks -----------------------------------------------------------------
   // sheet.cut, all optional: at   a plan or 3-D view: the height of the cut. An elevation: where the plane is.
+  //   planes a 3-D view: [{ n, d }], cuts in any direction (core/slice.js)
   //   depth  how far past the plane is still seen
   //   flip   an elevation seen from the other side
   //   line   { a: [x, y], b: [x, y] } a section drawn on a plan. Standing at a and facing b, it looks to the left;

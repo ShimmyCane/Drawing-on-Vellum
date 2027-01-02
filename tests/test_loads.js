@@ -65,7 +65,7 @@ test('every js/core file loads before any other layer, geometry first', () => {
 // A change here is a choice: look at what moved, then copy the new list in.
 const C = () => app.V.commands, ids = (list) => list.map((o) => o.id).join(' ');
 test('features register in this order', () => assert.strictEqual(ids(C().features()), [
-  'projects linked open_link share look prints prints_import walk hands held words.box plates sections camera lenses lifted stacks',
+  'projects linked open_link share look prints prints_import walk hands held words.box plates sections slice camera lenses lifted stacks',
   'empty sheets sheet favourites pictures notes keys help welcome usage settings desk inspect lessons talk ai'].join(' ')));
 test('tools register in this order', () => assert.strictEqual(ids(C().tools()), [
   'line poly rect circle arc pencil hb h2 b2 fine bold marker cpen shade erase select move text dim hatch measure shield',
@@ -80,7 +80,7 @@ const COMMANDS = [
   'view.pin view.angle view.reset view.textures view.save view.new view.walk item.snap item.ortho item.words item.look',
   'item.duplicate item.delete item.copy item.cut item.paste item.mirror item.mirrorup item.turn item.group',
   'item.ungroup item.front item.back item.all item.length section.height section.position section.depth',
-  'section.flip section.open section.make section.line camera.add camera.lens camera.eye camera.target lens.open',
+  'section.flip section.open section.make section.line slice.cube slice.adjust slice.reset slice.more slice.custom camera.add camera.lens camera.eye camera.target lens.open',
   'lens.back lens.unlink file.dxf stack.lay stack.lift stack.see stack.apart stack.show stack.copy stack.lock',
   'stack.back app.undo app.redo app.tools sheet.new sheet.newplan sheet.newview sheet.name sheet.fold',
   'sheet.foldothers sheet.unfoldall sheet.duplicate sheet.archive sheet.restore sheet.delete sheet.spread',

@@ -96,8 +96,9 @@
     cutting(app, 'Move the section', { line: { a: G.round(G.add(line.a, d)), b: G.round(G.add(line.b, d)) } });
   }
   const C = (id, name, icon, help, more) => V.command(Object.assign({ id: `section.${id}`, name, icon, help, group: 'model', on: ['sheet', 'view'] }, more));
-  C('height', 'Height of the cut', 'cut', 'How high above the ground a plan is cut, or a 3-D view is opened. Clear it to see everything.', {
-    short: 'Cut', rank: 60, when: (app) => { const s = app.sheet(); return shows(s) && !ground(s); },
+  // A 3-D view is cut with the section cube instead (features/slice.js).
+  C('height', 'Height of the cut', 'cut', 'How high above the ground a plan is cut. Clear it to see everything.', {
+    short: 'Cut', rank: 60, when: (app) => { const s = app.sheet(); return shows(s) && !ground(s) && s.kind !== 'view'; },
     options: (app) => { const cut = app.sheet().cut || {};
       return [{ kind: 'length', id: 'cutat', name: 'Cut at', none: true, hint: 'No cut', value: cut.at, set: (at) => cutting(app, 'Cut the model', { at }) }]; },
   });
