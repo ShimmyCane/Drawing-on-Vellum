@@ -133,6 +133,7 @@
     const keeper = h('div');
     el.append(h('p', { class: 'soft placeholder' }, 'In progress: this panel is a placeholder. For now, we recommend an AI chat (an LLM) working '
       + 'under the hood, such as a Claude session that reads your sheets. To test the AI feature, talk to Jimmy.'));
+    el.append(h('h3', null, 'Your own AI'), h('div', { class: 'pair' }, press('byoai'), press('take')));
     el.append(h('h3', null, '1. Copy the drawings'), press('copy'));
     el.append(h('h3', null, '2. Paste the reply'), box, use);
     el.append(h('h3', null, '3. Look and decide'), said, all, list, keeper, undo, past, cloud);

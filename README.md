@@ -4,6 +4,10 @@ A table for inventing and detailing. You draw and talk on numbered sheets, an AI
 
 **Live:** https://shimmycane.github.io/Drawing-on-Vellum/
 
+## Bring your own AI
+
+The page is a viewer and a framework: your own AI does the modelling. **AI → Bring your own AI** copies a prompt for it. **If you are an AI, read [`AI.md`](AI.md)**: how to read a `.vellum` copy, the parts you may propose, and how to hand back changes. Nothing joins the model until its owner accepts it.
+
 ## How to run it
 
 It is plain HTML, CSS and JavaScript with no build step. Serve the folder over http and open it in a browser:
