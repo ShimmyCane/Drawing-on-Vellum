@@ -7,6 +7,15 @@ const sample = require('../tools/byoai_sample.js');
 const legs = [-25.25, 25.25].flatMap((x) => [-7.25, 7.25].map((y, i) => ({ op: 'add', id: `leg-${x < 0 ? 'l' : 'r'}${i}`, shape: 'box', color: 'wood',
   center: [x, y, 8.25], size: [3.5, 3.5, 16.5], sheet: 'B' })));
 const back = { op: 'add', id: 'back', shape: 'box', color: 'wood', center: [0, 8.25, 26], size: [60, 1.5, 16], sheet: 'A' };
+// Presses a button by its name; when it never comes, says what the page showed instead.
+async function press(d, name) {
+  const b = d.page.getByRole('button', { name, exact: true });
+  try { await b.waitFor({ timeout: 10000 }); } catch (e) {
+    const seen = await d.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(-1500));
+    throw new Error(`no “${name}” button. The page says: ${seen}\nErrors: ${d.errors.join('\n')}`);
+  }
+  await b.click();
+}
 const changes = (project, reply, operations) => JSON.stringify({ vellum: 'vellum changes 1', project, reply, operations });
 
 run('byoai', async ({ open, shot }) => {
@@ -25,7 +34,7 @@ run('byoai', async ({ open, shot }) => {
   await d.app(() => window.vellum.run('ai.byoai'));
   await d.page.getByRole('textbox', { name: 'Link to your copy' }).fill('https://www.dropbox.com/scl/fi/abc/Bench.vellum?dl=0');
   await shot(d, 'prompt');
-  await d.page.getByRole('button', { name: 'Copy the prompt' }).click();
+  await press(d, 'Copy the prompt');
   await d.page.waitForFunction(() => window.copied.length === 1);
   const prompt = await d.app(() => window.copied[0]);
   for (const part of ['AI.md', 'https://www.dropbox.com/scl/fi/abc/Bench.vellum?dl=0', id, 'What I would like:', '"sheet":"A"', 'Seat 2x boards']) assert.ok(prompt.includes(part), part);
@@ -34,8 +43,8 @@ run('byoai', async ({ open, shot }) => {
   // Pasted back: four legs come in as proposals, and the reply shows with them.
   await d.app(() => window.vellum.run('ai.take'));
   await d.page.getByRole('textbox', { name: 'The AI’s changes' }).fill(changes(id, 'Four legs, 3 1/2 in square, from sheet B.', legs));
-  await d.page.getByRole('button', { name: 'Show the proposals' }).click();
-  await d.page.getByRole('button', { name: 'Bring them in' }).click();
+  await press(d, 'Show the proposals');
+  await press(d, 'Bring them in');
   await d.page.waitForFunction(() => window.vellum.doc.all('ops').filter((e) => e.status === 'proposed').length === 4);
   const got = await d.app(() => { const a = window.vellum, open = a.doc.all('ops').filter((e) => e.status === 'proposed');
     return { who: [...new Set(open.map((e) => `${e.author} ${e.via}`))], sheet: a.doc.sheet(open[0].sheet).number, reply: a.doc.sheet(open[0].sheet).reply, parts: a.model().model.parts.length }; });
@@ -50,8 +59,8 @@ run('byoai', async ({ open, shot }) => {
   await d.page.goto(`${PAGE}#take=${encodeURIComponent(url)}`);
   await d.page.reload();                          // a change of the # alone does not start the page again
   await d.ready();
-  await d.page.getByRole('button', { name: 'Open it' }).click();
-  await d.page.getByRole('button', { name: 'Bring them in' }).click();
+  await press(d, 'Open it');
+  await press(d, 'Bring them in');
   await d.page.waitForFunction(() => window.vellum.doc.all('ops').some((e) => e.status === 'proposed' && e.op.id === 'back'));
 
   // A whole copy with the AI's proposals in it: only the new ones come in.
@@ -61,7 +70,7 @@ run('byoai', async ({ open, shot }) => {
     records.ops = records.ops.concat({ id: 'x-arm', project: project.id, seq: 99, status: 'proposed', author: 'ai', sheet: records.sheets[0].id, op, updated: project.updated });
     return V.byoaiScreen.take(a, { blob: await V.vellumFile.write(project, records, new Map()) });
   });
-  await d.page.getByRole('button', { name: 'Bring them in' }).click();
+  await press(d, 'Bring them in');
   assert.strictEqual(await taking, true);
   await d.page.waitForFunction(() => window.vellum.doc.all('ops').filter((e) => e.op.id === 'arm').length === 1);
   assert.strictEqual(await d.app(() => window.vellum.doc.all('ops').filter((e) => e.status === 'proposed').length), 2, 'the back rest and the arm');
@@ -69,7 +78,7 @@ run('byoai', async ({ open, shot }) => {
   // A copy of a project that is not on this device opens as a project of its own, when asked.
   const before = await d.app(() => window.vellum.data.projects().length);
   const opening = d.app(async ([b64, make]) => window.VL.byoaiScreen.take(window.vellum, { blob: new Function('b64', `return (${make})(b64)`)(b64) }), [bytes, blob.toString()]);
-  await d.page.getByRole('button', { name: 'Open it' }).click();
+  await press(d, 'Open it');
   await opening;
   assert.strictEqual(await d.app(() => window.vellum.data.projects().length), before + 1);
   await d.done();
