@@ -23,11 +23,13 @@ With no account, your work stays on the device. Signed in (⚙️), it also goes
 
 ## Where things are
 
-- `schematic.md`: what it does, the folders, the limits
+- `schematic.md`: the design brief: what it does, how it is built, the limits
+- `decisions.md`: the decisions, with their dates, what is open, and the lessons learned
 - `vision.md`: the owner's brief, in the owner's words
-- `convo/`: the question and answer rounds
+- `convo/`: the question and answer rounds, listed in `convo/README.md`
+- `features/`: what the app must do, as scenarios
 - `version log.md`: what changed in each version
-- `ai/`: working notes (`brief.md` and `lessons.md`)
+- `archive/`: documents that are done with
 
 ---
 
