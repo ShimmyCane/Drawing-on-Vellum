@@ -66,7 +66,7 @@ test('every js/core file loads before any other layer, geometry first', () => {
 const C = () => app.V.commands, ids = (list) => list.map((o) => o.id).join(' ');
 test('features register in this order', () => assert.strictEqual(ids(C().features()), [
   'projects linked open_link share look prints prints_import walk layers hands held words.box plates sections slice camera lenses lifted stacks',
-  'empty sheets sheet favourites pictures notes keys help welcome usage settings desk inspect lessons talk ai'].join(' ')));
+  'empty sheets sheet favourites pictures notes keys help welcome usage settings desk inspect lessons talk ai byoai'].join(' ')));
 test('tools register in this order', () => assert.strictEqual(ids(C().tools()), [
   'line poly rect circle arc pencil hb h2 b2 fine bold marker cpen shade erase select move text dim hatch measure shield',
   'triangle curve brush cutline lens frame'].join(' ')));
@@ -89,7 +89,7 @@ const COMMANDS = [
   'app.signin part.hide part.all lesson.meet lesson.meet.again lesson.frame lesson.frame.again lesson.find',
   'lesson.find.again lesson.piece.king lesson.piece.jack lesson.piece.header lesson.piece.sill',
   'lesson.piece.cripple-top lesson.piece.cripple-bottom lesson.takeout lesson.remove lesson.next lesson.copy',
-  'lesson.list lesson.open talk ai.copy ai.paste ai.send ai.refresh ai.accept ai.back ai.reject ai.keep',
+  'lesson.list lesson.open talk ai.copy ai.paste ai.send ai.refresh ai.accept ai.back ai.reject ai.keep ai.byoai ai.take',
 ];
 test('commands register in this order', () => assert.strictEqual(ids(C().list()), COMMANDS.join(' ')));
 
