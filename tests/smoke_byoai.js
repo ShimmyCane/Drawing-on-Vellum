@@ -23,7 +23,7 @@ run('byoai', async ({ open, shot }) => {
 
   // The prompt: the guide, the link as given, the project, and the small drawings in it.
   await d.app(() => window.vellum.run('ai.byoai'));
-  await d.page.getByLabel('Link to your copy').fill('https://www.dropbox.com/scl/fi/abc/Bench.vellum?dl=0');
+  await d.page.getByRole('textbox', { name: 'Link to your copy' }).fill('https://www.dropbox.com/scl/fi/abc/Bench.vellum?dl=0');
   await shot(d, 'prompt');
   await d.page.getByRole('button', { name: 'Copy the prompt' }).click();
   await d.page.waitForFunction(() => window.copied.length === 1);
@@ -33,7 +33,7 @@ run('byoai', async ({ open, shot }) => {
 
   // Pasted back: four legs come in as proposals, and the reply shows with them.
   await d.app(() => window.vellum.run('ai.take'));
-  await d.page.getByLabel('The AI’s changes').fill(changes(id, 'Four legs, 3 1/2 in square, from sheet B.', legs));
+  await d.page.getByRole('textbox', { name: 'The AI’s changes' }).fill(changes(id, 'Four legs, 3 1/2 in square, from sheet B.', legs));
   await d.page.getByRole('button', { name: 'Show the proposals' }).click();
   await d.page.getByRole('button', { name: 'Bring them in' }).click();
   await d.page.waitForFunction(() => window.vellum.doc.all('ops').filter((e) => e.status === 'proposed').length === 4);
@@ -46,7 +46,9 @@ run('byoai', async ({ open, shot }) => {
   // A link that opens it: #take=, after asking. Its file is served here by a stand-in for someone's storage.
   const url = 'https://files.example.com/changes.json';
   await d.context.route(url, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: changes(id, 'A back rest.', [back]) }));
+  await d.app(() => window.vellum.data.flush());
   await d.page.goto(`${PAGE}#take=${encodeURIComponent(url)}`);
+  await d.page.reload();                          // a change of the # alone does not start the page again
   await d.ready();
   await d.page.getByRole('button', { name: 'Open it' }).click();
   await d.page.getByRole('button', { name: 'Bring them in' }).click();
