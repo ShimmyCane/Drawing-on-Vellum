@@ -27,6 +27,7 @@ run('byoai', async ({ open, shot }) => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.copied.push(t); } } });
     await window.vellum.run('file.open', new Function('b64', `return (${make})(b64)`)(b64));
   }, [bytes, blob.toString()]);
+  await d.page.waitForFunction(() => window.vellum.doc.project().name === 'Garden bench (sample)');   // a command's run is not awaited
   const id = await d.app(() => window.vellum.doc.project().id);
   assert.notStrictEqual(id, sample.P, 'opened as a project of its own');
 
@@ -80,6 +81,6 @@ run('byoai', async ({ open, shot }) => {
   const opening = d.app(async ([b64, make]) => window.VL.byoaiScreen.take(window.vellum, { blob: new Function('b64', `return (${make})(b64)`)(b64) }), [bytes, blob.toString()]);
   await press(d, 'Open it');
   await opening;
-  assert.strictEqual(await d.app(() => window.vellum.data.projects().length), before + 1);
+  await d.page.waitForFunction((n) => window.vellum.data.projects().length === n + 1, before);
   await d.done();
 });
