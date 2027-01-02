@@ -107,6 +107,7 @@ Each folder is a layer (rule 2). `index.html` loads `js/core` first, then `js/st
 | `layouts` | A saved layout: where the sheets lie, three for each project |
 | `views` | The model seen flat, and sections at any angle |
 | `camera` | A camera standing in the model, for a 3-D view (`V.camshot`) |
+| `walk` | Walking a 3-D view with the keys: which keys, how fast (`V.walking`) |
 | `items` | What lies on a sheet: each kind says once how it is drawn, touched, moved and snapped to |
 | `reading` | What a line drawn by hand looks like: a line, a circle, a box, a mark, freehand |
 | `definition` | What a sheet is, from what was said ("this is a plan") |
@@ -137,7 +138,7 @@ Each folder is a layer (rule 2). `index.html` loads `js/core` first, then `js/st
 | `sheet_quick` | Hide, show and rename a sheet from the list, the bar and a stack |
 | `look` | Moving about the table: all of it, closer, one sheet over the whole page |
 | `prints`, `prints_import` | Print sets: turning, tracing, snipping pages; bringing a PDF in |
-| `view3d` | The 3-D views: a new one, its version, its angle, the model saved as a file |
+| `view3d`, `walk` | The 3-D views: a new one, its version, its angle, the model saved as a file; Walk, with the keys |
 | `sections`, `camera`, `lenses` | A cut line makes a section; camera angles on a plan; details in their bubbles |
 | `dxf_file` | A sheet or its stack saved for a CAD program |
 | `lifted`, `stacks` | A stack with its sheets lifted apart; sheets laid over each other like tracing paper |
