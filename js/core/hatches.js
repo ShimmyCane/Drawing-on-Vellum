@@ -15,9 +15,10 @@
   }
   const hash = (i, j, salt) => { const x = Math.sin(i * 127.1 + j * 311.7 + salt * 74.7) * 43758.5453; return x - Math.floor(x); };
 
-  // ---------- the pen a pattern draws with: q = { w, h, poly, out }. The area is 0..w across and -h..0 up. --------
-  const line = (q, pts, width) => { for (const p of G.clipRun(pts, q.poly)) q.out.push({ k: 'path', pts: p, width }); };
-  const spot = (q, c, r) => { if (G.inside(c, q.poly)) q.out.push({ k: 'dot', c, r }); };
+  // ---------- the pen a pattern draws with: q = { w, h, poly, shape, out }. The area is 0..w across and -h..0 up. --------
+  // shape: the area made ready once (G.prepare), as a pattern asks thousands of times what is inside it.
+  const line = (q, pts, width) => { for (const p of q.shape.clipRun(pts)) q.out.push({ k: 'path', pts: p, width }); };
+  const spot = (q, c, r) => { if (q.shape.inside(c)) q.out.push({ k: 'dot', c, r }); };
   // Straight lines at `deg`, s apart, over the area, starting `off` from its lower left corner.
   function rows(q, deg, s, off, width) {
     const a = deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], n = [-d[1], d[0]], all = q.poly.map((p) => G.dot(p, n));
@@ -144,7 +145,7 @@
   function concrete(q, s) {                          // sand, and stones as small triangles
     scatter(q, s * 0.55, 1, (c, r) => spot(q, c, s * (0.03 + 0.025 * r)));
     scatter(q, s * 1.9, 11, (c, r) => { const k = s * (0.2 + 0.13 * r), t = [0, 1, 2, 3].map((i) => G.at(c, k * (i % 3 === 1 ? 0.8 : 1), r * 6 + i * G.TAU / 3));
-      if (t.every((p) => G.inside(p, q.poly))) line(q, t); });
+      if (t.every((p) => q.shape.inside(p))) line(q, t); });
   }
   function loose(q, s) {                             // small curls, no two the same way up
     scatter(q, s, 21, (c, r, i, j) => { const from = r * G.TAU, run = 2.6 + 1.6 * hash(i, j, 25), k = s * (0.2 + 0.12 * hash(i, j, 26));
@@ -216,6 +217,7 @@
     const w = o[2] - o[0], h = o[3] - o[1], q = { w, h, poly: own.map((c) => G.sub(c, at)), out: [] };
     if (!(w > 0) || !(h > 0)) return [];
     if (!p.still && (Math.max(w, h) / s > MOST || (w / s) * (h / s) > 40000)) return [flat(it, 0.2)];
+    q.shape = G.prepare(q.poly);
     p.draw(q, s);
     const back = (c) => G.spin(G.add(c, at), turn).map(G.r4);
     return q.out.map((e) => (e.k === 'dot' ? Object.assign(e, { c: back(e.c) }) : Object.assign(e, { pts: e.pts.map(back) })));

@@ -58,8 +58,9 @@
   const traceNumber = (number, n) => (/\d$/.test(number || '') ? `${number}.${n}` : `${number || 'P'}${n}`);
   // The fields that turn a set to page n (from 0): [[id, fields], ...], the traces of that page with it.
   function turn(list, set, n) {
-    const { pages, at } = set.set,
-      to = Math.min(Math.max(n, 0), pages.length - 1);
+    const { pages, at } = set.set;
+    if (!pages || !pages.length) return []; // a set with no pages has nothing to turn to
+    const to = Math.min(Math.max(n, 0), pages.length - 1);
     if (to === (at || 0)) return [];
     const window = windowOf(pages[to], set.w / set.h),
       place = { x: set.x, y: set.y, w: set.w, h: set.h, folded: !!set.folded, window };
