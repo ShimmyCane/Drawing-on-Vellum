@@ -29,10 +29,20 @@
       const { picked, hidden } = parts.picks();
       return picked || hidden.length ? JSON.stringify([picked, hidden]) : '';
     };
+    // The parts of the layers a view leaves out (core/layers.js), worked out again when the model or the list changes.
+    let away = { key: '', ids: [] };
+    function layersOff(s) {
+      if (!s.layersOff || !V.layers) return []; // the game page has no layers
+      const key = `${app.doc.version()}|${s.layersOff.join()}`;
+      if (away.key !== key) away = { key, ids: [...V.layers.partsIn(app.doc.all('ops'), s.layersOff)] };
+      return away.ids;
+    }
     function spec(s, width, camera) {
       const now = modelOf(s),
         cut = s.cut && Number.isFinite(s.cut.at) ? s.cut.at : undefined;
-      const { picked, hidden } = parts.picks();
+      const { picked } = parts.picks(),
+        off = layersOff(s),
+        hidden = off.length ? parts.picks().hidden.concat(off) : parts.picks().hidden;
       return {
         skins: !!s.skins,
         time: s.skins ? performance.now() / 1000 : 0,
@@ -42,7 +52,7 @@
         marked: markedIn(now),
         red: parts.red() === 'fill',
         cut,
-        key: `${nameOf(now.model)}|${parts.red()}|${cut}|${picksKey()}|${!!s.skins}`,
+        key: `${nameOf(now.model)}|${parts.red()}|${cut}|${picksKey()}|${!!s.skins}|${(s.layersOff || []).join()}`,
         camera: camera || s.camera,
         shot: s.shot ? camera || s.shot : null, // a shot view: what a gesture holds is a shot too
         w: width,

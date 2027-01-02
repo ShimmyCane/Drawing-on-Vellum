@@ -70,6 +70,7 @@ The decision record. Each decision has its date and where it was made: a convo r
 - Skating tracks and shaded backs stay.
 - All five explorations at once, by helpers: accepting model parts as part of drawing, level of detail by zoom, the research as checks on a detail, tracing large PDF sets, a field test on the iPad. Findings in `ideas/explorations/`.
 - Both open bugs fixed now, without another round.
+- **The 3-D panel** (chat): the layers of the model, one for each accepted version, named by the note their parts carry. For the 3-D view in use, an eye leaves a layer out (the view's layersOff) and a tap shows the model up to it (its version). The model is not changed, and neither is Undo, as with a view's angle.
 
 ## Open
 
