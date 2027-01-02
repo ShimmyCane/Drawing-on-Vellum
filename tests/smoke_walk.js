@@ -67,7 +67,7 @@ P.run('walk', async ({ open, shot }) => {
   // X turns round, once for each press
   s = (await view(d)).shot;
   await d.page.keyboard.press('x'); await wait(d, 500);
-  const x = (await view(d)).shot, turned = Math.abs(((heading(x) - heading(s) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+  const x = (await view(d)).shot, turned = Math.abs(((((heading(x) - heading(s)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI); // how far from half a turn
   assert.ok(turned < 0.02, `X turned round (${heading(s)} to ${heading(x)})`);
   assert.deepStrictEqual(x.eye, s.eye);
   assert.strictEqual((await state(d)).mode, 'walk', 'X is not the section line while walking');
