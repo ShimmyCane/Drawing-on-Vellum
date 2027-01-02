@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.23 | 2027-01-02 | `#edf5f2` | Explore the research as checks on a wall section (#26) |
 | 2.2.22 | 2027-01-02 | `#ecf5f2` | Fix the empty print set error and slow textured hatches (#22) |
 | 2.2.21 | 2027-01-02 | `#ebf5f3` | Explore level of detail by zoom; trial simpler walls far away (off at first) (#25) |
 | 2.2.20 | 2027-01-02 | `#eaf5f4` | Prepare an iPad field test: checklist, iPad browser test, three small touch fixes (#28) |
