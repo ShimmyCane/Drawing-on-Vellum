@@ -64,6 +64,19 @@ Feature: One model behind every view
     Then the 3-D view shows its lower edge climbing and falling
     And a section along it shows the same peaks and valleys
 
+  Scenario: Cut a 3-D view with the section cube
+    Given a 3-D view is in use
+    Then a cube in its upper right corner turns as the view turns, in place of Height of the cut
+    When I tap a face of the cube
+    Then the model is cut through its middle, with that side taken away
+    And a drag slides the cut back and forth
+    And after 3 seconds the cube fades to half and a drag turns the view again
+    When I tap the cube again
+    Then Adjust, Reset, Additional and Custom are under it
+    And Additional lets the next face I tap add another cut
+    And Custom shows red, green and blue rings that turn the cut to any angle
+    And Reset takes every cut away, and Undo brings them back
+
   Scenario: The layers of the model, in the 3-D panel
     Given the model was accepted in versions, such as the framing, the roof, the sheathing and the stucco
     And a 3-D view is in use

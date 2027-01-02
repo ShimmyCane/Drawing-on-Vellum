@@ -59,7 +59,15 @@
       go = (p) => [p[0] + inches * Math.cos(a), p[1] + inches * Math.sin(a), p[2]];
     return kept(Object.assign({}, shot, { eye: go(shot.eye), aim: go(shot.aim) }));
   }
+  // Steps to the side (inches, left is more than 0), still facing the same way.
+  function strafe(shot, inches) {
+    const a = heading(shot) + Math.PI / 2,
+      go = (p) => [p[0] + inches * Math.cos(a), p[1] + inches * Math.sin(a), p[2]];
+    return kept(Object.assign({}, shot, { eye: go(shot.eye), aim: go(shot.aim) }));
+  }
+  // Turns round where it stands: the target goes behind, at the same distance and height.
+  const about = (shot) => turn(shot, Math.PI, 0);
 
-  V.camshot = { LENS, EYE, NEAR, fov, lensFor, away, heading, kept, make, frame, turn, walk };
+  V.camshot = { LENS, EYE, NEAR, fov, lensFor, away, heading, kept, make, frame, turn, walk, strafe, about };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);
