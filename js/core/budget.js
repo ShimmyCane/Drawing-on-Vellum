@@ -18,9 +18,6 @@
     sheets: 88 * MB, // kept pictures of drawings and their close-ups (sizes.js)
     stills: 40 * MB, // 3-D stills (body.js): two at the largest size
   };
-  // Safari on iOS draws nothing into one canvas of more than 4096 x 4096 pixels (16,777,216), whatever its shape
-  // (widely reported; not measured here). A little under that, so rounding never crosses it.
-  const AREA = 16 * 1000 * 1000;
   const side = (n) => (Number.isFinite(n) && n > 0 ? n : 0);      // a side that is not a number holds nothing
   const bytes = (w, h) => side(w) * side(h) * 4;
 
@@ -47,8 +44,6 @@
     if (typeof c.close === 'function') c.close();
     else if (typeof c.getContext === 'function') c.width = c.height = 0;
   }
-  // How much to shrink a canvas of w by h pixels so that Safari on iOS will draw into it: 1 if it fits as it is.
-  const fit = (w, h) => (side(w) * side(h) > AREA ? Math.sqrt(AREA / (side(w) * side(h))) : 1);
-  V.budget = { MB, PAGE, ROOM, SHARE, AREA, bytes, evict, free, fit };
+  V.budget = { MB, PAGE, ROOM, SHARE, bytes, evict, free };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

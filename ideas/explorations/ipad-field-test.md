@@ -163,10 +163,8 @@ From reading the code. Each says where to look.
 - **Two quick taps on a button never zoom the page**: `touch-action: manipulation` on the page (`css/base.css`). The
   table already had `touch-action: none`.
 - **A held button picks no words and shows no menu**: `user-select: none` and `-webkit-touch-callout: none` on buttons.
-- **A near-square PDF page is drawn a little smaller.** A page is read at up to 4500 px on its long side. A square page
-  at that size is 20 million pixels, and Safari on iOS draws nothing into a canvas over 16.7 million (4096 × 4096), so
-  the page would have stayed blank or failed. Pages of usual shapes (letter, A sizes, 24 × 36) are unchanged.
-  `V.budget.fit` in `js/core/budget.js`, used by `js/board/pdf.js`.
+- **A near-square PDF page would stay blank** (20 million pixels at 4500 px, over Safari's one-canvas limit of about
+  16.7 million). The PDF tracing branch fixes this with `readScale` in `js/board/pages.js`, so it is not repeated here.
 
 ## Tests
 
@@ -180,7 +178,6 @@ From reading the code. Each says where to look.
   What it cannot tell: how Safari reports a real palm, Safari's gestures, the keyboard, memory limits, or the feel.
   Chromium is not Safari.
 - `tests/test_input.js`: the first Pencil is told to the board once, and never for a finger.
-- `tests/test_budget.js`: `V.budget.fit` keeps any canvas under Safari's limit and leaves usual pages alone.
 - `tests/page.js`: `open({ context })` passes more to Playwright's `newContext`, for the iPad page.
 
 ## Ideas for after the field test
@@ -204,7 +201,7 @@ From reading the code. Each says where to look.
   the start, and "Draw with a finger" shows off until someone turns it on.
 - Lesson: a Safari tab and the Home Screen copy of the same site keep separate storage. Test signed in.
 - Lesson: Safari on iOS has a limit on one canvas (about 16.7 million pixels) as well as on all canvases together
-  (about 384 MB). `V.budget.fit(w, h)` is the one place for the first, as `V.budget.PAGE` is for the second.
+  (about 384 MB). `readScale` in `js/board/pages.js` (PDF tracing branch) keeps a PDF page under the first.
 - Lesson: pointer events made with `new PointerEvent` in a browser test can carry a touch's width and pressure, which
   the DevTools input commands cannot; use them for palm rules, and real input commands for what the browser itself does
   (scrolling, zoom).
