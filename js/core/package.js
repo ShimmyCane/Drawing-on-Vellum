@@ -5,7 +5,7 @@
   const V = root.VL || (root.VL = {});
   if (typeof module !== 'undefined' && module.exports) for (const f of ['geometry', 'model', 'units', 'numbers', 'sheets', 'views', 'items', 'reading']) require(`./${f}.js`);
   const G = V.geo, UNITS = 'inches, x width, y depth (front to back), z up';
-  const r1 = (n) => Math.round(n * 10) / 10 + 0;
+  const r1 = (n) => Math.sign(n) * Math.round(Math.abs(n) * 10) / 10 + 0;   // half away from zero, so -25.25 and 25.25 read alike
   const WHERE = {
     front: 'x is across, z is up. Depth (y) is not shown.', side: 'y is across (back is larger), z is up. Width (x) is not shown.',
     top: 'seen from above: x is across, y is up the sheet. Height (z) is not shown.',
