@@ -1,5 +1,5 @@
 /* Drawing on Vellum: app.data. Keeps the open project on this device within a second of a change, sends it on when signed
-   in (data/sync.js), and opens, makes and puts away projects. See rewrite/contract.md for what it gives.
+   in (data/sync.js), and opens, makes and puts away projects. See schematic.md for what it gives.
 
    Where a change goes: the document -> `pending` here -> the device, with its mark -> the database.
    What is pending is also written down as the page is closed, so a tab that is shut in the middle loses nothing.

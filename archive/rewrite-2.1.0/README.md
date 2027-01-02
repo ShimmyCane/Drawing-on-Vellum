@@ -1,6 +1,8 @@
 # The 2.1.0 rewrite
 
-2026-12-24. **Status: being built** from the owner's answers in `../convo/convo v1.2.md`.
+**Archived 2027-01-02 (convo v1.3).** The rewrite was built as 2.1.0. The contract is now in `../../schematic.md`, the scenarios in `../../features/`, `show_off.md` in `../../ideas/`.
+
+2026-12-24. **Status: being built** from the owner's answers in `../../convo/convo v1.2.md`.
 
 | File | What |
 |---|---|
@@ -14,4 +16,4 @@
 
 - The archive is 1.7.0, in the ShimmyCane/Index history (not in this repo). It is the reference: if the new page and a `@1.7.0` scenario disagree, the archive decides.
 - The live page stays at 1.7.0 until the owner says to switch.
-- The questions, as text, are in `../convo/convo v1.1.md`; the answers in `../convo/convo v1.2.md`.
+- The questions, as text, are in `../../convo/convo v1.1.md`; the answers in `../../convo/convo v1.2.md`.

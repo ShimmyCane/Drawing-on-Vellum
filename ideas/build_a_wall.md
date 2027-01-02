@@ -4,7 +4,7 @@
 
 ## Before anything: two things to decide
 
-- **This changes a recorded decision.** On 2026-12-22 it was "small inventions, not architecture" (`ai/brief.md`). A game that teaches architecture reverses that. It can, but it should be said.
+- **This changes a recorded decision.** On 2026-12-22 it was "small inventions, not architecture" (`decisions.md`). A game that teaches architecture reverses that. It can, but it should be said. (Said on 2027-01-02, convo v1.3: the game stays here, and teaching construction is part of Vellum now.)
 - **It competes with the 2.1.0 aim** of tightening the critical features so other people can try the app (`convo/convo v1.2.md`).
 
 ## 1. What is already there
