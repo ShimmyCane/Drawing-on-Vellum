@@ -76,3 +76,14 @@ Feature: One model behind every view
     And Additional lets the next face I tap add another cut
     And Custom shows red, green and blue rings that turn the cut to any angle
     And Reset takes every cut away, and Undo brings them back
+
+  Scenario: The layers of the model, in the 3-D panel
+    Given the model was accepted in versions, such as the framing, the roof, the sheathing and the stucco
+    And a 3-D view is in use
+    When I open the 3-D panel
+    Then each version is a layer, named by the note its parts carry
+    When I press the eye of a layer
+    Then this view leaves it out, and the model is not changed
+    When I tap a layer
+    Then the view shows the model up to that layer
+    And Every layer shows them all, up to the latest, again
