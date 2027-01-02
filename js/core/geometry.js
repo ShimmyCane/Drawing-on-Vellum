@@ -60,15 +60,15 @@
     ts.sort((x, y) => x - y);
     return ts.flatMap((t, i) => (i % 2 || i + 1 >= ts.length ? [] : [[t, ts[i + 1]]]));
   }
-  // The pieces of a run of points that lie inside the polygon.
-  function clipRun(pts, poly) {
-    const out = [];
+  // The pieces of a run of points that lie inside the polygon. along(a, d, l): the parts [t0, t1] of the line from a.
+  function clipRun(pts, poly, along) {
+    const out = [], parts = along || ((a, d) => spans(poly, a, d));
     let run = null;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], l = dist(a, b);
       if (!l) continue;
       const d = mul(sub(b, a), 1 / l);
-      for (const [s, e] of spans(poly, a, d)) {
+      for (const [s, e] of parts(a, d, l)) {
         const t0 = Math.max(0, s), t1 = Math.min(l, e);
         if (t1 - t0 < 1e-7) continue;
         const from = t0 ? add(a, mul(d, t0)) : a, to = t1 === l ? b : add(a, mul(d, t1));
@@ -76,6 +76,56 @@
       }
     }
     return out;
+  }
+  // A closed shape made ready for many small questions: is a point inside, and which parts of a short run are. Its
+  // edges are kept in a grid and in bands across, so each question looks only at the edges near it. The answers
+  // are those of inside() and clipRun(); an area of thousands of corners is then as quick as a square.
+  function prepare(poly) {
+    const n = poly.length, b = boxOf(poly), g = Math.max(1, Math.min(256, Math.ceil(Math.sqrt(n)))), nb = g * 4;
+    const cw = (b[2] - b[0]) / g || 1, ch = (b[3] - b[1]) / g || 1, bh = (b[3] - b[1]) / nb || 1;
+    const col = (x) => Math.max(0, Math.min(g - 1, Math.floor((x - b[0]) / cw))), row = (y) => Math.max(0, Math.min(g - 1, Math.floor((y - b[1]) / ch)));
+    const band = (y) => Math.max(0, Math.min(nb - 1, Math.floor((y - b[1]) / bh)));
+    const cells = Array.from({ length: g * g }, () => []), bands = Array.from({ length: nb }, () => []), seen = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = poly[i], q = poly[(i + 1) % n], y0 = Math.min(p[1], q[1]), y1 = Math.max(p[1], q[1]);
+      for (let k = band(y0); k <= band(y1); k++) bands[k].push(i);
+      for (let r = row(y0); r <= row(y1); r++) for (let c = col(Math.min(p[0], q[0])); c <= col(Math.max(p[0], q[0])); c++) cells[r * g + c].push(i);
+    }
+    function within(p) {
+      if (!(p[1] >= b[1] && p[1] < b[3])) return false;             // no edge lies across this height
+      let on = false;
+      for (const i of bands[band(p[1])]) {
+        const a = poly[(i + 1) % n], c = poly[i];                    // the same test, edge for edge, as inside()
+        if ((a[1] > p[1]) !== (c[1] > p[1]) && p[0] < (c[0] - a[0]) * (p[1] - a[1]) / (c[1] - a[1]) + a[0]) on = !on;
+      }
+      return on;
+    }
+    let stamp = 0;
+    const eps = 1e-9 * (1 + Math.max(b[2] - b[0], b[3] - b[1]));
+    // The edges whose box meets the box from a to e, each once, to fn; false when that box is too big to be worth it.
+    function near(a, e, fn) {
+      const r0 = row(Math.min(a[1], e[1]) - eps), r1 = row(Math.max(a[1], e[1]) + eps), c0 = col(Math.min(a[0], e[0]) - eps), c1 = col(Math.max(a[0], e[0]) + eps);
+      if ((r1 - r0 + 1) * (c1 - c0 + 1) * 2 > g * g) return false;
+      stamp++;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) for (const i of cells[r * g + c]) if (seen[i] !== stamp) { seen[i] = stamp; fn(i); }
+      return true;
+    }
+    function along(a, d, l) {
+      let edge = false;                            // a run that starts on an edge is left to spans(), so it is cut as before
+      near(a, a, (i) => { edge = edge || toSegment(a, poly[i], poly[(i + 1) % n]) <= eps; });
+      const ts = [];
+      if (edge || !near(a, [a[0] + d[0] * l, a[1] + d[1] * l], (i) => {
+        const p = sub(poly[i], a), q = sub(poly[(i + 1) % n], a), x = cross(d, p), y = cross(d, q);
+        if ((x > 0) !== (y > 0)) { const t = dot(d, p) + (dot(d, q) - dot(d, p)) * (x / (x - y)); if (t > 0 && t < l) ts.push(t); }
+      })) return spans(poly, a, d);                // a long run, or one from an edge: every edge, as before
+      ts.sort((x, y) => x - y);
+      const out = [];
+      let inner = within(a), from = 0;
+      for (const t of ts) { if (inner) out.push([from, t]); inner = !inner; from = t; }
+      if (inner) out.push([from, l]);
+      return out;
+    }
+    return { inside: within, clipRun: (pts) => clipRun(pts, poly, along) };
   }
 
   // ---------- lines as they are drawn ----------------------------------------------------------------
@@ -151,7 +201,7 @@
 
   V.geo = {
     TAU, add, sub, mul, dot, cross, dist, mid, unit, angle, at, spin, turnOf, r4, round, foot, toSegment, distance, crossing, boxOf, area, inside,
-    spans, clipRun, straight, square, even, thin, thinRing, rub, arcThrough, onArc,
+    spans, clipRun, prepare, straight, square, even, thin, thinRing, rub, arcThrough, onArc,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);
