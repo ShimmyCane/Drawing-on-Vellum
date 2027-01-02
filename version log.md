@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.21 | 2027-01-02 | `#ebf5f3` | Explore level of detail by zoom; trial simpler walls far away (off at first) (#25) |
 | 2.2.20 | 2027-01-02 | `#eaf5f4` | Prepare an iPad field test: checklist, iPad browser test, three small touch fixes (#28) |
 | 2.2.19 | 2027-01-02 | `#e9f5f5` | Tracing PDF sets: keep pages under the iPad canvas limit; big-set finding (#27) |
 | 2.2.18 | 2027-01-02 | `#e8f5f4` | Explore accepting model parts; trial Keep what I leave (off at first) (#24) |
