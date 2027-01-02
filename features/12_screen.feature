@@ -1,4 +1,4 @@
-# The new screen. Tests to be written with it. Options 4 to 8 in review.html.
+# The new screen. Tests to be written with it. Options 4 to 8 in archive/rewrite-2.1.0/review.html.
 @2.1.0
 Feature: More room for the drawing
 

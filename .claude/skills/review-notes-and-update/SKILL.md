@@ -17,7 +17,7 @@ The project is fixed: **Drawing on Vellum**. Do not ask for a project name.
 
 ## 2. Read the context
 
-Read `schematic.md`, `todo.md`, `vision.md`, and the latest file in `convo/`. Read `ai/brief.md` for the notes' status and history.
+Read `schematic.md`, `todo.md`, `vision.md`, and the latest file in `convo/`. Read `decisions.md` for the decisions, what is open and the history.
 
 ## 3. Read the notes from the live database
 
@@ -44,8 +44,8 @@ Group the notes by sheet (`sheet_id`) or by topic. For each group, say:
 ## 5. Write the result into the project, without rewriting old files
 
 - Add new items to `todo.md` under a dated heading. Mark an item built only if the code shows it.
-- Start a new convo file, `convo/convo vX.Y.md`, with the questions that need the owner's answer. Never compact or rewrite an old convo.
-- Update `ai/brief.md` with this round's status.
+- Start a new convo file, `convo/convo vX.Y.md`, with the questions that need the owner's answer, and add its line to `convo/README.md`. Never compact or rewrite an old convo.
+- Update `decisions.md` with this round's decisions and what is open.
 
 Report: how many notes were read, how many are already built, how many need an answer, and the convo file to answer in.
 

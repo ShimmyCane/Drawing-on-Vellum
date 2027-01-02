@@ -25,7 +25,7 @@ right and why -> next step -> done, kept on this device (`vl2.` prefs).
 ## Contract for the builders
 
 Foundation (done, the lead's): `core/wall.js`, `core/wallcheck.js`, `tests/test_wall.js`. Ask the lead to change them.
-The rules of `rewrite/contract.md` hold: layers, sizes, `app.doc.change`, `V.command` / `V.tool` with help words.
+The rules of `schematic.md` (Rules for the code) hold: layers, sizes, `app.doc.change`, `V.command` / `V.tool` with help words.
 
 **Shared names**
 

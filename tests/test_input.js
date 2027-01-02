@@ -293,6 +293,15 @@ test('once a Pencil has been seen, a finger slides even where the setting lets a
   same(heard.names(), ['down', 'move', 'up'], 'only the Pencil line');
   assert.ok(b.told('look').length > 0, 'the finger slid the table');
 });
+test('the first Pencil on the page is told to the board once, so the device remembers it (ui.pref finger)', () => {
+  const saw = [], b = bench({ session: { tool: 't-pen' }, hands: { sawPencil: () => saw.push(1) } }), heard = recorder(b.V, 't-pen');
+  b.stroke(3, 'touch', [[200, 300], [260, 330]]);
+  assert.strictEqual(saw.length, 0, 'a finger is not a Pencil');
+  b.stroke(1, 'pen', [[200, 200], [240, 210]]);
+  b.stroke(4, 'pen', [[200, 220], [240, 230]]);
+  assert.strictEqual(saw.length, 1, 'told once');
+  same(heard.names(), ['down', 'move', 'up', 'down', 'move', 'up']);
+});
 test('a palm on the glass while the Pencil draws is left out, and so is a wide palm just after', () => {
   const b = bench({ session: { tool: 't-pen' } }), heard = recorder(b.V, 't-pen');
   b.down(1, 'pen', [200, 200]);

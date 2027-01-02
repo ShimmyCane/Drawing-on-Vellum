@@ -233,6 +233,9 @@
         settle,
         phone,
         fingerDraws: () => !!pref('finger', false),
+        sawPencil: () => {
+          if (app.data && app.data.prefs && !app.data.prefs.get('pencil')) app.data.prefs.set('pencil', true);
+        }, // remembered on this device: see ui.pref
         touch: () => {
           ease = null;
         },

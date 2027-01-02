@@ -1,4 +1,4 @@
-// The rules of rewrite/contract.md that a script can check: sizes, layers, links and commands.
+// The rules of schematic.md (Rules for the code) that a script can check: sizes, layers, links and commands.
 // Run: node tools/check_architecture.js [path prefix, e.g. js/tools]   Exit code 1 if anything is wrong.
 'use strict';
 const fs = require('fs'), path = require('path');

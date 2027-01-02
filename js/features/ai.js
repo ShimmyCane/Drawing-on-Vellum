@@ -11,8 +11,9 @@
   async function copy(app) {
     const ready = V.package.ready(project(app));
     if (!ready.length) { app.toast('Draw or say something on a sheet first.'); return; }
-    const text = `${V.ASK}\n\n${JSON.stringify(V.package.whole(project(app)))}`;
-    try { await root.navigator.clipboard.writeText(text); app.toast(`Copied ${names(ready)}. Paste it to Claude, then paste the reply here.`); } catch (e) {
+    const kept = keep(app), text = `${V.ASK}\n\n${JSON.stringify(V.package.whole(project(app)))}`;
+    try { await root.navigator.clipboard.writeText(text); app.toast(`${kept}Copied ${names(ready)}. Paste it to Claude, then paste the reply here.`); } catch (e) {
+      if (kept) app.toast(kept);
       const t = app.ui.el('textarea', { rows: 10, readonly: '', 'aria-label': 'Text for the AI' });
       t.value = text;
       app.ui.dialog({ title: 'Copy this', make: (el) => { el.append(t); setTimeout(() => t.select()); } });
@@ -44,6 +45,17 @@
     const list = ids || proposed(app).map((e) => e.id), a = V.accept(app.doc.all('ops'), list), why = Object.values(a.refused);
     settle(app, 'Accept', a.entries, true);
     if (why.length) app.toast(`Not accepted: ${why.join('; ')}`);
+  }
+  // "Keep what I leave" (off at first): when the drawings go out again, the proposals still open are accepted first, as
+  // one version, since the AI builds its next answer on them anyway. One that no longer builds stays a proposal.
+  const KEEP = 'keepLeft', keeping = (app) => !!app.ui.pref(KEEP, false);
+  function keep(app) {
+    const open = proposed(app);
+    if (!keeping(app) || !open.length) return '';
+    const a = V.accept(app.doc.all('ops'), open.map((e) => e.id)), n = open.length - Object.keys(a.refused).length;
+    if (!n) return '';
+    settle(app, 'Keep the proposals', a.entries, true);
+    return `Kept ${n} proposal${n === 1 ? '' : 's'} as version ${V.revision(app.doc.all('ops'))}. `;
   }
   function reject(app, ids) {
     const list = new Set(ids || proposed(app).map((e) => e.id));
@@ -77,10 +89,11 @@
   async function send(app) {
     const p = project(app), ready = V.package.ready(p);
     if (!ready.length) { app.toast('Draw or say something on a sheet first.'); return; }
-    const mark = (tx) => { for (const s of ready) tx.patch('sheets', s.id, { status: 'sent', reply: null, package: V.package.sheet(p, s) }); };
+    const kept = keep(app), q = kept ? project(app) : p;
+    const mark = (tx) => { for (const s of ready) tx.patch('sheets', s.id, { status: 'sent', reply: null, package: V.package.sheet(q, s) }); };
     app.doc.change('Send to the database', mark, { undo: false });
     await app.data.syncNow();
-    app.toast(`Sent ${names(ready)}. Ask Claude to “build my Vellum sheets”, then press Refresh.`);
+    app.toast(`${kept}Sent ${names(ready)}. Ask Claude to “build my Vellum sheets”, then press Refresh.`);
   }
   async function refresh(app) {
     await app.data.syncNow();
@@ -99,6 +112,12 @@
     ['reject', 'Turn down all', 'reject', 'Takes every proposal away. The model stays as it is.', reject, waiting],
   ];
   for (const [id, name, icon, help, run, when] of commands) V.command({ id: `ai.${id}`, name, icon, group: 'ai', help, when, run: (app) => run(app) });
+  V.command({ id: 'ai.keep', name: 'Keep what I leave', icon: 'accept', group: 'ai', active: keeping,
+    help: 'On: when you copy or send your sheets again, the proposals you did not turn down are accepted first, as one version. Off at first.',
+    run: (app) => {
+      app.ui.keep(KEEP, !keeping(app));
+      app.toast(keeping(app) ? 'Proposals you leave are kept when you copy or send again.' : 'Proposals wait for you to accept them.');
+    } });
 
   function panel(app, el) {
     const h = app.ui.el, wide = (onclick, ...kids) => h('button', { type: 'button', class: 'wide', onclick }, ...kids);
@@ -111,11 +130,12 @@
     const use = wide(paste, 'Show the proposals');
     const said = h('p', { class: 'reply' }), list = h('ul', { class: 'proposals' });
     const all = h('div', { class: 'pair' }, press('accept'), press('reject')), cloud = h('div', null, press('send'), press('refresh')), undo = press('back'), past = h('div');
+    const keeper = h('div');
     el.append(h('p', { class: 'soft placeholder' }, 'In progress: this panel is a placeholder. For now, we recommend an AI chat (an LLM) working '
       + 'under the hood, such as a Claude session that reads your sheets. To test the AI feature, talk to Jimmy.'));
     el.append(h('h3', null, '1. Copy the drawings'), press('copy'));
     el.append(h('h3', null, '2. Paste the reply'), box, use);
-    el.append(h('h3', null, '3. Look and decide'), said, all, list, undo, past, cloud);
+    el.append(h('h3', null, '3. Look and decide'), said, all, list, keeper, undo, past, cloud);
     const small = (name, icon, onclick) => h('button', { type: 'button', class: 'small', 'aria-label': name, onclick }, app.ui.icon(icon));
     const row = (e, problems) => h('li', null, h('span', null, V.describe(e.op) + (problems[e.id] ? ` (${problems[e.id]})` : '')),
       small('Refine: say what should differ', 'pencil', () => refine(app, e)),
@@ -131,9 +151,13 @@
       all.hidden = !open.length;
       cloud.hidden = !signed(app);
       undo.hidden = !canBack(app);
+      const c = V.commands.get('ai.keep');
+      const toggle = { kind: 'toggle', id: c.id, name: c.name, icon: c.icon, say: c.help, value: keeping(app), set: () => app.run(c.id) };
+      keeper.replaceChildren(app.ui.control(toggle));
       old();
     };
   }
   V.feature({ id: 'ai', start: (app) => app.doc.on('open', () => { reply = ''; }),
     panel: { icon: 'ai', name: 'Build with AI', short: 'AI', order: 900, make: panel, count: (app) => proposed(app).length } });
-})(window);
+  if (typeof module !== 'undefined' && module.exports) module.exports = V;
+})(typeof window !== 'undefined' ? window : globalThis);
