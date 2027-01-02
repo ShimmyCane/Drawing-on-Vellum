@@ -41,6 +41,7 @@
         dpr,
         level: wide < 360 ? 'card' : on || o.full || wide > 1600 ? 'live' : 'preview',
         images,
+        turning, // a 3-D view being turned: its camera or shot as it shows
         moving: o.slow,
       });
       c.restore();

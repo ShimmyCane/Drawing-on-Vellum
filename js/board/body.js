@@ -31,7 +31,8 @@
     };
     function spec(s, width, camera) {
       const now = modelOf(s),
-        cut = s.cut && Number.isFinite(s.cut.at) ? s.cut.at : undefined;
+        planes = V.slice ? V.slice.planesOf(s.cut) : [], // the game page has no cuts
+        cut = planes.length ? planes : undefined;
       const { picked, hidden } = parts.picks();
       return {
         skins: !!s.skins,
@@ -42,7 +43,7 @@
         marked: markedIn(now),
         red: parts.red() === 'fill',
         cut,
-        key: `${nameOf(now.model)}|${parts.red()}|${cut}|${picksKey()}|${!!s.skins}`,
+        key: `${nameOf(now.model)}|${parts.red()}|${JSON.stringify(cut || 0)}|${picksKey()}|${!!s.skins}`,
         camera: camera || s.camera,
         shot: s.shot ? camera || s.shot : null, // a shot view: what a gesture holds is a shot too
         w: width,
