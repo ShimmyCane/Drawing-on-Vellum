@@ -5,7 +5,8 @@
   const V = root.VL || (root.VL = {});
   const NONE = new Set();
 
-  // parts: { app, images, solid, picks: () => { picked: a part id, hidden: ids }, red: () => proposals in red, snips: (sheet) => the sheets lifted off it }
+  // parts: { app, images, solid, picks: () => { picked: a part id, hidden: ids }, red: () => proposals in red, snips: (sheet) => the sheets lifted off it,
+  //   detail: () => walls simplified far away (core/detail.js) }
   V.createBody = function (parts) {
     const { app, images, solid } = parts,
       stills = new Map();
@@ -140,7 +141,7 @@
         empty = s.kind === 'blank';
       if (!trace && (s.grid || empty || V.sheets.kindOf(s).view)) V.flat.grid(c, s, o);
       if (!V.sheets.kindOf(s).view) return;
-      if (now) V.flat.model(c, s, now, parts.red(), Object.assign({}, o, parts.picks()));
+      if (now) V.flat.model(c, s, now, parts.red(), Object.assign({ detail: !!(parts.detail && parts.detail()) }, o, parts.picks()));
       if (trace || o.level === 'card') return;
       V.flat.label(c, s, o);
       if (V.sheets.kindOf(s).view === 'top') V.flat.origin(c, o);
@@ -221,7 +222,7 @@
     }
     function depends(s) {
       const from = sourceOf(s);
-      const model = s.model ? [modelOf(s), parts.red(), picksKey()] : [0, 0, 0];
+      const model = s.model ? [modelOf(s), parts.red(), picksKey(), !!(parts.detail && parts.detail())] : [0, 0, 0, 0];
       return [look(s), ...model, from ? app.doc.items(from.id) : 0, s.lenses || s.link ? app.doc.version() : 0].concat(
         hooks('stamp').map((stamp) => stamp(s)),
       );

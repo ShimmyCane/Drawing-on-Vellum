@@ -184,6 +184,8 @@
         : flip(app, 'finger', 'Draw with a finger', !root.matchMedia('(any-pointer: fine)').matches, 'Off: a finger moves the table and only the Pencil draws.', 'pencil'),
       flip(app, 'proposals', 'Show proposals in red', false, 
         'Parts the AI proposes show in their own colours, with a red edge while the AI panel is open. This fills them red until you accept them.', 'ai'),
+      flip(app, 'zoomDetail', 'Simpler walls far away', false,
+        'A trial. On plans and sections a stud wall shows as one solid mass far away, a mass with its openings closer, every stud close up.', 'layers'),
     ];
   }
   function account(app) {
@@ -279,7 +281,7 @@
     app.data.signedIn(),
     app.data.status().text,
     app.data.status().why,
-    ['table', 'side', 'finger', 'proposals'].map((k) => app.ui.pref(k, '')),
+    ['table', 'side', 'finger', 'proposals', 'zoomDetail'].map((k) => app.ui.pref(k, '')),
     app.ui.errors.shown(),
     app.ui.errors.list().length,
     app.ui.phone(),
