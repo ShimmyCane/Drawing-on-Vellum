@@ -323,6 +323,8 @@
       images,
       raise: hands.raise,
       choose: hands.choose,
+      // A 3-D view that stands in the model, walked with the keys: the shot shown, show another, write it down.
+      walk: { shot: hands.orbit.shot, show: hands.orbit.stand, end: hands.orbit.end },
       fitTable: (o) => look(C.fit(lower.edges(), size, room(), 4), o),
       full: (s) => session.set({ full: s ? s.id : null }),
       draft: upper.show,

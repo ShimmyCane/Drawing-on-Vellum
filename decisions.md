@@ -70,6 +70,7 @@ The decision record. Each decision has its date and where it was made: a convo r
 - Skating tracks and shaded backs stay.
 - All five explorations at once, by helpers: accepting model parts as part of drawing, level of detail by zoom, the research as checks on a detail, tracing large PDF sets, a field test on the iPad. Findings in `ideas/explorations/`.
 - Both open bugs fixed now, without another round.
+- **Walk in a 3-D view** (chat): W and S walk, Q and E step to the side, X turns round, as the owner asked; A and D turn, the usual pair. Shift is three times as fast, the arrows walk and turn too. It is a mode (Walk, or Escape to stop) so A, E and X are not the arc, the eraser and the section line while walking. A view that goes round the model stands where it looks at 5'-6" and goes back to going round when Walk ends; a camera view keeps where it was walked to.
 - **The Sheets panel** (chat): each row's picture is the sheet as last drawn, also while it is folded or hidden on the table, and a 3-D view's picture is made again once the 3-D has opened. The words no longer say folded or contents hidden: the table shows a fold, and the row's eye shows hidden.
 
 ## Open
