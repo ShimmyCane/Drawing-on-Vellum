@@ -189,6 +189,7 @@
           return;
         } // a second pen does nothing
         pen = e.pointerId;
+        if (!penSeen && hands.sawPencil) hands.sawPencil();
         penSeen = true;
         for (const id of touches.keys()) ignored.add(id); // the palm that came down first
         touches.clear();
