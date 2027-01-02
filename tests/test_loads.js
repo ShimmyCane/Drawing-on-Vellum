@@ -65,7 +65,7 @@ test('every js/core file loads before any other layer, geometry first', () => {
 // A change here is a choice: look at what moved, then copy the new list in.
 const C = () => app.V.commands, ids = (list) => list.map((o) => o.id).join(' ');
 test('features register in this order', () => assert.strictEqual(ids(C().features()), [
-  'projects linked open_link share look prints prints_import hands held words.box plates sections camera lenses lifted stacks',
+  'projects linked open_link share look prints prints_import walk hands held words.box plates sections camera lenses lifted stacks',
   'empty sheets sheet favourites pictures notes keys help welcome usage settings desk inspect lessons talk ai'].join(' ')));
 test('tools register in this order', () => assert.strictEqual(ids(C().tools()), [
   'line poly rect circle arc pencil hb h2 b2 fine bold marker cpen shade erase select move text dim hatch measure shield',
@@ -77,7 +77,7 @@ const COMMANDS = [
   'link.refresh link.open link.bind cloud.dropbox cloud.drive cloud.box project.link project.share sheet.hide',
   'sheet.show sheet.quickname sheet.overlay look.fit look.in look.out look.sheet look.full look.window prints.back',
   'prints.next prints.page prints.trace prints.snip prints.pull prints.scale prints.import view.back view.next',
-  'view.pin view.angle view.reset view.textures view.save view.new item.snap item.ortho item.words item.look',
+  'view.pin view.angle view.reset view.textures view.save view.new view.walk item.snap item.ortho item.words item.look',
   'item.duplicate item.delete item.copy item.cut item.paste item.mirror item.mirrorup item.turn item.group',
   'item.ungroup item.front item.back item.all item.length section.height section.position section.depth',
   'section.flip section.open section.make section.line camera.add camera.lens camera.eye camera.target lens.open',

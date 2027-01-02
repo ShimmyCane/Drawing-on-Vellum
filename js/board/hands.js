@@ -134,6 +134,9 @@
         if (standing(s)) return look(s, 0, 0, Math.log(k) * STRIDE);
         spin(s, V.orbit.zoom(cameraOf(s), k));
       },
+      // Walking with the keys (features/walk.js): the shot shown now, and a new one to show until end() writes it.
+      shot: (s) => V.camshot.kept(b.spin && b.spin.id === s.id ? b.spin.camera : s.shot),
+      stand: (s, shot) => spin(s, shot),
       later(s) {
         clearTimeout(turning);
         turning = setTimeout(() => orbit.end(s), 250);
