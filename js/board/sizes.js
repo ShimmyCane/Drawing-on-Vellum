@@ -215,10 +215,10 @@
         trim(list);
         return later;
       }, // true: some are still to be made
-      // A picture of a sheet for a list, or to keep.
-      picture(s, width) {
+      // A picture of a sheet for a list, or to keep. missing, if given, is told what was not ready to paint (the 3-D, a photo).
+      picture(s, width, missing) {
         const out = canvas(null, Math.max(1, Math.round(width)), Math.max(1, Math.round((width * s.h) / s.w)));
-        body.paint(out.getContext('2d'), s, { box: { x: 0, y: 0, w: out.width, h: out.height }, dpr: 1, level: width <= 400 ? 'card' : 'preview' });
+        body.paint(out.getContext('2d'), s, { box: { x: 0, y: 0, w: out.width, h: out.height }, dpr: 1, level: width <= 400 ? 'card' : 'preview', missing });
         return out;
       },
       clear() {
