@@ -14,15 +14,15 @@ run('sheet_pictures', async ({ open, shot }) => {
   const d = await open({});
   const { a, view } = await d.app(() => {
     const list = window.vellum.doc.sheets();
-    return { a: list.find((s) => s.kind !== 'view' && !s.set && !s.liesOn && window.vellum.doc.items(s.id).length).id, view: (list.find((s) => s.kind === 'view') || {}).id };
+    return { a: (list.find((s) => s.kind !== 'view' && !s.set && !s.liesOn && s.model) || {}).id, view: (list.find((s) => s.kind === 'view') || {}).id };
   });
-  assert.ok(a && view, 'the example has a drawing with lines and a 3-D view');
+  assert.ok(a && view, 'the example has a drawing of the model and a 3-D view');
   await d.app(() => window.vellum.ui.open('sheets'));
   await d.page.waitForFunction((i) => !!document.querySelector(`.sheetlist button[data-go="${i}"] .pic canvas`), a, { timeout: 15000 });
   const before = await ink(d, a);
   assert.ok(before > 50, `the drawing's picture has lines (${before})`);
 
-  // hidden and folded on the table: the picture still shows the lines, and the words do not say so
+  // hidden and folded on the table: the picture still shows the model's lines, and the words do not say so
   await d.app((i) => { const v = window.vellum; v.doc.change('Both', (tx) => tx.patch('sheets', i, { hidden: true, folded: true })); }, a);
   await d.page.locator(`.line:has(button[data-go="${a}"]) button.eye[aria-pressed="true"]`).waitFor();
   await d.page.waitForTimeout(600);
