@@ -89,7 +89,7 @@ const COMMANDS = [
   'app.signin part.hide part.all lesson.meet lesson.meet.again lesson.frame lesson.frame.again lesson.find',
   'lesson.find.again lesson.piece.king lesson.piece.jack lesson.piece.header lesson.piece.sill',
   'lesson.piece.cripple-top lesson.piece.cripple-bottom lesson.takeout lesson.remove lesson.next lesson.copy',
-  'lesson.list lesson.open talk ai.copy ai.paste ai.send ai.refresh ai.accept ai.back ai.reject',
+  'lesson.list lesson.open talk ai.copy ai.paste ai.send ai.refresh ai.accept ai.back ai.reject ai.keep',
 ];
 test('commands register in this order', () => assert.strictEqual(ids(C().list()), COMMANDS.join(' ')));
 
