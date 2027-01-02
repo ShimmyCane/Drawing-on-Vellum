@@ -9,7 +9,8 @@ run('sheet_eye', async ({ open }) => {
   await d.app(() => window.vellum.ui.open('sheets'));
   await d.page.locator(`.line:has(button[data-go="${a}"]) button.eye`).click();
   assert.strictEqual((await sheetOf(d, a)).hidden, true);
-  await d.page.locator(`.line:has(button[data-go="${a}"])`, { hasText: 'contents hidden' }).waitFor(); // the list is redrawn a frame later
+  await d.page.locator(`.line:has(button[data-go="${a}"]) button.eye[aria-pressed="true"]`).waitFor(); // the list is redrawn a frame later
+  assert.ok(!/hidden|folded/.test(await d.page.locator(`.line:has(button[data-go="${a}"]) small`).textContent()), 'the eye says it, not the words');
   await d.page.locator(`.line:has(button[data-go="${a}"]) button.eye`).click();
   assert.ok(!(await sheetOf(d, a)).hidden);
   // 1b. The eyes work on any sheet, whichever one is in use, or none.

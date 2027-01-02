@@ -70,6 +70,7 @@ The decision record. Each decision has its date and where it was made: a convo r
 - Skating tracks and shaded backs stay.
 - All five explorations at once, by helpers: accepting model parts as part of drawing, level of detail by zoom, the research as checks on a detail, tracing large PDF sets, a field test on the iPad. Findings in `ideas/explorations/`.
 - Both open bugs fixed now, without another round.
+- **The Sheets panel** (chat): each row's picture is the sheet as last drawn, also while it is folded or hidden on the table, and a 3-D view's picture is made again once the 3-D has opened. The words no longer say folded or contents hidden: the table shows a fold, and the row's eye shows hidden.
 
 ## Open
 

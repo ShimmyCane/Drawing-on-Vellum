@@ -336,7 +336,7 @@
       paintSheet: (ctx, s, box, o) => {
         body.paint(ctx, s, Object.assign({ box, dpr }, o));
       },
-      picture: (s, width) => sizes.picture(s, width),
+      picture: (s, width, missing) => sizes.picture(s, width, missing),
       busy: () => pointers.busy() || !!ease,
       drawing: () => pointers.drawing(),
       drop: () => pointers.stop(), // what is being drawn, given up
