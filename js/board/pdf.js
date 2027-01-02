@@ -58,7 +58,8 @@
       const p = await doc.getPage(n),
         one = p.getViewport({ scale: 1 }),
         long = Math.max(one.width, one.height);
-      const view = p.getViewport({ scale: Math.min(SHARP, (long / 72) * DPI) / long }),
+      const k = Math.min(SHARP, (long / 72) * DPI) / long, // a page near square is made a little smaller, for an iPad
+        view = p.getViewport({ scale: k * V.budget.fit(one.width * k, one.height * k) }),
         big = canvas(view.width, view.height),
         ctx = big.getContext('2d');
       ctx.fillStyle = '#fff';

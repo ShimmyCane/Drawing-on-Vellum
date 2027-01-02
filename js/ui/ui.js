@@ -18,8 +18,11 @@
       started = false;
 
     // Preferences are the device's. Before the data is there, what was set in this visit is used.
-    // What holds until someone chooses, the same for whoever asks. No pen and no mouse: a finger draws.
-    const standard = { finger: !root.matchMedia('(any-pointer: fine)').matches, proposals: false, side: 'left', table: 'sage' };
+    // What holds until someone chooses, the same for whoever asks. No pen and no mouse: a finger draws, until a Pencil has
+    // drawn on this device once (board/pointers.js keeps 'pencil'); from then a finger slides the table from the start.
+    const fine = root.matchMedia('(any-pointer: fine)').matches,
+      seen = () => { try { return !!(app.data && app.data.prefs && app.data.prefs.get('pencil')); } catch (e) { return false; } };
+    const standard = { get finger() { return !fine && !seen(); }, proposals: false, side: 'left', table: 'sage' };
     ui.pref = (key, other) => {
       let v = kept[key];
       try {

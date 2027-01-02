@@ -98,3 +98,13 @@ test('a list keeps a sheet\'s picture until the sheet or what is on it changes, 
   pics.clear();
   assert.deepStrictEqual([second.width, pics.size()], [0, 0]);
 });
+test('a canvas is never larger than Safari on an iPad will draw into; most pages are not made smaller', () => {
+  assert.ok(B.AREA < 4096 * 4096, 'under 4096 x 4096 pixels');
+  assert.strictEqual(B.fit(4500, 4500 / Math.SQRT2), 1, 'an A-size page at its sharpest');
+  assert.strictEqual(B.fit(4500, 3000), 1, 'a 24 x 36 sheet');
+  for (const [w, h] of [[4500, 4500], [4500, 3900], [4500, 4400.5]]) {
+    const k = B.fit(w, h), area = Math.round(w * k) * Math.round(h * k);
+    assert.ok(k < 1 && area <= 4096 * 4096 && area > B.AREA * 0.99, `${w} x ${h}: ${k}, ${area} pixels`);
+  }
+  assert.strictEqual(B.fit(NaN, 100), 1, 'a side that is not a number is left alone');
+});
