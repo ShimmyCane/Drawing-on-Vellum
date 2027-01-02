@@ -1,0 +1,4 @@
+# Secrets stay on the device or in Supabase. Only the example files are kept.
+.env
+.env.*
+!.env.example

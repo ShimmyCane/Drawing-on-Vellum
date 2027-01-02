@@ -74,8 +74,11 @@ The decision record. Each decision has its date and where it was made: a convo r
 - **The Sheets panel** (chat): each row's picture is the sheet as last drawn, also while it is folded or hidden on the table, and a 3-D view's picture is made again once the 3-D has opened. The words no longer say folded or contents hidden: the table shows a fold, and the row's eye shows hidden.
 - **The section cube** (chat), in place of Height of the cut on a 3-D view: a cube in the upper right turns with the view; a tap on a face cuts through the middle of the model, taking that side away; a drag slides it; after 3 seconds the cube fades to half and drags turn the view again; a tap on the cube again shows Adjust, Reset, Additional and Custom. Readings of ours: Additional means the next face tapped adds a cut, so a model can be cut from two or three sides at once; Adjust means drags slide the last cut for 3 more seconds; Custom shows three rings (red x, green y, blue z) over the view that turn the last cut about the point of it nearest the middle of the model; the choices and the rings wait 6 seconds. Plans keep Height of the cut. An older view cut at a height shows as one level cut.
 
+- **Box sign-in function** (chat, 2027-01-01): Box gives a pass only for its Client Secret, so `supabase/functions/box-token` swaps the code for a pass, with `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` as Supabase secrets. Only `https://shimmycane.github.io` and localhost may ask, for a `box.html` return page; the refresh token stays behind. One function serves Vellum and ShimmyPDF. The owner registers the Dropbox and Box apps and pastes the public ids.
+
 ## Open
 
+- **Box:** the box-token function is not deployed, and no ids are in `js/data/services.js` yet.
 - **Skating tracks:** "keep the animation path" (v1.3) is read as keeping the track sheets. The animation itself is not in 2.x; bringing it back would be new work. Not asked yet.
 - **Textures:** how his own lines should read over the stripes (they are faint at a distance).
 - **Favourites:** the reading of "sheet panel" is not confirmed.
