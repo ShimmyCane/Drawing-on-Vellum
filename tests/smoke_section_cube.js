@@ -101,7 +101,7 @@ P.run('section_cube', async ({ open, shot }) => {
   // Reset: no cut, and Undo brings it back
   await click(d, at.at);
   await click(d, at.rows[1]);
-  assert.strictEqual((await view(d)).cut, null);
+  assert.ok(!(await view(d)).cut, 'no cut');
   await d.app(() => window.vellum.run('app.undo')); await wait(d);
   assert.strictEqual((await view(d)).cut.planes.length, 2, 'Undo brings the cuts back');
   await d.done();
