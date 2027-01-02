@@ -54,7 +54,8 @@
       out = (s.layersOff || []).includes(l.rev),
       later = l.rev > upTo,
       title = `${l.rev}. ${l.name}`;
-    const words = h('span', null, h('b', null, title), h('small', null, [`${l.parts} ${l.parts === 1 ? 'part' : 'parts'}`, later ? 'after the version shown' : null].filter(Boolean).join(' · ')));
+    const count = `${l.parts} ${l.parts === 1 ? 'part' : 'parts'}`,
+      words = h('span', null, h('b', null, title), h('small', null, later ? `${count} · after the version shown` : count));
     const go = h('button', { class: 'row', 'data-layer': l.rev, 'aria-current': l.rev === upTo ? 'true' : null, 'data-help': 'Shows the model up to this layer.',
       disabled: s.locked, click: () => app.run('layer.upto', l.rev) }, words);
     const eye = h('button', { class: 'small eye', 'aria-label': `${out ? 'Show' : 'Hide'} ${title}`, 'aria-pressed': String(out), disabled: s.locked,
