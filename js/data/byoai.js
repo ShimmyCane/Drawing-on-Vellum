@@ -65,11 +65,12 @@
     const r = V.package.readReply(model, JSON.stringify(data));
     return Object.assign(r, { project: data && !Array.isArray(data) && typeof data.project === 'string' ? data.project : null });
   }
-  // The AI's own proposals in a .vellum copy of this project: entries that are not here yet, oldest first.
+  // The AI's own proposals in a .vellum copy of this project, as a reply: entries that are not here yet, oldest first,
+  // and the words the first of them carries (tools/vellum_ai.js propose puts them there).
   function fromCopy(here, theirs) {
     const have = new Set(here.map((e) => e.id));
-    return theirs.filter((e) => !e.deleted && !have.has(e.id) && e.status === 'proposed' && e.op && typeof e.op === 'object')
-      .sort((a, b) => a.seq - b.seq).map((e) => e.op);
+    const fresh = theirs.filter((e) => !e.deleted && !have.has(e.id) && e.status === 'proposed' && e.op && typeof e.op === 'object').sort((a, b) => a.seq - b.seq);
+    return { reply: String((fresh.find((e) => e.reply) || {}).reply || ''), operations: fresh.map((e) => e.op) };
   }
   // What the tools write: a changes file for this project.
   const file = (project, reply, ops) => ({ vellum: KIND, project, reply: reply || '', operations: ops });

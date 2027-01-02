@@ -65,7 +65,7 @@
       return null;
     }
     if ((await onto(app, got.project.id)) !== true) return null;
-    return { text: JSON.stringify({ operations: V.byoai.fromCopy(app.doc.all('ops'), got.records.ops) }) };
+    return { text: JSON.stringify(V.byoai.fromCopy(app.doc.all('ops'), got.records.ops)) };
   }
   function bring(app, r) {
     const sheets = app.doc.sheets().filter((s) => !s.archived), batch = V.uid('b'), named = new Set();

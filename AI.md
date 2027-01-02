@@ -34,7 +34,7 @@ What you get (`read` gives the same, plus `project_id`, `version`, `open_proposa
 
 ## 2. Make the parts
 
-Units are inches: x is width, y is depth (front to back), z is up. Each operation:
+Units are inches: x is width (+x to the right, seen from the front), y is depth (+y toward the back, which is up the sheet on a plan), z is up. `read` gives a sheet's strokes in these model inches, to 1/16 inch. Each operation:
 
 `{"op": "add", "id", "shape", "name", "color", ...}`
 
@@ -77,7 +77,7 @@ Then give it to them in one of these ways. They press **Build with AI → Take t
 - **As a file** they download and choose (`changes.json`).
 - **As a link** to the file, if you can save to their Dropbox, Box, Google Drive or GitHub.
 - **As a link that opens it:** `https://shimmycane.github.io/Drawing-on-Vellum/#take=<link to changes.json>` (the link after `#take=` percent-encoded). The app asks them first, then shows the proposals.
-- **As a whole copy**, for someone who would rather open a file: `node tools/vellum_ai.js propose "<link or file>" reply.json out.vellum` writes their copy with your operations in it as proposals. Save it where they keep theirs. Taking it back brings in only the new proposals.
+- **As a whole copy**, for someone who would rather open a file: `node tools/vellum_ai.js propose "<link or file>" reply.json out.vellum` writes their copy with your operations in it as proposals, and your `reply` where the app shows it. Save it where they keep theirs. Taking it back brings in only the new proposals.
 
 Nothing joins their model until they accept it. They may turn parts down, or press **Refine** to say what should differ: then you get a new prompt.
 

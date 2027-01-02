@@ -41,7 +41,8 @@ test('from a copy, only the AI’s new proposals come back', () => {
   const here = [{ id: 'e1', seq: 1, status: 'accepted', op: { op: 'add', id: 'a' } }];
   const theirs = here.concat([{ id: 'x2', seq: 3, status: 'proposed', op: { op: 'add', id: 'c' } }, { id: 'x1', seq: 2, status: 'proposed', op: { op: 'add', id: 'b' } },
     { id: 'x3', seq: 4, status: 'accepted', op: { op: 'add', id: 'd' } }, { id: 'x4', seq: 5, status: 'proposed', deleted: true, op: { op: 'add', id: 'e' } }]);
-  assert.deepStrictEqual(V.byoai.fromCopy(here, theirs).map((o) => o.id), ['b', 'c']);
+  theirs[2].reply = 'Two parts.';
+  assert.deepStrictEqual(V.byoai.fromCopy(here, theirs), { reply: 'Two parts.', operations: [theirs[2].op, theirs[1].op] });
 });
 
 test('the tool reads a copy, checks changes and writes a copy with proposals', async () => {
@@ -56,9 +57,10 @@ test('the tool reads a copy, checks changes and writes a copy with proposals', a
   assert.deepStrictEqual([out.refused, out.changes.project, out.changes.operations.length], [[], 'p-bench-sample', 5]);
   assert.deepStrictEqual(out.warnings, ['nothing is holding up float']);
   const back = path.join(dir, 'back.vellum');
-  await tool.propose(got, legs, back);
-  const again = await tool.load(back), ops = V.byoai.fromCopy(got.records.ops, again.records.ops);
-  assert.deepStrictEqual(ops.map((o) => o.id), legs.map((o) => o.id));
+  await tool.propose(got, legs, back, 'Four legs.');
+  const again = await tool.load(back), taken = V.byoai.fromCopy(got.records.ops, again.records.ops);
+  assert.deepStrictEqual([taken.reply, taken.operations.map((o) => o.id)], ['Four legs.', legs.map((o) => o.id)]);
+  assert.strictEqual(again.records.sheets.find((s) => s.number === 'B').reply, 'Four legs.');
   assert.ok(again.records.ops.slice(1).every((e) => e.status === 'proposed' && e.author === 'ai' && e.sheet === 's-b'));
   assert.deepStrictEqual(tool.read(again, true).open_proposals.length, 4);
   fs.rmSync(dir, { recursive: true, force: true });

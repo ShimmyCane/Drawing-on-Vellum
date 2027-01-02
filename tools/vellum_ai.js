@@ -47,12 +47,15 @@ function check(got, replyText) {
   const warnings = V.floating(after).filter((id) => !was.has(id)).map((id) => `nothing is holding up ${id}`);
   return { changes: V.byoai.file(got.project.id, r.reply, r.ops), refused: r.refused, warnings };
 }
-async function propose(got, ops, out) {
+// reply: the words for the person, kept on the first new entry and on the sheets it names, where the app shows them.
+async function propose(got, ops, out, reply) {
   const records = Object.assign({}, got.records), at = new Date().toISOString(), batch = `ai-${Date.now().toString(36)}`;
   const sheets = live(records.sheets), first = sheets[0] || {};
   let seq = records.ops.reduce((m, e) => Math.max(m, e.seq || 0), 0);
-  records.ops = records.ops.concat(ops.map((op, i) => ({ id: `${batch}-${i + 1}`, project: got.project.id, seq: ++seq, status: 'proposed', batch,
-    author: 'ai', via: 'byoai', sheet: (sheets.find((s) => s.number === op.sheet) || first).id, op, updated: at })));
+  records.ops = records.ops.concat(ops.map((op, i) => Object.assign({ id: `${batch}-${i + 1}`, project: got.project.id, seq: ++seq, status: 'proposed', batch,
+    author: 'ai', via: 'byoai', sheet: (sheets.find((s) => s.number === op.sheet) || first).id, op, updated: at }, i || !reply ? {} : { reply })));
+  const named = new Set(records.ops.slice(-ops.length).map((e) => e.sheet));
+  if (reply && ops.length) records.sheets = records.sheets.map((s) => (named.has(s.id) ? Object.assign({}, s, { reply, updated: at }) : s));
   const blob = await V.vellumFile.write(got.project, records, got.files);
   fs.writeFileSync(out, Buffer.from(await blob.arrayBuffer()));
 }
@@ -85,7 +88,7 @@ if (require.main === module) {
     out.refused.forEach((x) => console.error('REFUSED', x));
     out.warnings.forEach((x) => console.error('WARNING', x));
     if (what === 'check') fs.writeFileSync(b, JSON.stringify(out.changes, null, 1));
-    else await propose(got, out.changes.operations, b);
+    else await propose(got, out.changes.operations, b, out.changes.reply);
     console.error(`${out.changes.operations.length} operations written to ${b}`);
     process.exitCode = out.refused.length ? 1 : 0;
   })().catch((err) => { console.error(err.message); process.exit(1); });
