@@ -26,3 +26,13 @@ Feature: Camera angles inside a design
 
   Scenario: The view is deleted
     Then its camera is no longer shown on any sheet
+
+  Scenario: Walk through the model with the keys
+    Given a 3-D view is in use
+    When I press Walk
+    Then W and S walk forward and back, A and D turn left and right, Q and E step to the side, and X turns round
+    And Shift goes faster, the arrows walk and turn too, and the mouse still looks round
+    And the camera stays level, at its eye height
+    And A, E and X do not pick up the arc, the eraser or the section line while I walk
+    When I press Walk again, or Escape, or use another sheet
+    Then walking stops: a camera's view stays where I walked it, and a view that went round the model goes round it again

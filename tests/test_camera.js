@@ -25,3 +25,9 @@ test('turning keeps the distance, walking moves both', () => {
   assert.deepStrictEqual(C.walk(shot, 50).eye, [50, 0, C.EYE]);
   assert.deepStrictEqual(C.walk(shot, 50).aim, [150, 0, C.EYE]);
 });
+test('stepping aside keeps the heading; turning round puts the target behind', () => {
+  const shot = C.make([0, 0], [100, 0]);
+  assert.deepStrictEqual(C.strafe(shot, 30).eye, [0, 30, C.EYE]);
+  close(C.heading(C.strafe(shot, -30)), 0);
+  close(C.about(shot).aim[0], -100);
+});
