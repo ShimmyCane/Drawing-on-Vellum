@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.27 | 2027-01-02 | `#eef5f5` | V2: 3-D layers panel, with walk keys, sheet pictures and the section cube (#32) |
 | 2.2.26 | 2027-01-02 | `#eef5f4` | Section cube on a 3-D view, in place of Height of the cut (#31) |
 | 2.2.25 | 2027-01-02 | `#eef4f7` | Sheets panel: pictures of what is on each sheet (#30) |
 | 2.2.24 | 2027-01-02 | `#edf3f7` | Walk in a 3-D view: W, A, S, D, Q, E and X (#29) |
