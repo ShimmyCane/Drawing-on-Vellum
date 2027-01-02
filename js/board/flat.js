@@ -143,6 +143,14 @@
     c.fillText(text, 0, -f * 0.3);
     c.restore();
   }
+  // The model as drawn at this zoom, when o.detail is on (a trial under Settings): far, a stud wall is one mass. Screen
+  // pixels for a model inch: a kept picture is drawn at dpr 1 in its own pixels, a close-up at the screen's dpr.
+  // While a part is picked or hidden by hand, or a proposal is in a wall, that is drawn in full.
+  function shownOf(now, o) {
+    if (!o.detail || !V.detail || o.picked || (o.hidden && o.hidden.length)) return now.model;
+    const perInch = (o.box.w * (o.dpr || 1)) / (o.win.w * (root.devicePixelRatio || 1));
+    return V.detail.simplify(now.model, V.detail.level(perInch), new Set([...(now.added || []), ...(now.changed || [])]));
+  }
   // now: what app.model() gives. red: how proposals are shown: 'fill', 'edge' (a dashed red edge) or '' (like the rest).
   function model(c, sheet, now, red, o) {
     const f = V.views.viewOf(sheet),
@@ -162,7 +170,7 @@
       c.lineTo(b[0], b[1]);
       c.stroke();
     }
-    const { list: all, ends } = shapesOf(now.model, sheet),
+    const { list: all, ends } = shapesOf(shownOf(now, o), sheet),
       gone = new Set(o.hidden), // hidden by hand: the overall sizes stay
       list = gone.size ? all.filter((s) => !gone.has(s.id)) : all,
       marked = (s) => !!red && (now.added.has(s.id) || now.changed.has(s.id)),
@@ -214,5 +222,5 @@
     c.restore();
   }
 
-  V.flat = { gridStep, shapesOf, grid, label, model, origin, hint };
+  V.flat = { gridStep, shapesOf, shownOf, grid, label, model, origin, hint };
 })(window);

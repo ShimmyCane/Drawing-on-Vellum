@@ -180,7 +180,9 @@
     });
     const snips = (s) => doc.shown().filter((t) => t.snip && t.snip.from === s.id);
     const picks = () => ({ picked: session.get().part || null, hidden: session.get().hiddenParts || [] });
-    const body = V.createBody({ app, images, solid, picks, red: () => (pref('proposals', false) ? 'fill' : session.get().panel === 'ai' ? 'edge' : ''), snips }),
+    const red = () => (pref('proposals', false) ? 'fill' : session.get().panel === 'ai' ? 'edge' : ''),
+      detail = () => !!pref('zoomDetail', false);
+    const body = V.createBody({ app, images, solid, picks, red, detail, snips }),
       sizes = V.createSizes(body, images);
     const helpers = { app, toScreen, px, frame, camera: () => camera, size: () => size };
     const upper = V.createUpper({
@@ -231,6 +233,9 @@
         settle,
         phone,
         fingerDraws: () => !!pref('finger', false),
+        sawPencil: () => {
+          if (app.data && app.data.prefs && !app.data.prefs.get('pencil')) app.data.prefs.set('pencil', true);
+        }, // remembered on this device: see ui.pref
         touch: () => {
           ease = null;
         },

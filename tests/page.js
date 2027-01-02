@@ -103,10 +103,11 @@ async function keepCoverage(page) {
   fs.writeFileSync(path.join(COVER, `${path.basename(process.argv[1] || 'test', '.js')}-${process.pid}-${++kept}.json`), JSON.stringify(list));
 }
 const keepAll = () => Promise.all([...covering].map((p) => keepCoverage(p).catch((e) => console.error(`coverage not kept: ${e.message}`))));
-// A browser of its own (its own storage). o: { size, database, touch, signedIn, url }
+// A browser of its own (its own storage). o: { size, database, touch, signedIn, url, context }. context: more for Playwright's
+// newContext, such as { isMobile: true, userAgent } for a page that behaves as on a tablet (tests/smoke_ipad.js).
 async function device(browser, o) {
   const opt = Object.assign({ size: 'pc' }, o), database = opt.database || fakeDatabase();
-  const context = await browser.newContext({ viewport: sizes[opt.size] || opt.size, hasTouch: true, deviceScaleFactor: opt.scale || 1 });
+  const context = await browser.newContext(Object.assign({ viewport: sizes[opt.size] || opt.size, hasTouch: true, deviceScaleFactor: opt.scale || 1 }, opt.context));
   await context.route(/^https?:/, (r) => (/\.supabase\.co\//.test(r.request().url()) ? database.handle(r) : /^http:\/\/localhost/.test(r.request().url()) ? r.continue() : r.abort()));
   if (opt.signedIn) await context.addInitScript(() => localStorage.setItem('vl.session', JSON.stringify({ access: 'a', refresh: 'r' })));
   const page = await context.newPage(), errors = [];

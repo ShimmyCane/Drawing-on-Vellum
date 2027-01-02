@@ -1,6 +1,6 @@
 # Things to show with Drawing on Vellum
 
-A list only. **None of these is built.** Written 2026-12-24 for the owner to pick from.
+A list only. Written 2026-12-24 for the owner to pick from. **None of these is built**, except a first form of the "Open this drawing" link: Projects → Share project shows a copy, to look at only (2.2.3).
 
 People stop for one surprising change they can see in five seconds, on a real object. So each idea names the **moment** to film. "Ready" means 2.1.0 has the parts for it; "Needs" names what is missing.
 

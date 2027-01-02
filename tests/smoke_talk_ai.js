@@ -69,6 +69,13 @@ run('talk_ai', async ({ open, shot }) => {
     assert.deepStrictEqual(after, { parts: ['shelf-a'], faded: 1 });
     await d.app(() => { window.vellum.doc.undo(); window.vellum.doc.undo(); });
     assert.strictEqual(await d.app(() => window.vellum.doc.all('ops').filter((e) => e.status === 'proposed').length), 2, 'Undo takes both answers back');
+    // Keep what I leave: with it on, copying again accepts the two proposals left open
+    await d.page.click('#panel [data-option="ai.keep"]');
+    await d.page.waitForSelector('#panel [data-option="ai.keep"][aria-pressed="true"]');
+    await d.page.click('#panel >> text=Copy for AI');
+    await d.page.waitForFunction(() => window.vellum.doc.all('ops').filter((e) => e.status === 'proposed').length === 0);
+    assert.strictEqual(await d.app(() => window.vellum.doc.all('ops').filter((e) => e.status === 'accepted' && /shelf/.test(e.op.id)).length), 2, 'both kept');
+    await d.page.click('#panel [data-option="ai.keep"]');
     await d.done();
   }
 });

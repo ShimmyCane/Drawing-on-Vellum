@@ -1,4 +1,4 @@
-// Every scenario of rewrite/features/14_lessons.feature, by real clicks and taps: PC and iPad, a phone for S11.
+// Every scenario of features/14_lessons.feature, by real clicks and taps: PC and iPad, a phone for S11.
 // Also what has broken before: Undo after a moved sheet, a tool put down and taken up again, Fit beside a panel.
 // Run: node tests/smoke_lessons.js [screenshot dir]
 'use strict';

@@ -15,9 +15,14 @@
   }
   const at = (set) => set.set.at || 0;
   const has = (app) => (t) => app.doc.items(t.id).length > 0;
+  // A set can have no pages (a PDF that gave none): then only what needs no page is offered.
+  const paged = (app) => {
+    const s = setOf(app);
+    return !!s && !!S.pageOf(s);
+  };
   const many = (app) => {
     const s = setOf(app);
-    return !!s && s.set.pages.length > 1;
+    return !!s && (s.set.pages || []).length > 1;
   };
   const numbers = (app) =>
     app.doc
@@ -30,8 +35,9 @@
 
   // ---------- turning pages, and the trace over one ----------------------------------------------------------
   function flip(app, n) {
-    const set = setOf(app),
-      onTrace = app.sheet() !== set,
+    const set = setOf(app);
+    if (!set || !S.pageOf(set)) return;
+    const onTrace = app.sheet() !== set,
       turned = P.turn(app.doc.sheets(), set, n);
     if (!turned.length) return;
     app.doc.change('Turn the page', (tx) => turned.forEach(([id, f]) => tx.patch('sheets', id, f)), { undo: false });
@@ -39,10 +45,11 @@
       t = P.tracesOf(app.doc.sheets(), now, S.pageOf(now).id)[0];
     app.session.set({ sheet: onTrace && t ? t.id : set.id, items: [] });
   }
-  // The trace of the page that is up: the one there is, or a new one laid over the set.
+  // The trace of the page that is up: the one there is, or a new one laid over the set. Null on a set with no page.
   function trace(app, set) {
-    const page = S.pageOf(set),
-      had = P.tracesOf(app.doc.sheets(), set, page.id)[0];
+    const page = S.pageOf(set);
+    if (!page) return null;
+    const had = P.tracesOf(app.doc.sheets(), set, page.id)[0];
     if (had) return had;
     const used = numbers(app),
       mine = P.traceNumber(set.number, at(set) + 1),
@@ -71,14 +78,17 @@
   // Drawing on a page draws on its trace.
   function onto(app, sheet, p, tool, down) {
     if (!sheet.set || !['draw', 'draft'].includes(tool.group)) return null;
-    const t = down ? trace(app, sheet) : P.tracesOf(app.doc.sheets(), sheet, S.pageOf(sheet).id)[0];
+    const page = S.pageOf(sheet);
+    if (!page) return { sheet };
+    const t = down ? trace(app, sheet) : P.tracesOf(app.doc.sheets(), sheet, page.id)[0];
     return { sheet: t || sheet };
   }
   // A new scale keeps the lines where they are on the page.
   function scale(app, k) {
     const set = setOf(app),
-      page = S.pageOf(set),
-      by = k / (page.k || 1);
+      page = set && S.pageOf(set);
+    if (!page) return;
+    const by = k / (page.k || 1);
     if (!(k > 0) || by === 1) return;
     const pages = set.set.pages.map((q) => (q.id === page.id ? Object.assign({}, q, { k }) : q)),
       window = P.windowOf(pages[at(set)], set.w / set.h);
@@ -98,8 +108,9 @@
   // A copy of the page under a sheet of its own, at its scale.
   async function pull(app) {
     const set = setOf(app),
-      page = S.pageOf(set),
-      n = at(set) + 1,
+      page = set && S.pageOf(set);
+    if (!page) return;
+    const n = at(set) + 1,
       blob = await app.data.media.get(page.id);
     if (!blob) {
       app.toast(MISSING);
@@ -128,8 +139,9 @@
   }
   // A one-page set of its own, as sharp as the page was kept, with a red box on the page to say where it was.
   async function snip(app, set, box) {
-    const page = S.pageOf(set),
-      n = at(set) + 1,
+    const page = S.pageOf(set);
+    if (!page) return;
+    const n = at(set) + 1,
       blob = await app.data.media.get(page.id);
     if (!blob) {
       app.toast(MISSING);
@@ -203,7 +215,7 @@
   function grab(app, p, what) {
     if (!snipping(app) || !what.sheet || what.part !== 'body') return null;
     const set = what.sheet.set ? what.sheet : S.base(app.doc.sheets(), what.sheet);
-    return set && set.set && !set.folded ? { sheet: set, tool: box } : null;
+    return set && S.pageOf(set) && !set.folded ? { sheet: set, tool: box } : null;
   }
 
   // ---------- what can be asked for -------------------------------------------------------------------------------------
@@ -242,13 +254,13 @@
       kind: 'choice',
       id: 'prints.k',
       name: 'Scale of this page',
-      value: S.pageOf(setOf(app)).k || 1,
+      value: (S.pageOf(setOf(app)) || {}).k || 1,
       choices: P.SCALES.map(([id, name]) => ({ id, name })),
       set: (v) => scale(app, Number(v)),
     },
   ];
   const on = ['prints', 'stack'],
-    some = (app) => !!setOf(app);
+    some = paged;
   const list = [
     [
       'back',
@@ -286,7 +298,10 @@
       'Trace over this page',
       'trace',
       'Lays trace over the page, ready to draw on. Drawing on a page does this by itself.',
-      (app) => app.session.set({ sheet: trace(app, setOf(app)).id, items: [] }),
+      (app) => {
+        const t = trace(app, setOf(app));
+        if (t) app.session.set({ sheet: t.id, items: [] });
+      },
       { rank: 4, short: 'Trace', when: (app) => some(app) && app.sheet() === setOf(app) },
     ],
     [
@@ -318,7 +333,7 @@
     V.command(Object.assign({ id: `prints.${id}`, name, icon, help, run, group: 'print', on }, more));
   function start(app) {
     app.session.on('change', ({ now }) => {
-      if (now.mode === 'snip' && now.sheet && !setOf(app)) app.session.set({ mode: null });
+      if (now.mode === 'snip' && now.sheet && !paged(app)) app.session.set({ mode: null });
     });
   }
   V.prints = { store, topOf, numbers, flip, trace, scale, snip, setOf };

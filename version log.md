@@ -2,6 +2,12 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.22 | 2027-01-02 | `#ecf5f2` | Fix the empty print set error and slow textured hatches (#22) |
+| 2.2.21 | 2027-01-02 | `#ebf5f3` | Explore level of detail by zoom; trial simpler walls far away (off at first) (#25) |
+| 2.2.20 | 2027-01-02 | `#eaf5f4` | Prepare an iPad field test: checklist, iPad browser test, three small touch fixes (#28) |
+| 2.2.19 | 2027-01-02 | `#e9f5f5` | Tracing PDF sets: keep pages under the iPad canvas limit; big-set finding (#27) |
+| 2.2.18 | 2027-01-02 | `#e8f5f4` | Explore accepting model parts; trial Keep what I leave (off at first) (#24) |
+| 2.2.17 | 2027-01-02 | `#e7f5f3` | Convo v1.3: archive the 2.1.0 rewrite, index the convos, one design brief and one decision record (#23) |
 | 2.2.16 | 2027-01-01 | `#edf4f6` | Cleanup: bug fixes, speed, tests, rules load first (#20) |
 | 2.2.15 | 2027-01-01 | `#f0f4f1` | Lessons: textures, ceiling blades and cameras (#19) |
 | 2.2.14 | 2027-01-01 | `#f1f5f7` | Settings: a See more projects link (#18) |

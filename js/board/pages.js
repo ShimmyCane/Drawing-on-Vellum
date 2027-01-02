@@ -7,6 +7,11 @@
   if (typeof module !== 'undefined' && module.exports) require('../core/sheets.js');
   const PART = 10,
     MOST = 300;
+  // A page is read at DPI, but no larger than `long` pixels on its long side, and no more than AREA pixels in all: Safari on
+  // an iPad will not draw into a canvas past about 16.7 million pixels (4096 x 4096; widely reported, not measured here),
+  // so a nearly square sheet read 4500 on a side would come out blank.
+  const DPI = 200,
+    AREA = 16e6;
   // Inches of the building on one inch of paper.
   const SCALES = [
     [1, 'Paper size, no scale'],
@@ -53,8 +58,9 @@
   const traceNumber = (number, n) => (/\d$/.test(number || '') ? `${number}.${n}` : `${number || 'P'}${n}`);
   // The fields that turn a set to page n (from 0): [[id, fields], ...], the traces of that page with it.
   function turn(list, set, n) {
-    const { pages, at } = set.set,
-      to = Math.min(Math.max(n, 0), pages.length - 1);
+    const { pages, at } = set.set;
+    if (!pages || !pages.length) return []; // a set with no pages has nothing to turn to
+    const to = Math.min(Math.max(n, 0), pages.length - 1);
     if (to === (at || 0)) return [];
     const window = windowOf(pages[to], set.w / set.h),
       place = { x: set.x, y: set.y, w: set.w, h: set.h, folded: !!set.folded, window };
@@ -66,9 +72,16 @@
     if (!(a > 0 && a < Infinity)) return { w: 900, h: 900 };           // a page of no size: a square, not NaN
     return a >= 1 ? { w: 900, h: Math.round(900 / a) } : { w: Math.round(900 * a), h: 900 };
   }
+  // The scale to read a page of w by h points (72 to the inch) at. A page of no size gives 1, not NaN.
+  function readScale(w, h, long) {
+    const big = Math.max(w, h);
+    if (!(w > 0 && h > 0 && big < Infinity)) return 1;
+    const k = Math.min((big / 72) * DPI, long) / big;
+    return Math.min(k, Math.sqrt(AREA / (w * h)));
+  }
   const title = (s) => (s.set.pages.length > 1 ? `${s.set.name}, page ${(s.set.at || 0) + 1} of ${s.set.pages.length}` : s.set.name);
 
-  V.pages = { PART, MOST, SCALES, r3, boxOf, windowOf, tracesOf, traced, parts, snipBox, boxInches, traceNumber, turn, frameFor, title };
+  V.pages = { PART, MOST, DPI, AREA, SCALES, readScale, r3, boxOf, windowOf, tracesOf, traced, parts, snipBox, boxInches, traceNumber, turn, frameFor, title };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = V;
     return;

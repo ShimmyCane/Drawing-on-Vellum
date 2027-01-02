@@ -3,8 +3,7 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const DPI = 200,
-    PIECE = 1 << 20;
+  const PIECE = 1 << 20;
   const SHARP = V.tiers.TIERS[V.tiers.TIERS.length - 1][1];
   const r3 = (n) => Math.round(n * 1000) / 1000;
   const script = (src) =>
@@ -56,9 +55,8 @@
     }
     async function page(n) {
       const p = await doc.getPage(n),
-        one = p.getViewport({ scale: 1 }),
-        long = Math.max(one.width, one.height);
-      const view = p.getViewport({ scale: Math.min(SHARP, (long / 72) * DPI) / long }),
+        one = p.getViewport({ scale: 1 });
+      const view = p.getViewport({ scale: V.pages.readScale(one.width, one.height, SHARP) }),
         big = canvas(view.width, view.height),
         ctx = big.getContext('2d');
       ctx.fillStyle = '#fff';
