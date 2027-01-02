@@ -24,6 +24,13 @@ P.run('prints_more', async ({ open, shot }) => {
   const now = await shown(d);
   assert.ok(now.includes('none') && !now.includes('lost'), `the set shows and the lost trace does not: ${now}`);
   await shot(d, '1_empty_set');
+  // The empty set as the sheet in use: its bar is painted, and nothing that needs a page is offered.
+  await d.app(() => window.vellum.session.set({ sheet: 'none', items: [] }));
+  await wait(d, 600);
+  const offered = await d.app(() => window.VL.commands.list().filter((c) => c.id.startsWith('prints.') && window.VL.commands.can(window.vellum, c.id)).map((c) => c.id));
+  assert.deepStrictEqual(offered, [], `no page, nothing to turn, trace, snip, pull or scale: ${offered}`);
+  await shot(d, '1_empty_set_in_use');
+  await d.app(() => window.vellum.session.set({ sheet: null, items: [] }));
   await d.app(() => window.vellum.ui.open('sheets'));
   await d.page.waitForFunction(() => /0 pages/.test((document.querySelector('#panel') || {}).textContent || ''), null, { timeout: 15000 });
   await d.app(() => window.vellum.ui.open(null));
