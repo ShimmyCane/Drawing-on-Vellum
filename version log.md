@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.17 | 2027-01-02 | `#e7f5f3` | Convo v1.3: archive the 2.1.0 rewrite, index the convos, one design brief and one decision record (#23) |
 | 2.2.16 | 2027-01-01 | `#edf4f6` | Cleanup: bug fixes, speed, tests, rules load first (#20) |
 | 2.2.15 | 2027-01-01 | `#f0f4f1` | Lessons: textures, ceiling blades and cameras (#19) |
 | 2.2.14 | 2027-01-01 | `#f1f5f7` | Settings: a See more projects link (#18) |
