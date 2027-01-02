@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 2.2.25 | 2027-01-02 | `#eef4f7` | Sheets panel: pictures of what is on each sheet (#30) |
 | 2.2.24 | 2027-01-02 | `#edf3f7` | Walk in a 3-D view: W, A, S, D, Q, E and X (#29) |
 | 2.2.23 | 2027-01-02 | `#edf5f2` | Explore the research as checks on a wall section (#26) |
 | 2.2.22 | 2027-01-02 | `#ecf5f2` | Fix the empty print set error and slow textured hatches (#22) |
